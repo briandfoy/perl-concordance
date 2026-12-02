@@ -18,6 +18,42 @@
 #   location list of places the name is found, such as ~/.cpan/;
 #            omitted when it is the top of a distribution or checkout
 
+- name: .#autoinstall.failed
+  origin: generated
+  vcs: ignored
+  summary: >-
+    Module::AutoInstall's list of prerequisites that failed to install,
+    so that it doesn't try them again on the next run.
+  made_by:
+    - file: Makefile.PL
+      tool: Module::AutoInstall
+      command: perl Makefile.PL
+      docs: https://metacpan.org/pod/Module::AutoInstall
+  read_by: [Module::AutoInstall]
+  related: [Makefile.PL, inc/]
+  notes: >-
+    It appears only when the distribution enables AutoInstall's
+    do_once option. Safe to delete.
+
+- name: .author/
+  origin: generated
+  vcs: ignored
+  location: [inc/]
+  summary: >-
+    An empty directory that marks a Module::Install distribution's
+    checkout as the author's copy.
+  made_by:
+    - file: Makefile.PL
+      tool: Module::Install
+      command: perl Makefile.PL
+      docs: https://metacpan.org/pod/Module::Install
+  read_by: [Module::Install]
+  related: [inc/, Makefile.PL]
+  notes: >-
+    Module::Install creates it on the first run of Makefile.PL with
+    Module::Install installed and no bundled copy in inc/ yet. On VMS it
+    is named _author.
+
 - name: .build/
   origin: generated
   vcs: ignored
@@ -478,6 +514,26 @@
     cpan Bundle::Snapshot_2025_01_31_00 installs everything a snapshot
     lists, which is a way to copy a module set to another perl.
 
+- name: BUNDLES/
+  origin: generated
+  vcs: varies
+  location: [inc/]
+  summary: >-
+    Complete copies of other CPAN distributions that a Module::Install
+    distribution ships inside its own tarball and builds along with
+    itself.
+  made_by:
+    - file: Makefile.PL
+      tool: Module::Install::Bundle
+      command: perl Makefile.PL
+      docs: https://metacpan.org/pod/Module::Install::Bundle
+  read_by: [Module::Install]
+  related: [inc/, Makefile.PL]
+  notes: >-
+    The bundle, auto_bundle, bundle_deps, and auto_bundle_deps commands
+    in Makefile.PL fill it on the author's machine. Like the rest of
+    inc/, some authors commit it and some ignore it.
+
 - name: carton.lock
   origin: generated
   vcs: tracked
@@ -708,12 +764,15 @@
       command: perl Makefile.PL
       docs: https://metacpan.org/pod/Module::Install
   read_by: [Makefile.PL]
-  related: [Makefile.PL]
+  related: [Makefile.PL, .author/, BUNDLES/]
   notes: >-
     Module::Install copies itself here when the author runs perl
-    Makefile.PL, and the copy ships in the tarball. Repositories usually
-    ignore it. Other distributions use inc/ for hand-written build
-    helpers, and those are tracked.
+    Makefile.PL: inc/Module/Install.pm, plus only those plugins in
+    inc/Module/Install/ that Makefile.PL uses, and
+    inc/Module/AutoInstall.pm if requested. The copy ships in the
+    tarball, and make dist warns when inc/ and MANIFEST disagree.
+    Repositories usually ignore it. Other distributions use inc/ for
+    hand-written build helpers, and those are tracked.
 
 - name: latest-build
   origin: generated
@@ -789,12 +848,18 @@
       tool: ExtUtils::MakeMaker
       command: perl Makefile.PL
       docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+    - file: Makefile.PL
+      tool: Module::Install
+      command: perl Makefile.PL
+      docs: https://metacpan.org/pod/Module::Install
   read_by: [make]
   related: [Makefile.PL, Makefile.old, blib/, pm_to_blib, Build]
   notes: >-
     The name is common outside Perl, and other projects write their
     Makefiles by hand. Next to a Makefile.PL, though, it is generated:
     don't edit it, because the next perl Makefile.PL overwrites it.
+    Module::Install has MakeMaker write it, then edits it to add -Iinc
+    and "Preamble by" and "Postamble by" comments.
 
 - name: Makefile.aperl
   origin: generated
@@ -845,12 +910,14 @@
     - tool: Dist::Zilla::Plugin::MakeMaker
       command: dzil build
       docs: https://metacpan.org/pod/Dist::Zilla::Plugin::MakeMaker
-  read_by: [perl, cpan, cpanm, ExtUtils::MakeMaker]
-  related: [Makefile, MYMETA.json, Build.PL, inc/]
+  read_by: [perl, cpan, cpanm, ExtUtils::MakeMaker, Module::Install]
+  related: [Makefile, MYMETA.json, Build.PL, inc/, .#autoinstall.failed]
   notes: >-
     Usually written by the author and tracked. Dist::Zilla generates it
     only in the build directory, so a Dist::Zilla repository has no
-    Makefile.PL.
+    Makefile.PL. A Module::Install Makefile.PL starts with
+    use inc::Module::Install; and calls commands such as requires and
+    WriteAll instead of WriteMakefile.
 
 - name: MANIFEST
   origin: either
@@ -949,11 +1016,17 @@
     - tool: Dist::Zilla::Plugin::MetaYAML
       command: dzil build
       docs: https://metacpan.org/pod/Dist::Zilla::Plugin::MetaYAML
-  read_by: [PAUSE, MetaCPAN, cpan, cpanm, CPAN::Meta]
-  related: [META.json, MYMETA.yml]
+    - file: Makefile.PL
+      tool: Module::Install
+      command: perl Makefile.PL
+      docs: https://metacpan.org/pod/Module::Install
+  read_by: [PAUSE, MetaCPAN, cpan, cpanm, CPAN::Meta, Module::Install]
+  related: [META.json, MYMETA.yml, inc/]
   notes: >-
     It ships in the tarball for older tools. Repositories usually don't
-    track it, for the same reasons as META.json.
+    track it, for the same reasons as META.json. Module::Install writes
+    META.yml itself (but not META.json), and only overwrites a META.yml
+    that it generated.
 
 - name: Metadata
   origin: generated
@@ -1300,6 +1373,23 @@
   notes: >-
     Module::Build::Tiny and Minilla install programs from script/.
     Other tools use bin/.
+
+- name: share/
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    Data files that the distribution installs next to its modules, for
+    code to find at run time with File::ShareDir.
+  read_by:
+    - File::ShareDir
+    - Module::Install::Share
+    - Module::Build::Tiny
+    - Dist::Zilla::Plugin::ShareDir
+  related: [lib/, blib/]
+  notes: >-
+    They install under auto/share/dist/Dist-Name/ in the module library.
+    Module::Install's install_share uses share/ by default, and
+    Module::Build::Tiny requires that name.
 
 - name: SIGNATURE
   origin: generated
