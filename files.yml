@@ -930,6 +930,24 @@
     The plugin's filename option changes the name. In the build, not
     usually in the repository.
 
+- name: Descrip.MMS
+  origin: generated
+  vcs: ignored
+  summary: >-
+    On VMS, the build instructions that ExtUtils::MakeMaker writes in
+    place of a Makefile, for the MMS or MMK make tools.
+  made_by:
+    - file: Makefile.PL
+      tool: ExtUtils::MakeMaker
+      command: perl Makefile.PL
+      docs: https://metacpan.org/pod/ExtUtils::MM_VMS
+  read_by: [MMS, MMK]
+  related: [Makefile, Makefile.PL, pm_to_blib.ts]
+  notes: >-
+    Descrip.MMS is VMS's standard name for these files, so it is not
+    Perl-only. MakeMaker saves the previous one as Descrip.MMS_old, and
+    the VMS version of Makefile.aperl is Makeaperl.MMS.
+
 - name: dist.ini
   origin: hand-written
   vcs: tracked
@@ -1176,7 +1194,7 @@
       command: perl Makefile.PL
       docs: https://metacpan.org/pod/Module::Install
   read_by: [make]
-  related: [Makefile.PL, Makefile.old, blib/, pm_to_blib, Build]
+  related: [Makefile.PL, Makefile.old, blib/, pm_to_blib, Build, Descrip.MMS]
   notes: >-
     The name is common outside Perl, and other projects write their
     Makefiles by hand. Next to a Makefile.PL, though, it is generated:
@@ -1635,7 +1653,7 @@
       command: mms
       docs: https://metacpan.org/pod/ExtUtils::MM_VMS
   read_by: [MMS, MMK]
-  related: [pm_to_blib, blibdirs.ts]
+  related: [pm_to_blib, blibdirs.ts, Descrip.MMS]
   notes: >-
     VMS gives every file name a dot, so a target named pm_to_blib would
     not match the file. MakeMaker uses this name there instead, and
