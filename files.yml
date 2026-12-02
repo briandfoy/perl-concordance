@@ -942,11 +942,29 @@
       command: perl Makefile.PL
       docs: https://metacpan.org/pod/ExtUtils::MM_VMS
   read_by: [MMS, MMK]
-  related: [Makefile, Makefile.PL, pm_to_blib.ts]
+  related:
+    - Makefile
+    - Makefile.PL
+    - Descrip.MMS_old
+    - Makeaperl.MMS
+    - pm_to_blib.ts
   notes: >-
     Descrip.MMS is VMS's standard name for these files, so it is not
-    Perl-only. MakeMaker saves the previous one as Descrip.MMS_old, and
-    the VMS version of Makefile.aperl is Makeaperl.MMS.
+    Perl-only.
+
+- name: Descrip.MMS_old
+  origin: generated
+  vcs: ignored
+  summary: >-
+    On VMS, the previous Descrip.MMS, saved when ExtUtils::MakeMaker
+    replaces it; the VMS counterpart of Makefile.old.
+  made_by:
+    - file: Descrip.MMS
+      tool: ExtUtils::MakeMaker
+      command: mms clean
+      docs: https://metacpan.org/pod/ExtUtils::MM_VMS
+  related: [Descrip.MMS, Makefile.old]
+  notes: Safe to delete.
 
 - name: dist.ini
   origin: hand-written
@@ -1177,6 +1195,21 @@
     When they don't match, Build stops with "Configuration seems to be
     out of date" and asks you to rerun perl Build.PL.
 
+- name: Makeaperl.MMS
+  origin: generated
+  vcs: ignored
+  summary: >-
+    On VMS, the build instructions for a perl binary with this
+    distribution's XS code linked in statically; the VMS counterpart of
+    Makefile.aperl.
+  made_by:
+    - file: Descrip.MMS
+      tool: ExtUtils::MakeMaker
+      command: mms perl
+      docs: https://metacpan.org/pod/ExtUtils::MM_VMS
+  read_by: [MMS, MMK]
+  related: [Makefile.aperl, Descrip.MMS]
+
 - name: Makefile
   origin: generated
   vcs: ignored
@@ -1214,7 +1247,7 @@
       command: make perl
       docs: https://metacpan.org/pod/ExtUtils::MakeMaker
   read_by: [make]
-  related: [perlmain.c, extralibs.all, Makefile]
+  related: [perlmain.c, extralibs.all, Makefile, Makeaperl.MMS]
   notes: >-
     MakeMaker's MAKEAPERL option and the make perl target use it.
     Removed by make clean.
@@ -1233,7 +1266,7 @@
       tool: ExtUtils::MakeMaker
       command: make
       docs: https://metacpan.org/pod/ExtUtils::MakeMaker
-  related: [Makefile, Makefile.PL]
+  related: [Makefile, Makefile.PL, Descrip.MMS_old]
   notes: >-
     make clean moves the Makefile here, so make realclean can still
     use it. make also moves the Makefile here when it notices that
