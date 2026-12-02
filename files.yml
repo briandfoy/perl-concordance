@@ -71,7 +71,7 @@
 - name: .cpan/
   origin: generated
   vcs: ignored
-  location: [~/]
+  location: [~/, ~/.local/share/]
   summary: >-
     CPAN.pm's home directory, holding its configuration, downloads,
     build directories, and caches.
@@ -80,10 +80,12 @@
       command: cpan
       docs: https://metacpan.org/pod/CPAN
   read_by: [cpan, CPAN]
-  related: [MyConfig.pm, build/, sources/, Metadata, .cpanm/]
+  related: [MyConfig.pm, Config.pm, build/, sources/, Metadata, .cpanm/]
   notes: >-
-    The cpan_home configuration option can move it. It lives in your
-    home directory, not in any repository.
+    With File::HomeDir installed, CPAN.pm looks first in your data
+    directory (~/.local/share/ on Linux, but not on macOS), then in your
+    home directory. On VMS it is _cpan. The cpan_home configuration
+    option can move it. It is never part of a repository.
 
 - name: .cpanm/
   origin: generated
@@ -321,6 +323,20 @@
     Minilla writes it once when it creates the distribution; after
     that it belongs to the author.
 
+- name: 01mailrc.gz
+  origin: generated
+  vcs: ignored
+  location: [~/.cpan/sources/authors/]
+  summary: >-
+    On DOS, the name CPAN.pm gives its local copy of 01mailrc.txt.gz, to
+    fit 8.3 file names.
+  made_by:
+    - tool: CPAN
+      command: cpan
+      docs: https://metacpan.org/pod/CPAN
+  read_by: [CPAN]
+  related: [01mailrc.txt.gz, 02packag.gz, 03mlist.gz]
+
 - name: 01mailrc.txt.gz
   origin: generated
   vcs: ignored
@@ -336,6 +352,20 @@
   notes: >-
     The first location is relative to the top of a CPAN mirror. CPAN.pm
     downloads a copy into its sources directory.
+
+- name: 02packag.gz
+  origin: generated
+  vcs: ignored
+  location: [~/.cpan/sources/modules/]
+  summary: >-
+    On DOS, the name CPAN.pm gives its local copy of
+    02packages.details.txt.gz, to fit 8.3 file names.
+  made_by:
+    - tool: CPAN
+      command: cpan
+      docs: https://metacpan.org/pod/CPAN
+  read_by: [CPAN]
+  related: [02packages.details.txt.gz, 01mailrc.gz, 03mlist.gz]
 
 - name: 02packages.details.txt.gz
   origin: generated
@@ -357,6 +387,20 @@
   notes: >-
     The first location is relative to the top of a CPAN mirror. cpanm
     keeps its copy in a subdirectory of sources/ named for the mirror.
+
+- name: 03mlist.gz
+  origin: generated
+  vcs: ignored
+  location: [~/.cpan/sources/modules/]
+  summary: >-
+    On DOS, the name CPAN.pm gives its local copy of 03modlist.data.gz,
+    to fit 8.3 file names.
+  made_by:
+    - tool: CPAN
+      command: cpan
+      docs: https://metacpan.org/pod/CPAN
+  read_by: [CPAN]
+  related: [03modlist.data.gz, 01mailrc.gz, 02packag.gz]
 
 - name: 03modlist.data.gz
   origin: generated
@@ -852,6 +896,27 @@
     The sections are [%User], [%Rights], [%PAUSE], and [%Mint]. A
     [%PAUSE] password is stored in plain text, so keep the file private
     and never commit it.
+
+- name: Config.pm
+  origin: generated
+  vcs: ignored
+  location: [ARCHLIB/, CPAN/ in @INC]
+  summary: >-
+    Two different files share this name: perl's own Config.pm, which
+    records how this perl was built, and CPAN/Config.pm, a system-wide
+    CPAN.pm configuration.
+  made_by:
+    - tool: perl's Configure
+      command: ./Configure && make
+      docs: https://perldoc.perl.org/Config
+    - tool: CPAN
+      command: o conf commit
+      docs: https://metacpan.org/pod/CPAN
+  read_by: [perl, Config, ExtUtils::MakeMaker, CPAN]
+  related: [MyConfig.pm, .cpan/]
+  notes: >-
+    perl -V and perl -V:name print values from perl's Config.pm. CPAN.pm
+    uses CPAN/Config.pm only when it can't find a CPAN/MyConfig.pm.
 
 - name: config_data
   origin: generated
@@ -1638,7 +1703,7 @@
       command: o conf commit
       docs: https://metacpan.org/pod/CPAN
   read_by: [CPAN, cpan]
-  related: [.cpan/, prefs/]
+  related: [.cpan/, prefs/, Config.pm]
   notes: >-
     CPAN.pm writes it after its first-run questions and whenever you
     run o conf commit in the shell, saving the old copy as
@@ -1888,13 +1953,15 @@
   vcs: ignored
   location: [~/.cpan/]
   summary: >-
-    CPAN.pm's distroprefs: YAML files that change how particular
+    CPAN.pm's distroprefs: files that change how particular
     distributions are configured, built, tested, or installed.
   read_by: [CPAN]
   related: [.cpan/, MyConfig.pm, build/]
   notes: >-
-    The prefs_dir option sets the location. Use it to skip a broken
-    test, answer a Makefile.PL prompt, or apply a patch automatically.
+    The prefs_dir option sets the location. Files can be YAML (.yml),
+    Data::Dumper (.dd), or Storable (.st); CPAN.pm skips names that
+    start with . or _. Use them to skip a broken test, answer a
+    Makefile.PL prompt, or apply a patch automatically.
 
 - name: prereqs
   origin: generated
