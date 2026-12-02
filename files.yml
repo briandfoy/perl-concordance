@@ -355,7 +355,15 @@
       command: git clone https://github.com/tokuhirom/plenv.git ~/.plenv
       docs: https://github.com/tokuhirom/plenv
   read_by: [plenv]
-  related: [versions/, shims/, plugins/, plenv.d/, version, .perl-version]
+  related:
+    - versions/
+    - shims/
+    - plugins/
+    - plenv.d/
+    - version
+    - .perl-version
+    - cache/
+    - build/
   notes: >-
     The PLENV_ROOT environment variable can move it. When you install
     plenv by cloning it here, the directory is also plenv's own
@@ -855,12 +863,12 @@
 - name: build/
   origin: generated
   vcs: ignored
-  location: [~/.cpan/, ~/perl5/perlbrew/]
+  location: [~/.cpan/, ~/perl5/perlbrew/, ~/.plenv/]
   summary: >-
     CPAN.pm's build area: one unpacked directory per distribution it has
     fetched, named like Foo-Bar-1.23-AbCdEf, where it configures,
-    builds, and tests. perlbrew's build/ is the same idea for perl's
-    own source.
+    builds, and tests. perlbrew's and plenv's build/ are the same idea
+    for perl's own source.
   made_by:
     - tool: CPAN
       command: cpan
@@ -868,13 +876,19 @@
     - tool: App::perlbrew
       command: perlbrew install
       docs: https://metacpan.org/pod/perlbrew
-  read_by: [CPAN, perlbrew]
-  related: [.cpan/, sources/, prefs/, perlbrew/, dists/]
+    - tool: Perl::Build
+      command: plenv install 5.42.1
+      docs: https://metacpan.org/pod/Perl::Build
+  read_by: [CPAN, perlbrew, Perl::Build]
+  related: [.cpan/, sources/, prefs/, perlbrew/, dists/, .plenv/, cache/]
   notes: >-
     With the build_dir_reuse option, a .yml file next to each directory
     saves its state between sessions. The build_cache option limits the
     area's size. Safe to delete when no cpan shell is running. perlbrew
-    unpacks each perl tarball from dists/ here to build it.
+    unpacks each perl tarball from dists/ here to build it. plenv install
+    (from the perl-build plugin) makes a new directory here for each
+    build, named for the time and process ID, and never removes it, so
+    old ones pile up; they are safe to delete.
 
 - name: build_params
   origin: generated
@@ -932,11 +946,12 @@
 - name: cache/
   origin: generated
   vcs: varies
-  location: [local/, vendor/]
+  location: [local/, vendor/, ~/.plenv/]
   summary: >-
     A Carton application's saved copies of its dependencies' tarballs,
-    laid out like a CPAN mirror (authors/id/... and
-    modules/02packages.details.txt).
+    laid out like a CPAN mirror with authors/id/ and
+    modules/02packages.details.txt. In ~/.plenv/, the perl source
+    tarballs that plenv install downloaded.
   made_by:
     - file: cpanfile
       tool: Carton
@@ -946,13 +961,24 @@
       tool: Carton
       command: carton bundle
       docs: https://metacpan.org/pod/Carton::Doc::Bundle
-  read_by: [Carton, cpanm]
-  related: [local/, vendor/, 02packages.details.txt.gz, cpanfile.snapshot]
+    - tool: Perl::Build
+      command: plenv install 5.42.1
+      docs: https://metacpan.org/pod/Perl::Build
+  read_by: [Carton, cpanm, Perl::Build]
+  related:
+    - local/
+    - vendor/
+    - 02packages.details.txt.gz
+    - cpanfile.snapshot
+    - .plenv/
+    - build/
   notes: >-
     carton install saves tarballs in local/cache/, and carton bundle
     copies them to vendor/cache/ (since local/ is usually ignored).
     carton install --cached installs from vendor/cache/, and because it
     has a package index, plain cpanm can use it as a mirror too.
+    ~/.plenv/cache/ is never part of a repository; plenv install reuses
+    a tarball already there, and it is safe to delete.
 
 - name: carton
   origin: generated
@@ -2139,6 +2165,30 @@
   related: [nytprof.out]
   notes: Safe to delete.
 
+- name: perl-build/
+  origin: generated
+  vcs: ignored
+  location: [~/.plenv/plugins/]
+  summary: >-
+    The perl-build plugin for plenv, which adds plenv install and plenv
+    uninstall.
+  made_by:
+    - tool: git
+      command: >-
+        git clone https://github.com/tokuhirom/Perl-Build.git
+        ~/.plenv/plugins/perl-build/
+      docs: https://github.com/tokuhirom/Perl-Build
+  read_by: [plenv]
+  related: [plugins/, versions/, cache/, build/, .plenv/]
+  notes: >-
+    It is a checkout of the Perl-Build distribution. Its bin/ holds
+    plenv-install and plenv-uninstall, and its top-level perl-build is a
+    self-contained (fatpacked) copy of the perl-build command.
+    plenv install puts tarballs in ~/.plenv/cache/, builds in
+    ~/.plenv/build/, and installs to ~/.plenv/versions/, then runs plenv
+    rehash. Run on its own, perl-build uses temporary directories unless
+    you give --tarball-dir and --build-dir, and writes no log file.
+
 - name: perl5/
   origin: generated
   vcs: ignored
@@ -2299,7 +2349,7 @@
         ~/.plenv/plugins/perl-build/
       docs: https://github.com/tokuhirom/plenv
   read_by: [plenv]
-  related: [.plenv/, plenv.d/, versions/]
+  related: [.plenv/, plenv.d/, versions/, perl-build/]
 
 - name: pm_to_blib
   origin: generated
@@ -2722,8 +2772,8 @@
   related: [shims/, .perl-version, version, plugins/, perls/]
   notes: >-
     Each directory is a complete perl installation with its own bin/,
-    lib/, and installed modules. plenv install comes from the perl-build
-    plugin.
+    lib/, and installed modules. plenv install and plenv uninstall come
+    from the perl-build plugin.
 
 - name: weaver.ini
   origin: hand-written

@@ -7,7 +7,7 @@
 # Entries are sorted case-insensitively by name. Fields:
 #
 #   name     exact variable name
-#   language list of perl, bash, zsh, fish, csh, tcsh, curl, wget, git
+#   language list of perl, bash, zsh, fish, csh, tcsh, curl, wget, git, gh, posix
 #   summary  one or two sentences
 #   read_by  tools or modules that read it
 #   set_by   tools or modules that set it for their children
@@ -90,6 +90,19 @@
     The module normally works this out for itself, mainly for automated
     testing. Setting it to 0 before building turns the behavior off if it
     is triggered by accident.
+
+- name: ALIEN_BUILD_GITHUB_TOKEN
+  language: [perl]
+  summary: >-
+    A GitHub API Personal Access Token that the Alien::Build GitHub
+    download plugin uses when it connects to the GitHub API. The plugin
+    removes the token from the log.
+  read_by: [Alien::Build::Plugin::Download::GitHub]
+  docs: https://metacpan.org/pod/Alien::Build::Plugin::Download::GitHub
+  related: [GITHUB_TOKEN]
+  notes: >-
+    The POD lists GITHUB_TOKEN and GITHUB_PAT as alternatives that do
+    the same thing.
 
 - name: ALIEN_BUILD_LOG
   language: [perl]
@@ -737,11 +750,11 @@
   docs: https://metacpan.org/pod/Term::App::Role::Attrs
 
 - name: BROWSER
-  language: [perl, fish]
+  language: [perl, fish, gh]
   summary: >-
     The web browser that fish's help command opens to show the
     documentation.
-  read_by: [fish, Browser::Open]
+  read_by: [fish, Browser::Open, gh]
   docs: https://fishshell.com/docs/current/language.html
   notes: >-
     This entry comes from the fish documentation, not a local man page.
@@ -977,12 +990,12 @@
   docs: https://metacpan.org/pod/CLI::Osprey
 
 - name: CLICOLOR
-  language: [perl]
+  language: [perl, gh]
   summary: >-
     A convention for turning colored console output off with a value of 0.
     Term::ANSIColor does not act on it itself, but its documentation shows
     how to honor it through ANSI_COLORS_DISABLED.
-  read_by: [Term::ANSIColor]
+  read_by: [Term::ANSIColor, gh]
   docs: https://perldoc.perl.org/Term::ANSIColor
   related: [CLICOLOR_FORCE]
   notes: >-
@@ -990,12 +1003,12 @@
     never reads it.
 
 - name: CLICOLOR_FORCE
-  language: [perl]
+  language: [perl, gh]
   summary: >-
     A convention for keeping colored console output on even when CLICOLOR
     is 0. Term::ANSIColor does not act on it itself, but its documentation
     shows how to honor it.
-  read_by: [Term::ANSIColor]
+  read_by: [Term::ANSIColor, gh]
   docs: https://perldoc.perl.org/Term::ANSIColor
   related: [CLICOLOR]
   notes: >-
@@ -1069,7 +1082,7 @@
   related: [COLOR, COLOR_DEPTH]
 
 - name: COLUMNS
-  language: [perl, bash, zsh, fish, tcsh, curl]
+  language: [perl, bash, zsh, fish, tcsh, curl, posix]
   summary: >-
     The width of the terminal in characters. Shells use it for select
     lists and line editing, and curl uses it for the alternative progress
@@ -1377,6 +1390,15 @@
   notes: >-
     Alien::Base::ModuleBuild only sets it when it is not already
     defined. The generated file sources any existing value first.
+
+- name: CONSOLEFONTSIZE
+  language: [perl]
+  summary: >-
+    The size of the console font, for perl on Windows CE.
+  docs: https://perldoc.perl.org/perlce
+  notes: >-
+    Documented in perlce through perl 5.30. You set it with cereg.exe, a
+    registry editor or PerlIDE.
 
 - name: CONTENT_LENGTH
   language: [perl]
@@ -2024,6 +2046,14 @@
   docs: https://metacpan.org/pod/Date::Manip::TZ
   related: [DATE_MANIP_DEBUG, DATE_MANIP_DEBUG_ABBREVS]
 
+- name: DATEMSK
+  language: [posix]
+  summary: >-
+    The pathname of the template file that getdate() uses to interpret
+    date strings. This is an XSI extension in POSIX.
+  read_by: [getdate]
+  docs: https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap08.html
+
 - name: DATETIME_FORMAT_STRPTIME_DEBUG
   language: [perl]
   summary: >-
@@ -2031,6 +2061,18 @@
     objects.
   read_by: [DateTime::Format::Strptime]
   docs: https://metacpan.org/pod/DateTime::Format::Strptime
+
+- name: DBCENTURY
+  language: [perl]
+  summary: >-
+    DBIx::Class::Storage::DBI::Informix deletes it from the environment
+    when it sets up date handling on connect.
+  read_by: [DBIx::Class::Storage::DBI::Informix]
+  docs: https://metacpan.org/pod/DBIx::Class::Storage::DBI::Informix
+  related: [DBDATE]
+  notes: >-
+    The module clears it together with DBDATE, through a delete
+    @ENV{qw/DBDATE DBCENTURY/} slice.
 
 - name: DBD_GOFER_TRACE
   language: [perl]
@@ -2042,6 +2084,19 @@
   notes: >-
     The trace goes through DBI->trace_msg, so it usually lands on
     STDERR.
+
+- name: DBDATE
+  language: [perl]
+  summary: >-
+    DBIx::Class::Storage::DBI::Informix deletes it from the environment
+    when it sets up date handling on connect, then sets GL_DATE and
+    GL_DATETIME itself.
+  read_by: [DBIx::Class::Storage::DBI::Informix]
+  docs: https://metacpan.org/pod/DBIx::Class::Storage::DBI::Informix
+  related: [DBCENTURY, GL_DATE]
+  notes: >-
+    The module clears it together with DBCENTURY, through a delete
+    @ENV{qw/DBDATE DBCENTURY/} slice.
 
 - name: DBI_AUTOPROXY
   language: [perl]
@@ -2604,12 +2659,12 @@
   related: [DBIC_TRACE]
 
 - name: DEBUG
-  language: [perl]
+  language: [perl, gh]
   summary: >-
     A generic switch that several unrelated modules read to turn on
     their debugging behavior. Net::DNS::Nameserver enables its debug
     output, and Log::Any::Adapter::Syslog logs at the debug level.
-  read_by: [Net::DNS::Nameserver, Log::Any::Adapter::Syslog]
+  read_by: [Net::DNS::Nameserver, Log::Any::Adapter::Syslog, gh]
   docs: https://metacpan.org/pod/Net::DNS::Nameserver
   notes: >-
     The name is generic, so any module may read it for its own meaning.
@@ -2981,11 +3036,11 @@
   docs: https://perldoc.perl.org/perlbug
 
 - name: EDITOR
-  language: [perl, tcsh]
+  language: [perl, tcsh, gh]
   summary: >-
     The pathname of a default editor. The run-fg-editor editor command
     uses it when the editors shell variable is unset.
-  read_by: [tcsh, CPAN::FirstTime, CPANPLUS::Config, Minilla::Util]
+  read_by: [tcsh, CPAN::FirstTime, CPANPLUS::Config, Minilla::Util, gh]
   docs: https://www.tcsh.org/
   related: [VISUAL]
 
@@ -3438,6 +3493,126 @@
   notes: >-
     The purpose is inferred from the code alone.
 
+- name: GH_BROWSER
+  language: [gh]
+  summary: >-
+    The web browser that gh uses to open links. It takes precedence over
+    BROWSER.
+  read_by: [gh]
+  docs: https://cli.github.com/manual/gh_help_environment
+  related: [BROWSER]
+
+- name: GH_CONFIG_DIR
+  language: [gh]
+  summary: >-
+    The directory where gh stores its configuration files.
+  read_by: [gh]
+  docs: https://cli.github.com/manual/gh_help_environment
+  notes: >-
+    When unset, gh uses $XDG_CONFIG_HOME/gh if that is set, then
+    $AppData/GitHub CLI on Windows if $AppData is set, and otherwise
+    $HOME/.config/gh.
+
+- name: GH_DEBUG
+  language: [gh]
+  summary: >-
+    A truthy value turns on verbose output on standard error. The value
+    api additionally logs details of HTTP traffic.
+  read_by: [gh]
+  docs: https://cli.github.com/manual/gh_help_environment
+  related: [DEBUG]
+
+- name: GH_EDITOR
+  language: [gh]
+  summary: >-
+    The editor that gh uses for authoring text. It takes precedence over
+    GIT_EDITOR, VISUAL and EDITOR, in that order.
+  read_by: [gh]
+  docs: https://cli.github.com/manual/gh_help_environment
+  related: [GIT_EDITOR, VISUAL, EDITOR]
+
+- name: GH_ENTERPRISE_TOKEN
+  language: [gh]
+  summary: >-
+    An authentication token for gh's API requests to GitHub Enterprise. It
+    takes precedence over GITHUB_ENTERPRISE_TOKEN.
+  read_by: [gh]
+  docs: https://cli.github.com/manual/gh_help_environment
+  related: [GITHUB_ENTERPRISE_TOKEN, GH_HOST]
+  notes: >-
+    When setting it, also set GH_HOST.
+
+- name: GH_FORCE_TTY
+  language: [gh]
+  summary: >-
+    Any value forces terminal-style output even when output is
+    redirected. A number is taken as the column count of the viewport, and
+    a percentage is applied against the current viewport's columns.
+  read_by: [gh]
+  docs: https://cli.github.com/manual/gh_help_environment
+
+- name: GH_HOST
+  language: [gh]
+  summary: >-
+    The GitHub hostname for commands that would otherwise assume
+    github.com when run outside an existing repository.
+  read_by: [gh]
+  docs: https://cli.github.com/manual/gh_help_environment
+  related: [GH_ENTERPRISE_TOKEN]
+  notes: >-
+    When setting it, also set GH_ENTERPRISE_TOKEN.
+
+- name: GH_NO_UPDATE_NOTIFIER
+  language: [gh]
+  summary: >-
+    Any value turns off gh's update notifications. By default gh checks
+    for new releases once every 24 hours and prints an upgrade notice on
+    standard error when one is found.
+  read_by: [gh]
+  docs: https://cli.github.com/manual/gh_help_environment
+
+- name: GH_PAGER
+  language: [gh]
+  summary: >-
+    The terminal paging program that gh sends standard output to. It takes
+    precedence over PAGER.
+  read_by: [gh]
+  docs: https://cli.github.com/manual/gh_help_environment
+  related: [PAGER]
+
+- name: GH_PATH
+  language: [gh]
+  summary: >-
+    The path to the gh executable, for when gh cannot determine its own
+    path, such as in the cygwin terminal.
+  read_by: [gh]
+  docs: https://cli.github.com/manual/gh_help_environment
+
+- name: GH_PROMPT_DISABLED
+  language: [gh]
+  summary: >-
+    Any value turns off interactive prompting in the terminal.
+  read_by: [gh]
+  docs: https://cli.github.com/manual/gh_help_environment
+
+- name: GH_REPO
+  language: [gh]
+  summary: >-
+    The GitHub repository, in [HOST/]OWNER/REPO format, for commands that
+    otherwise operate on a local repository.
+  read_by: [gh]
+  docs: https://cli.github.com/manual/gh_help_environment
+
+- name: GH_TOKEN
+  language: [gh]
+  summary: >-
+    An authentication token for gh's github.com API requests. Setting it
+    avoids the authentication prompt and takes precedence over stored
+    credentials and over GITHUB_TOKEN.
+  read_by: [gh]
+  docs: https://cli.github.com/manual/gh_help_environment
+  related: [GITHUB_TOKEN]
+
 - name: GHOJO_LOG_LEVEL
   language: [perl]
   summary: >-
@@ -3504,6 +3679,19 @@
   docs: https://git-scm.com/docs/git#_environment_variables
   related: [EMAIL, GIT_AUTHOR_DATE, GIT_AUTHOR_NAME, GIT_COMMITTER_EMAIL]
 
+- name: GIT_AUTHOR_IDENT
+  language: [git]
+  summary: >-
+    The author of a piece of code, as a name, e-mail address and
+    timestamp. It is a logical variable that you read with git var, not
+    an ordinary environment variable that you set.
+  read_by: [git var, git send-email]
+  docs: https://git-scm.com/docs/git-var
+  related: [GIT_COMMITTER_IDENT]
+  notes: >-
+    git send-email uses it as the default for its From prompt, falling
+    back to GIT_COMMITTER_IDENT.
+
 - name: GIT_AUTHOR_NAME
   language: [perl, git]
   summary: >-
@@ -3534,6 +3722,14 @@
   read_by: [App::Cpan]
   docs: https://perldoc.perl.org/App::Cpan
 
+- name: GIT_COMMIT
+  language: [git]
+  summary: >-
+    git filter-branch sets this to the id of the commit being rewritten
+    before it evaluates a filter command.
+  set_by: [git filter-branch]
+  docs: https://git-scm.com/docs/git-filter-branch
+
 - name: GIT_COMMITTER_DATE
   language: [perl, git]
   summary: >-
@@ -3551,6 +3747,16 @@
   read_by: [git, Git::SVN]
   docs: https://git-scm.com/docs/git#_environment_variables
   related: [EMAIL, GIT_AUTHOR_EMAIL, GIT_COMMITTER_DATE, GIT_COMMITTER_NAME]
+
+- name: GIT_COMMITTER_IDENT
+  language: [git]
+  summary: >-
+    The person who put a piece of code into git. It is a logical
+    variable that you read with git var, not an ordinary environment
+    variable that you set.
+  read_by: [git var, git send-email]
+  docs: https://git-scm.com/docs/git-var
+  related: [GIT_AUTHOR_IDENT]
 
 - name: GIT_COMMITTER_NAME
   language: [perl, git]
@@ -3579,6 +3785,18 @@
   read_by: [Git::SVN::Migration]
   set_by: [Git::SVN]
   docs: https://metacpan.org/pod/Git::SVN
+
+- name: GIT_CONFIG_COUNT
+  language: [git]
+  summary: >-
+    When set to a positive number, git adds the pairs GIT_CONFIG_KEY_<n>
+    and GIT_CONFIG_VALUE_<n>, up to that count, to its runtime
+    configuration. An empty value is treated as 0.
+  read_by: [git]
+  docs: https://git-scm.com/docs/git-config
+  notes: >-
+    The pairs are zero-indexed and a missing key or value is an error.
+    They override configuration files but are overridden by git -c.
 
 - name: GIT_CONFIG_GLOBAL
   language: [git]
@@ -3613,6 +3831,15 @@
   related: [GIT_CONFIG_GLOBAL, GIT_CONFIG_NOSYSTEM]
   notes: >-
     Set it to /dev/null to skip reading that level of configuration.
+
+- name: GIT_DEFAULT_BRANCH
+  language: [git]
+  summary: >-
+    The name of the first branch created in newly initialized
+    repositories. It is a logical variable that you read with git var,
+    not an ordinary environment variable that you set.
+  read_by: [git var]
+  docs: https://git-scm.com/docs/git-var
 
 - name: GIT_DEFAULT_HASH
   language: [git]
@@ -3672,13 +3899,41 @@
   related: [GIT_CEILING_DIRECTORIES, GIT_DIR]
 
 - name: GIT_EDITOR
-  language: [git]
+  language: [git, gh]
   summary: >-
     The editor git launches in interactive mode. It overrides EDITOR and
     VISUAL, and the core.editor setting is the configuration equivalent.
-  read_by: [git]
+  read_by: [git, gh]
   docs: https://git-scm.com/docs/git#_environment_variables
   related: [EDITOR, GIT_SEQUENCE_EDITOR, VISUAL]
+
+- name: GIT_EXEC_PATH
+  language: [git]
+  summary: >-
+    The path to wherever the core git programs are installed. It can also
+    be set with the git --exec-path option.
+  read_by: [git]
+  docs: https://git-scm.com/docs/git
+
+- name: GIT_EXT_SERVICE
+  language: [git]
+  summary: >-
+    git remote-ext sets this to the long name of the service the helper
+    needs to invoke, such as git-upload-pack, in the environment of the
+    command it runs.
+  set_by: [git remote-ext]
+  docs: https://git-scm.com/docs/git-remote-ext
+  related: [GIT_EXT_SERVICE_NOPREFIX]
+
+- name: GIT_EXT_SERVICE_NOPREFIX
+  language: [git]
+  summary: >-
+    git remote-ext sets this to the short name of the service the helper
+    needs to invoke, such as upload-pack, in the environment of the
+    command it runs.
+  set_by: [git remote-ext]
+  docs: https://git-scm.com/docs/git-remote-ext
+  related: [GIT_EXT_SERVICE]
 
 - name: GIT_EXTERNAL_DIFF
   language: [git]
@@ -3710,6 +3965,16 @@
   read_by: [git]
   docs: https://git-scm.com/docs/git#_environment_variables
   related: [GIT_ICASE_PATHSPECS, GIT_LITERAL_PATHSPECS, GIT_NOGLOB_PATHSPECS]
+
+- name: GIT_HTTP_EXPORT_ALL
+  language: [git]
+  summary: >-
+    When set, git http-backend skips its check for the
+    git-daemon-export-ok file and exports every repository it is asked
+    for.
+  read_by: [git http-backend]
+  docs: https://git-scm.com/docs/git-http-backend
+  related: [GIT_PROJECT_ROOT]
 
 - name: GIT_ICASE_PATHSPECS
   language: [git]
@@ -3757,6 +4022,14 @@
   read_by: [git]
   docs: https://git-scm.com/docs/git#_environment_variables
 
+- name: GIT_MERGETOOL_GUI
+  language: [git]
+  summary: >-
+    May be set to true so that the merge tool selection code searches for
+    an appropriate GUI merge tool.
+  read_by: [git-mergetool--lib]
+  docs: https://git-scm.com/docs/git-mergetool--lib
+
 - name: GIT_NAMESPACE
   language: [git]
   summary: >-
@@ -3773,6 +4046,18 @@
   read_by: [git]
   docs: https://git-scm.com/docs/git#_environment_variables
   related: [GIT_GLOB_PATHSPECS, GIT_ICASE_PATHSPECS, GIT_LITERAL_PATHSPECS]
+
+- name: GIT_NOTES_REF
+  language: [git]
+  summary: >-
+    Which ref to manipulate notes from, instead of refs/notes/commits.
+    It overrides the core.notesRef setting.
+  read_by: [git notes, git log]
+  docs: https://git-scm.com/docs/git-notes
+  notes: >-
+    The git notes --ref option overrides this variable. git log also
+    shows notes from this ref in addition to any others it is told to
+    display.
 
 - name: GIT_OBJECT_DIRECTORY
   language: [git]
@@ -3831,6 +4116,18 @@
   notes: >-
     Defaults to 2.
 
+- name: GIT_PROJECT_ROOT
+  language: [git]
+  summary: >-
+    The directory that git http-backend joins to PATH_INFO to find the
+    repository on disk. It must be set manually in the web server
+    configuration.
+  read_by: [git http-backend]
+  docs: https://git-scm.com/docs/git-http-backend
+  related: [GIT_HTTP_EXPORT_ALL]
+  notes: >-
+    If it is not set, git http-backend reads PATH_TRANSLATED instead.
+
 - name: GIT_PROTOCOL
   language: [git]
   summary: >-
@@ -3853,6 +4150,38 @@
   read_by: [git]
   docs: https://git-scm.com/docs/git#_environment_variables
   related: [GIT_ALLOW_PROTOCOL]
+
+- name: GIT_PUSH_CERT
+  language: [git]
+  summary: >-
+    When git receive-pack accepts a signed push, it stores the push
+    certificate in a blob and passes the blob's object name to hooks in
+    this variable.
+  read_by: [pre-receive, post-receive]
+  set_by: [git receive-pack]
+  docs: https://git-scm.com/docs/git-receive-pack
+  related: [GIT_PUSH_CERT_SIGNER, GIT_PUSH_CERT_STATUS]
+
+- name: GIT_PUSH_CERT_SIGNER
+  language: [git]
+  summary: >-
+    The name and e-mail address of the owner of the key that signed the
+    push certificate. git receive-pack exports it for hooks.
+  read_by: [pre-receive, post-receive]
+  set_by: [git receive-pack]
+  docs: https://git-scm.com/docs/git-receive-pack
+  related: [GIT_PUSH_CERT, GIT_PUSH_CERT_STATUS]
+
+- name: GIT_PUSH_CERT_STATUS
+  language: [git]
+  summary: >-
+    The result of GPG verification of the push certificate, using the
+    same mnemonic as git log's "%G?" format. git receive-pack exports
+    it for hooks.
+  read_by: [pre-receive, post-receive]
+  set_by: [git receive-pack]
+  docs: https://git-scm.com/docs/git-receive-pack
+  related: [GIT_PUSH_CERT, GIT_PUSH_CERT_SIGNER]
 
 - name: GIT_REDIRECT_STDERR
   language: [git]
@@ -3958,6 +4287,15 @@
     default is git-svn.
   read_by: [Git::SVN]
   docs: https://metacpan.org/pod/Git::SVN
+
+- name: GIT_TEMPLATE_DIR
+  language: [git]
+  summary: >-
+    The template directory that git init copies into a new repository.
+    git init consults it after the --template option and before the
+    init.templateDir configuration.
+  read_by: [git init]
+  docs: https://git-scm.com/docs/git-init
 
 - name: GIT_TERMINAL_PROMPT
   language: [perl, git]
@@ -4124,6 +4462,14 @@
   docs: https://git-scm.com/docs/git#_environment_variables
   related: [GIT_TRACE]
 
+- name: GIT_TRANSLOOP_DEBUG
+  language: [git]
+  summary: >-
+    If set, the git remote-ext and git remote-fd helpers print debugging
+    information about their various reads and writes.
+  read_by: [git remote-ext, git remote-fd]
+  docs: https://git-scm.com/docs/git-remote-fd
+
 - name: GIT_WORK_TREE
   language: [perl, git]
   summary: >-
@@ -4161,6 +4507,15 @@
   docs: https://metacpan.org/pod/Ghojo
   notes: >-
     The POD says it holds the file name, not the token.
+
+- name: GITHUB_ENTERPRISE_TOKEN
+  language: [gh]
+  summary: >-
+    An authentication token for gh's GitHub Enterprise API requests, used
+    when GH_ENTERPRISE_TOKEN is not set.
+  read_by: [gh]
+  docs: https://cli.github.com/manual/gh_help_environment
+  related: [GH_ENTERPRISE_TOKEN, GH_HOST]
 
 - name: GITHUB_EVENT_NAME
   language: [perl]
@@ -4208,12 +4563,12 @@
   related: [GITHUB_ACTIONS]
 
 - name: GITHUB_TOKEN
-  language: [perl]
+  language: [perl, gh]
   summary: >-
     A GitHub token. When it is set, Devel::Cover::Report::Coveralls
     reports the github service to Coveralls and sends it as the
     repository token.
-  read_by: [Devel::Cover::Report::Coveralls]
+  read_by: [Devel::Cover::Report::Coveralls, gh]
   docs: https://metacpan.org/pod/Devel::Cover::Report::Coveralls
   related: [GITHUB_ACTIONS, GITHUB_RUN_ID]
 
@@ -4254,6 +4609,15 @@
   set_by: [DBIx::Class::Storage::DBI::Informix]
   docs: https://metacpan.org/pod/DBIx::Class::Storage::DBI::Informix
   related: [GL_DATE]
+
+- name: GLAMOUR_STYLE
+  language: [gh]
+  summary: >-
+    The style that gh uses to render Markdown.
+  read_by: [gh]
+  docs: https://cli.github.com/manual/gh_help_environment
+  notes: >-
+    Styles are listed at https://github.com/charmbracelet/glamour#styles.
 
 - name: GLOBIGNORE
   language: [bash]
@@ -4305,6 +4669,17 @@
   notes: >-
     Shells based on Bourne sh must export COLUMNS for Test::Harness to
     see it.
+
+- name: HARNESS_COMPILE_TEST
+  language: [perl]
+  summary: >-
+    When true, Test::Harness tries to compile each test with perlcc
+    before it runs the test.
+  read_by: [Test::Harness]
+  docs: https://metacpan.org/pod/Test::Harness
+  notes: >-
+    Found only in the perl 5.8.9 Test::Harness POD, which says it works
+    only when you are in the perl source directory.
 
 - name: HARNESS_DEBUG
   language: [perl]
@@ -4552,7 +4927,7 @@
   related: [HISTFILE]
 
 - name: HOME
-  language: [perl, bash, zsh, fish, tcsh, csh, curl]
+  language: [perl, bash, zsh, fish, tcsh, csh, curl, posix]
   summary: >-
     The current user's home directory, used as the default argument of cd
     and for tilde expansion. curl uses it to find its home directory, for
@@ -5255,7 +5630,7 @@
   related: [KONSOLE_DBUS_SERVICE]
 
 - name: LANG
-  language: [perl, bash, zsh, fish, tcsh]
+  language: [perl, bash, zsh, fish, tcsh, posix]
   summary: >-
     The locale used for any category not selected by a LC_ variable. In
     tcsh it gives the preferred character environment.
@@ -5267,7 +5642,7 @@
     local man page.
 
 - name: LANGUAGE
-  language: [perl]
+  language: [perl, posix]
   summary: >-
     Colon-separated list of preferred locales. Locale::gettext_pp uses it
     in preference to the locale categories, and IO::Prompt::I18N takes its
@@ -5277,7 +5652,7 @@
   related: [LC_LANG]
 
 - name: LC_ALL
-  language: [perl, bash, zsh, fish]
+  language: [perl, bash, zsh, fish, posix]
   summary: >-
     Overrides LANG and every other LC_ variable that selects a locale
     category.
@@ -5289,7 +5664,7 @@
     local man page.
 
 - name: LC_COLLATE
-  language: [perl, bash, zsh]
+  language: [perl, bash, zsh, posix]
   summary: >-
     The locale category for collation order, which affects sorting of
     pathname expansion results and ranges in patterns.
@@ -5298,7 +5673,7 @@
   related: [LANG, LC_ALL]
 
 - name: LC_CTYPE
-  language: [perl, bash, zsh, tcsh]
+  language: [perl, bash, zsh, tcsh, posix]
   summary: >-
     The locale category for character handling, which affects character
     classes and the interpretation of characters in patterns. In tcsh,
@@ -5317,7 +5692,7 @@
   related: [LANGUAGE]
 
 - name: LC_MESSAGES
-  language: [perl, bash, zsh]
+  language: [perl, bash, zsh, posix]
   summary: >-
     The locale category for the language of messages. Bash uses it to
     translate double-quoted strings that start with a dollar sign.
@@ -5327,8 +5702,20 @@
   notes: >-
     Zsh does not use message catalogs.
 
+- name: LC_MONETARY
+  language: [posix]
+  summary: >-
+    The locale category for monetary numeric formatting. It is overridden
+    by LC_ALL when that is non-null.
+  docs: https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap08.html
+  related: [LANG, LC_ALL]
+  notes: >-
+    Perl's POSIX.pm exports LC_MONETARY as a locale category constant, but
+    no perl code that reads the variable itself was confirmed, so perl is
+    not listed as a language.
+
 - name: LC_NUMERIC
-  language: [perl, bash, zsh]
+  language: [perl, bash, zsh, posix]
   summary: >-
     The locale category for number formatting, such as the decimal point
     and the thousands separator.
@@ -5337,7 +5724,7 @@
   related: [LANG, LC_ALL]
 
 - name: LC_TIME
-  language: [zsh]
+  language: [zsh, posix]
   summary: >-
     The locale category for date and time formatting in prompt escape
     sequences.
@@ -5452,7 +5839,7 @@
   related: [LOG_CLEANSER_CODE]
 
 - name: LINES
-  language: [perl, bash, zsh, fish, tcsh]
+  language: [perl, bash, zsh, fish, tcsh, posix]
   summary: >-
     The height of the terminal in lines. Shells use it for select lists
     and line editing.
@@ -5641,7 +6028,7 @@
   docs: https://perldoc.perl.org/functions/chdir
 
 - name: LOGNAME
-  language: [perl, zsh]
+  language: [perl, zsh, posix]
   summary: >-
     The login name of the current session. If it is not in the
     environment, zsh initializes it from the login name and exports it.
@@ -6788,6 +7175,14 @@
   notes: >-
     Internal to the scan_deps_runtime feature.
 
+- name: MSGVERB
+  language: [posix]
+  summary: >-
+    Selects which message components fmtmsg() writes when it emits a
+    message. This is an XSI extension in POSIX.
+  read_by: [fmtmsg]
+  docs: https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap08.html
+
 - name: MULTINET_HOST_NAME
   language: [perl]
   summary: >-
@@ -6903,6 +7298,16 @@
   notes: >-
     DateTime::Format::Oracle reads it.
 
+- name: NLSPATH
+  language: [posix]
+  summary: >-
+    A colon-separated list of templates that catopen() and the gettext
+    family use to locate message catalogs or messages objects. This is an
+    XSI extension in POSIX.
+  read_by: [catopen, gettext]
+  docs: https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap08.html
+  related: [TEXTDOMAINDIR]
+
 - name: NNTPSERVER
   language: [perl]
   summary: >-
@@ -6913,11 +7318,11 @@
   related: [NEWSHOST]
 
 - name: NO_COLOR
-  language: [perl]
+  language: [perl, gh]
   summary: >-
     When set, Term::ANSIColor and many other modules do not emit ANSI color
     escape sequences. It follows the no-color.org convention.
-  read_by: [Term::ANSIColor, Color::ANSI::Util, Data::Dump::Color, Log::ger::Output::Screen, String::Tagged::Terminal]
+  read_by: [Term::ANSIColor, Color::ANSI::Util, Data::Dump::Color, Log::ger::Output::Screen, String::Tagged::Terminal, gh]
   docs: https://perldoc.perl.org/Term::ANSIColor
   notes: >-
     Term::ANSIColor treats any defined value as set, even an empty one.
@@ -7095,6 +7500,246 @@
   notes: >-
     Marked as a tcsh addition (not in the original csh) in tcsh.1.
 
+- name: OTEL_ATTRIBUTE_COUNT_LIMIT
+  language: [perl]
+  summary: >-
+    The maximum number of attributes allowed. It defaults to 128, and it
+    is the default for the span, event and link attribute count limits.
+  read_by: [OpenTelemetry::SDK::Trace::SpanLimits]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_SPAN_ATTRIBUTE_COUNT_LIMIT, OTEL_EVENT_ATTRIBUTE_COUNT_LIMIT, OTEL_LINK_ATTRIBUTE_COUNT_LIMIT]
+
+- name: OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT
+  language: [perl]
+  summary: >-
+    The maximum size of an attribute value, with no limit by default. It
+    applies to span, event and link attributes unless a more specific
+    limit is set.
+  read_by: [OpenTelemetry::SDK::Trace::SpanLimits]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_SPAN_ATTRIBUTE_VALUE_LENGTH_LIMIT, OTEL_EVENT_ATTRIBUTE_VALUE_LENGTH_LIMIT, OTEL_LINK_ATTRIBUTE_VALUE_LENGTH_LIMIT]
+  notes: >-
+    Of the value length limits, only the span one is defined by the
+    OpenTelemetry specification.
+
+- name: OTEL_BSP_EXPORT_TIMEOUT
+  language: [perl]
+  summary: >-
+    The longest time, in milliseconds, the batch span processor waits
+    before aborting an export. The default is 30000.
+  read_by: [OpenTelemetry::SDK::Trace::Span::Processor::Batch]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+
+- name: OTEL_BSP_MAX_EXPORT_BATCH_SIZE
+  language: [perl]
+  summary: >-
+    The maximum batch size for the batch span processor. The default is
+    512, and it must not exceed OTEL_BSP_MAX_QUEUE_SIZE.
+  read_by: [OpenTelemetry::SDK::Trace::Span::Processor::Batch]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_BSP_MAX_QUEUE_SIZE]
+
+- name: OTEL_BSP_MAX_QUEUE_SIZE
+  language: [perl]
+  summary: >-
+    The maximum queue size for the batch span processor. The default is
+    2048.
+  read_by: [OpenTelemetry::SDK::Trace::Span::Processor::Batch]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_BSP_MAX_EXPORT_BATCH_SIZE]
+
+- name: OTEL_BSP_SCHEDULE_DELAY
+  language: [perl]
+  summary: >-
+    The delay, in milliseconds, between two consecutive exports of the
+    batch span processor. The default is 5000.
+  read_by: [OpenTelemetry::SDK::Trace::Span::Processor::Batch]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+
+- name: OTEL_EVENT_ATTRIBUTE_COUNT_LIMIT
+  language: [perl]
+  summary: >-
+    The maximum number of attributes allowed on a span event. It defaults
+    to the value of OTEL_ATTRIBUTE_COUNT_LIMIT.
+  read_by: [OpenTelemetry::SDK::Trace::SpanLimits]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_ATTRIBUTE_COUNT_LIMIT]
+
+- name: OTEL_EVENT_ATTRIBUTE_VALUE_LENGTH_LIMIT
+  language: [perl]
+  summary: >-
+    The maximum size of event attribute values, with no limit by default.
+    If it is unset but OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT is set, that
+    value applies.
+  read_by: [OpenTelemetry::SDK::Trace::SpanLimits]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT]
+  notes: >-
+    The POD marks this variable as non-standard.
+
+- name: OTEL_EXPORTER_OTLP_CERTIFICATE
+  language: [perl]
+  summary: >-
+    The path to a PEM file with the certificate used to verify a server's
+    TLS credentials. It is empty by default.
+  read_by: [OpenTelemetry::Exporter::OTLP]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_EXPORTER_OTLP_TRACES_CERTIFICATE]
+
+- name: OTEL_EXPORTER_OTLP_CLIENT_CERTIFICATE
+  language: [perl]
+  summary: >-
+    The path to a PEM file with the client certificate or chain trust for
+    the client's private key, used in mTLS communication. It is empty by
+    default.
+  read_by: [OpenTelemetry::Exporter::OTLP]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_EXPORTER_OTLP_CLIENT_KEY, OTEL_EXPORTER_OTLP_TRACES_CLIENT_CERTIFICATE]
+
+- name: OTEL_EXPORTER_OTLP_CLIENT_KEY
+  language: [perl]
+  summary: >-
+    The path to a PEM file with the client's private key, used in mTLS
+    communication. It is empty by default.
+  read_by: [OpenTelemetry::Exporter::OTLP]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_EXPORTER_OTLP_CLIENT_CERTIFICATE, OTEL_EXPORTER_OTLP_TRACES_CLIENT_KEY]
+
+- name: OTEL_EXPORTER_OTLP_COMPRESSION
+  language: [perl]
+  summary: >-
+    Controls the compression the OTLP exporter uses. The values are none
+    and gzip, and the default depends on availability.
+  read_by: [OpenTelemetry::Exporter::OTLP]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_EXPORTER_OTLP_TRACES_COMPRESSION]
+
+- name: OTEL_EXPORTER_OTLP_ENDPOINT
+  language: [perl]
+  summary: >-
+    The base URL used when sending exported data. The default is
+    http://localhost, with port 4318 for HTTP and port 4317 for gRPC.
+  read_by: [OpenTelemetry::Exporter::OTLP]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_EXPORTER_OTLP_TRACES_ENDPOINT]
+
+- name: OTEL_EXPORTER_OTLP_HEADERS
+  language: [perl]
+  summary: >-
+    A string of key/value pairs sent along with requests that export
+    trace data. It is empty by default.
+  read_by: [OpenTelemetry::Exporter::OTLP]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_EXPORTER_OTLP_TRACES_HEADERS]
+
+- name: OTEL_EXPORTER_OTLP_PROTOCOL
+  language: [perl]
+  summary: >-
+    Controls the protocol the OTLP exporter uses. The values are
+    http/json, http/protobuf and grpc, and the default depends on
+    availability.
+  read_by: [OpenTelemetry::Exporter::OTLP]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  notes: >-
+    The POD marks grpc as not yet implemented.
+
+- name: OTEL_EXPORTER_OTLP_TIMEOUT
+  language: [perl]
+  summary: >-
+    The longest time the OTLP exporter waits for a response when
+    exporting data. The default is 10.
+  read_by: [OpenTelemetry::Exporter::OTLP]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_EXPORTER_OTLP_TRACES_TIMEOUT]
+
+- name: OTEL_EXPORTER_OTLP_TRACES_CERTIFICATE
+  language: [perl]
+  summary: >-
+    The path to a PEM file with the certificate used to verify a server's
+    TLS credentials when exporting trace data. It defaults to the value
+    of OTEL_EXPORTER_OTLP_CERTIFICATE.
+  read_by: [OpenTelemetry::Exporter::OTLP]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_EXPORTER_OTLP_CERTIFICATE]
+
+- name: OTEL_EXPORTER_OTLP_TRACES_CLIENT_CERTIFICATE
+  language: [perl]
+  summary: >-
+    The path to a PEM file with the client certificate or chain trust for
+    mTLS communication when exporting trace data. It defaults to the
+    value of OTEL_EXPORTER_OTLP_CLIENT_CERTIFICATE.
+  read_by: [OpenTelemetry::Exporter::OTLP]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_EXPORTER_OTLP_CLIENT_CERTIFICATE]
+
+- name: OTEL_EXPORTER_OTLP_TRACES_CLIENT_KEY
+  language: [perl]
+  summary: >-
+    The path to a PEM file with the client's private key for mTLS
+    communication when exporting trace data. It defaults to the value of
+    OTEL_EXPORTER_OTLP_CLIENT_KEY.
+  read_by: [OpenTelemetry::Exporter::OTLP]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_EXPORTER_OTLP_CLIENT_KEY]
+
+- name: OTEL_EXPORTER_OTLP_TRACES_COMPRESSION
+  language: [perl]
+  summary: >-
+    Controls the compression the OTLP exporter uses for trace data. It
+    defaults to the value of OTEL_EXPORTER_OTLP_COMPRESSION.
+  read_by: [OpenTelemetry::Exporter::OTLP]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_EXPORTER_OTLP_COMPRESSION]
+
+- name: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
+  language: [perl]
+  summary: >-
+    The URL to send exported trace data to. It defaults to the value of
+    OTEL_EXPORTER_OTLP_ENDPOINT with /v1/traces appended.
+  read_by: [OpenTelemetry::Exporter::OTLP]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_EXPORTER_OTLP_ENDPOINT]
+
+- name: OTEL_EXPORTER_OTLP_TRACES_HEADERS
+  language: [perl]
+  summary: >-
+    A string of key/value pairs sent along with requests that export
+    trace data. It defaults to the value of OTEL_EXPORTER_OTLP_HEADERS.
+  read_by: [OpenTelemetry::Exporter::OTLP]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_EXPORTER_OTLP_HEADERS]
+
+- name: OTEL_EXPORTER_OTLP_TRACES_TIMEOUT
+  language: [perl]
+  summary: >-
+    The longest time the OTLP exporter waits for a response when
+    exporting trace data. It defaults to the value of
+    OTEL_EXPORTER_OTLP_TIMEOUT.
+  read_by: [OpenTelemetry::Exporter::OTLP]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_EXPORTER_OTLP_TIMEOUT]
+
+- name: OTEL_LINK_ATTRIBUTE_COUNT_LIMIT
+  language: [perl]
+  summary: >-
+    The maximum number of attributes allowed on a span link. It defaults
+    to the value of OTEL_ATTRIBUTE_COUNT_LIMIT.
+  read_by: [OpenTelemetry::SDK::Trace::SpanLimits]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_ATTRIBUTE_COUNT_LIMIT]
+
+- name: OTEL_LINK_ATTRIBUTE_VALUE_LENGTH_LIMIT
+  language: [perl]
+  summary: >-
+    The maximum size of link attribute values, with no limit by default.
+    If it is unset but OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT is set, that
+    value applies.
+  read_by: [OpenTelemetry::SDK::Trace::SpanLimits]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT]
+  notes: >-
+    The POD marks this variable as non-standard.
+
 - name: OTEL_PERL_BSP_MAX_WORKERS
   language: [perl]
   summary: >-
@@ -7130,6 +7775,82 @@
   read_by: [OpenTelemetry::Instrumentation]
   docs: https://metacpan.org/pod/OpenTelemetry::Instrumentation
 
+- name: OTEL_PROPAGATORS
+  language: [perl]
+  summary: >-
+    A comma-separated list of propagators to use, deduplicated before
+    use. The default is tracecontext,baggage.
+  read_by: [OpenTelemetry::SDK]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  notes: >-
+    Recognised values are b3, b3multi, baggage, jaeger, none, ottrace,
+    tracecontext and xray. The POD marks b3, b3multi, jaeger, ottrace
+    and xray as not yet implemented.
+
+- name: OTEL_RESOURCE_ATTRIBUTES
+  language: [perl]
+  summary: >-
+    Key-value pairs to use as resource attributes. It is empty by
+    default, which gives no attributes.
+  read_by: [OpenTelemetry::SDK::Resource]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_SERVICE_NAME]
+
+- name: OTEL_SDK_DISABLED
+  language: [perl]
+  summary: >-
+    Disables the SDK for all signals. The default is false.
+  read_by: [OpenTelemetry::SDK]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  notes: >-
+    The SDK reads its variables through OpenTelemetry::Common, so each
+    OTEL_ name also has a Perl-specific OTEL_PERL_ form, such as
+    OTEL_PERL_SDK_DISABLED, which wins if both are set.
+
+- name: OTEL_SERVICE_NAME
+  language: [perl]
+  summary: >-
+    Sets the service.name resource attribute. It overrides any
+    service.name given in OTEL_RESOURCE_ATTRIBUTES.
+  read_by: [OpenTelemetry::SDK::Resource]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_RESOURCE_ATTRIBUTES]
+
+- name: OTEL_SPAN_ATTRIBUTE_COUNT_LIMIT
+  language: [perl]
+  summary: >-
+    The maximum number of attributes allowed on a span. It defaults to
+    the value of OTEL_ATTRIBUTE_COUNT_LIMIT.
+  read_by: [OpenTelemetry::SDK::Trace::SpanLimits]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_ATTRIBUTE_COUNT_LIMIT]
+
+- name: OTEL_SPAN_ATTRIBUTE_VALUE_LENGTH_LIMIT
+  language: [perl]
+  summary: >-
+    The maximum size of span attribute values, with no limit by default.
+    If it is unset but OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT is set, that
+    value applies.
+  read_by: [OpenTelemetry::SDK::Trace::SpanLimits]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT]
+
+- name: OTEL_SPAN_EVENT_COUNT_LIMIT
+  language: [perl]
+  summary: >-
+    The maximum number of events allowed on a span. The default is 128.
+  read_by: [OpenTelemetry::SDK::Trace::SpanLimits]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_SPAN_LINK_COUNT_LIMIT]
+
+- name: OTEL_SPAN_LINK_COUNT_LIMIT
+  language: [perl]
+  summary: >-
+    The maximum number of links allowed on a span. The default is 128.
+  read_by: [OpenTelemetry::SDK::Trace::SpanLimits]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_SPAN_EVENT_COUNT_LIMIT]
+
 - name: OTEL_TRACES_EXPORTER
   language: [perl]
   summary: >-
@@ -7142,6 +7863,33 @@
   notes: >-
     Based on the synopsis in the console exporter's POD, which sets it
     in a BEGIN block before loading OpenTelemetry::SDK.
+
+- name: OTEL_TRACES_SAMPLER
+  language: [perl]
+  summary: >-
+    Chooses the sampler used for traces. The default is
+    parentbased_always_on.
+  read_by: [OpenTelemetry::SDK::Trace::TracerProvider]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_TRACES_SAMPLER_ARG]
+  notes: >-
+    Values are always_on, always_off, jaeger_remote, traceidratio,
+    parentbased_always_on, parentbased_always_off,
+    parentbased_traceidratio and parentbased_jaeger_remote. The POD
+    marks the jaeger_remote ones as not yet implemented.
+
+- name: OTEL_TRACES_SAMPLER_ARG
+  language: [perl]
+  summary: >-
+    A string passed to the sampler as its argument, empty by default.
+    It is used only if OTEL_TRACES_SAMPLER is set and the sampler needs
+    it.
+  read_by: [OpenTelemetry::SDK::Trace::TracerProvider]
+  docs: https://metacpan.org/pod/OpenTelemetry::SDK
+  related: [OTEL_TRACES_SAMPLER]
+  notes: >-
+    Each sampler defines what the argument means. Invalid input is
+    logged and ignored.
 
 - name: OUTPUT_CHARSET
   language: [perl]
@@ -7173,11 +7921,11 @@
   docs: https://metacpan.org/pod/Package::Stash
 
 - name: PAGER
-  language: [perl]
+  language: [perl, gh]
   summary: >-
     Program used to page long output. Several core and CPAN tools use it
     in place of their built-in default pager.
-  read_by: [Pod::Perldoc, Pod::Usage, CPANPLUS::Config, CPAN::FirstTime, perl5db.pl]
+  read_by: [Pod::Perldoc, Pod::Usage, CPANPLUS::Config, CPAN::FirstTime, perl5db.pl, gh]
   docs: https://perldoc.perl.org/Pod::Perldoc
   related: [PERLCRITIC_PAGER, PERLDOC_SRC_PAGER]
 
@@ -7222,11 +7970,12 @@
   docs: https://perldoc.perl.org/CPAN
 
 - name: PATH
-  language: [perl, bash, zsh, fish, tcsh, csh]
+  language: [perl, bash, zsh, fish, tcsh, csh, posix]
   summary: >-
     A colon-separated list of directories in which the shell looks for
     commands.
   read_by: [bash, zsh, fish, tcsh, csh, Alien::Build, Alien::Build::Plugin::Build::MSYS, Alien::Build::Plugin::Core::Gather]
+  set_by: [local::lib]
   docs: https://www.gnu.org/software/bash/manual/bash.html
   related: [CDPATH]
   notes: >-
@@ -7472,6 +8221,7 @@
     Directories, separated like PATH, to search for modules before the
     standard library directories.
   read_by: [perl]
+  set_by: [local::lib]
   docs: https://perldoc.perl.org/perlrun#PERL5LIB
   related: [PERLLIB, PERL_LOCAL_LIB_ROOT]
   notes: >-
@@ -7498,6 +8248,15 @@
   notes: >-
     The default is cmd.exe /x/d/c on Windows NT. Before perl 5.10.0 and
     5.8.8 it was not taint checked.
+
+- name: PERL_ALLOW_NON_IFS_LSP
+  language: [perl]
+  summary: >-
+    Set to 1 on the Win32 port to let perl use non-IFS compatible Layered
+    Service Providers. Perl normally looks for an IFS-compatible one
+    because its emulation of sockets as filehandles needs it.
+  read_by: [perl]
+  docs: https://perldoc.perl.org/perlrun
 
 - name: PERL_ANYEVENT_AVOID_ASYNC_INTERRUPT
   language: [perl]
@@ -7715,6 +8474,19 @@
   read_by: [Module::AutoInstall]
   docs: https://metacpan.org/pod/Module::AutoInstall
   related: [PERL_AUTOINSTALL]
+
+- name: PERL_BADLANG
+  language: [perl]
+  summary: >-
+    Suppresses perl's startup warning about failed locale settings when
+    it is "0" or empty. If it is absent or has any other value, perl
+    complains about locale failures.
+  read_by: [perl]
+  docs: https://perldoc.perl.org/perllocale
+  related: [PERL_SKIP_LOCALE_INIT]
+  notes: >-
+    It only hides the warning, which points to a real problem in the
+    system's locale support or in a mistyped locale name.
 
 - name: PERL_CANARY_STABILITY_COLOUR
   language: [perl]
@@ -8027,6 +8799,19 @@
     Useful for reproducing a bug that depends on hash order. Set
     PERL_HASH_SEED_DEBUG to 1 to see the seed perl chose.
 
+- name: PERL_HASH_SEED_DEBUG
+  language: [perl]
+  summary: >-
+    Set to "1" to make perl print the hash function, hash seed and key
+    traversal randomization to STDERR when it starts. It is meant for
+    debugging nondeterminism caused by hash randomization.
+  read_by: [perl]
+  docs: https://perldoc.perl.org/perlrun
+  related: [PERL_HASH_SEED, PERL_PERTURB_KEYS]
+  notes: >-
+    Since perl 5.8.1. The hash seed is sensitive information, because
+    knowing it lets someone craft a denial-of-service attack.
+
 - name: PERL_HTTP_TINY_IPV4_ONLY
   language: [perl]
   summary: >-
@@ -8099,6 +8884,19 @@
   notes: >-
     PAR::Dist uses it as the default prefix, and sets it from its prefix
     argument while installing.
+
+- name: PERL_INTERNAL_RAND_SEED
+  language: [perl]
+  summary: >-
+    A non-negative integer that seeds the random number generator perl
+    uses internally for a variety of purposes.
+  read_by: [perl]
+  docs: https://perldoc.perl.org/perlrun
+  related: [PERL_RAND_SEED]
+  notes: >-
+    Ignored if perl runs setuid or setgid, and perl may be built to
+    ignore it. Under taint mode (-T or -t) it affects only limited
+    startup randomization of hash keys.
 
 - name: PERL_IPERL_RUNNING
   language: [perl]
@@ -8202,6 +9000,7 @@
   summary: >-
     Default arguments for Module::Build, such as --install_base.
   read_by: [Module::Build]
+  set_by: [local::lib]
   docs: https://metacpan.org/pod/Module::Build
   related: [PERL_MM_OPT, PERL_LOCAL_LIB_ROOT]
 
@@ -8303,6 +9102,7 @@
   summary: >-
     Default arguments for perl Makefile.PL, such as INSTALL_BASE.
   read_by: [ExtUtils::MakeMaker]
+  set_by: [local::lib]
   docs: https://metacpan.org/pod/ExtUtils::MakeMaker
   related: [PERL_MB_OPT, PERL_LOCAL_LIB_ROOT]
 
@@ -8416,6 +9216,19 @@
   read_by: [Pod::Spell]
   docs: https://metacpan.org/pod/Pod::Spell
 
+- name: PERL_RAND_SEED
+  language: [perl]
+  summary: >-
+    An integer that seeds perl's rand() when it runs without an explicit
+    srand(), or with a no-argument srand(). Running a program twice with
+    the same value gives the same rand() results.
+  read_by: [perl]
+  docs: https://perldoc.perl.org/perlrun
+  related: [PERL_INTERNAL_RAND_SEED]
+  notes: >-
+    The POD says it is for performance measurements and debugging, and
+    is explicitly not for stable testing.
+
 - name: PERL_RE_COLORS
   language: [perl]
   summary: >-
@@ -8479,6 +9292,17 @@
   read_by: [Term::ReadLine::readline]
   docs: https://metacpan.org/pod/Term::ReadLine::readline
 
+- name: PERL_ROOT
+  language: [perl]
+  summary: >-
+    On VMS, a translation-concealed rooted logical name that holds perl
+    and the logical device for the @INC path.
+  read_by: [perl]
+  docs: https://perldoc.perl.org/perlrun
+  notes: >-
+    VMS port only. The POD also mentions the optional logical names
+    PERLSHR, PERL_ENV_TABLES and SYS$TIMEZONE_DIFFERENTIAL.
+
 - name: PERL_SIGNALS
   language: [perl]
   summary: >-
@@ -8486,6 +9310,19 @@
     of deferred (safe) signals.
   read_by: [perl]
   docs: https://perldoc.perl.org/perlrun#PERL_SIGNALS
+
+- name: PERL_SKIP_LOCALE_INIT
+  language: [perl]
+  summary: >-
+    If set to any value, perl does not use the other locale environment
+    variables to initialize itself, and uses the current locale settings
+    instead. This helps in embedded environments.
+  read_by: [perl]
+  docs: https://perldoc.perl.org/perllocale
+  related: [PERL_BADLANG]
+  notes: >-
+    Available since perl v5.20. See perlembed for embedding with POSIX
+    locales.
 
 - name: PERL_SPELLUNKER_NO_USER_DICT
   language: [perl]
@@ -9288,7 +10125,7 @@
   docs: https://metacpan.org/pod/Params::Validate
 
 - name: PWD
-  language: [perl, bash, zsh, fish, tcsh]
+  language: [perl, bash, zsh, fish, tcsh, posix]
   summary: >-
     The present working directory, which the shell sets when it starts and
     whenever the directory changes.
@@ -9624,6 +10461,15 @@
   read_by: [Net::SSLeay]
   docs: https://metacpan.org/pod/Net::SSLeay
 
+- name: ROWS
+  language: [perl]
+  summary: >-
+    The number of rows of the console, for perl on Windows CE. It is
+    documented together with COLS.
+  docs: https://perldoc.perl.org/perlce
+  notes: >-
+    Documented in perlce through perl 5.30 as ROWS/COLS.
+
 - name: RTFDEFLANG
   language: [perl]
   summary: >-
@@ -9821,11 +10667,11 @@
   related: [SERVER_NAME, SERVER_PORT]
 
 - name: SHELL
-  language: [perl, bash, curl]
+  language: [perl, bash, curl, posix]
   summary: >-
     The full pathname of the user's shell. If it is not set when bash
     starts, bash sets it to the login shell.
-  read_by: [bash, curl, App::cpanminus::fatscript, CPAN::FirstTime, CPANPLUS::Config]
+  read_by: [bash, curl, App::cpanminus::fatscript, CPAN::FirstTime, CPANPLUS::Config, local::lib]
   set_by: [bash]
   docs: https://www.gnu.org/software/bash/manual/bash.html
   notes: >-
@@ -9854,6 +10700,17 @@
   notes: >-
     In tcsh it is equivalent to the shlvl shell variable. The fish part of
     this entry comes from the fish documentation, not a local man page.
+
+- name: SITE_CONFIG
+  language: [perl]
+  summary: >-
+    Alien::Build's Autoconf plugin generates a config.site file for a
+    share install and sets this variable to point at it. If you already
+    set SITE_CONFIG, the generated file sources yours.
+  read_by: [Alien::Build::Plugin::Build::Autoconf]
+  set_by: [Alien::Build::Plugin::Build::Autoconf]
+  docs: https://metacpan.org/pod/Alien::Build::Plugin::Build::Autoconf
+  related: [ALIEN_BUILD_SITE_CONFIG]
 
 - name: SMTPHOSTS
   language: [perl]
@@ -10404,7 +11261,7 @@
     reports.
 
 - name: TERM
-  language: [perl, zsh, fish, tcsh, csh]
+  language: [perl, zsh, fish, tcsh, csh, posix]
   summary: >-
     The type of terminal in use, which the shell uses to look up terminal
     capability sequences.
@@ -10793,6 +11650,24 @@
   read_by: [text-vimcolor]
   docs: https://metacpan.org/pod/Text::VimColor
 
+- name: TEXTDOMAIN
+  language: [posix]
+  summary: >-
+    The text domain name that the gettext and ngettext utilities use when
+    they search for messages objects.
+  read_by: [gettext, ngettext]
+  docs: https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap08.html
+  related: [TEXTDOMAINDIR]
+
+- name: TEXTDOMAINDIR
+  language: [posix]
+  summary: >-
+    The root directory of the messages object hierarchy for the gettext
+    and ngettext utilities. NLSPATH takes precedence over it.
+  read_by: [gettext, ngettext]
+  docs: https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap08.html
+  related: [NLSPATH, TEXTDOMAIN]
+
 - name: TI_END
   language: [perl]
   summary: >-
@@ -10869,7 +11744,7 @@
   related: [TEMP]
 
 - name: TMPDIR
-  language: [perl, bash]
+  language: [perl, bash, posix]
   summary: >-
     A directory in which bash creates temporary files for its own use.
   read_by: [bash, Archive::Zip, CGI, D::oh]
@@ -11020,7 +11895,7 @@
     The default pattern in the code is testdb_%Y%m%d_%H%M%S_%u.
 
 - name: TZ
-  language: [perl]
+  language: [perl, posix]
   summary: >-
     The local time zone name. Perl date and time modules check it
     before looking at system files to work out the local zone.
@@ -11041,6 +11916,15 @@
   read_by: [Time::Str::Util]
   docs: https://metacpan.org/pod/Time::Str::Util
   related: [TZ]
+
+- name: UNIXROOTPATH
+  language: [perl]
+  summary: >-
+    The root for finding some special files, such as /dev/null and
+    /etc/services, for perl on Windows CE.
+  docs: https://perldoc.perl.org/perlce
+  notes: >-
+    Documented in perlce through perl 5.30.
 
 - name: URI_HAS_RESERVED_SQUARE_BRACKETS
   language: [perl]
@@ -11178,12 +12062,35 @@
   read_by: [version::vpp, Module::Build::Version, ExtUtils::MakeMaker::version::vpp, App::cpanminus::fatscript, cpanm]
   docs: https://perldoc.perl.org/version
 
+- name: VERSIONER_PERL_PREFER_32_BIT
+  language: [perl]
+  summary: >-
+    Historical: when set to yes, Apple's /usr/bin/perl ran perl in 32-bit
+    mode on Mac OS X releases that shipped both 32-bit and 64-bit perls.
+  read_by: [/usr/bin/perl]
+  related: [VERSIONER_PERL_VERSION]
+  notes: >-
+    Apple's macOS system perl only, and no longer documented on current
+    macOS. The matching preference was the Prefer-32-Bit key in
+    com.apple.versioner.perl. This entry comes from older Apple perl
+    documentation, not from a source on this machine.
+
+- name: VERSIONER_PERL_VERSION
+  language: [perl]
+  summary: >-
+    Selects which supported perl version Apple's /usr/bin/perl runs. It
+    overrides the settings in any preference files.
+  read_by: [/usr/bin/perl]
+  notes: >-
+    Apple's macOS system perl only. perlmacosx says to set it to one of
+    the supported versions.
+
 - name: VISUAL
-  language: [perl, tcsh]
+  language: [perl, tcsh, gh]
   summary: >-
     The pathname of a default full-screen editor. The run-fg-editor editor
     command uses it when the editors shell variable is unset.
-  read_by: [tcsh, CPANPLUS::Config, CPANPLUS::Internals::Report, Test::Reporter]
+  read_by: [tcsh, CPANPLUS::Config, CPANPLUS::Internals::Report, Test::Reporter, gh]
   docs: https://www.tcsh.org/
   related: [EDITOR]
 
@@ -11285,12 +12192,12 @@
     File::XDG defaults it to /etc/xdg on Unix.
 
 - name: XDG_CONFIG_HOME
-  language: [perl, fish, curl]
+  language: [perl, fish, curl, gh]
   summary: >-
     The base directory for user configuration files. curl checks it for a
     default .curlrc when CURL_HOME is not set, and fish keeps its
     configuration under it.
-  read_by: [fish, curl, File::BaseDir, File::HomeDir::FreeDesktop, File::XDG]
+  read_by: [fish, curl, File::BaseDir, File::HomeDir::FreeDesktop, File::XDG, gh]
   docs: https://fishshell.com/docs/current/language.html
   related: [CURL_HOME, HOME, XDG_DATA_HOME]
   notes: >-
