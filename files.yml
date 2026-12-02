@@ -1251,7 +1251,7 @@
       command: cpanm -L local --installdeps .
       docs: https://metacpan.org/pod/App::cpanminus
   read_by: [carton, local::lib]
-  related: [cpanfile, cpanfile.snapshot, cache/, .meta/]
+  related: [cpanfile, cpanfile.snapshot, cache/, .meta/, perl5/]
   notes: >-
     Inside are lib/perl5/ for modules, bin/ for programs, and cache/
     for downloaded tarballs. carton exec runs a command with
@@ -1396,6 +1396,26 @@
   notes: >-
     If you find one, a run of perl Makefile.PL was interrupted or
     failed. Safe to delete.
+
+- name: man/
+  origin: generated
+  vcs: ignored
+  location: [~/perl5/, local/]
+  summary: >-
+    In a local::lib or other INSTALL_BASE library, the man pages of the
+    installed modules (man3/) and programs (man1/).
+  made_by:
+    - tool: ExtUtils::MakeMaker
+      command: make install (with INSTALL_BASE)
+      docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+    - tool: Module::Build
+      command: ./Build install (with --install_base)
+      docs: https://metacpan.org/pod/Module::Build
+  read_by: [man]
+  related: [perl5/, man1/, man3/]
+  notes: >-
+    local::lib does not set MANPATH, so add ~/perl5/man to it yourself
+    to read these pages with man.
 
 - name: man1/
   origin: generated
@@ -1693,6 +1713,27 @@
       docs: https://metacpan.org/pod/nytprofhtml
   related: [nytprof.out]
   notes: Safe to delete.
+
+- name: perl5/
+  origin: generated
+  vcs: ignored
+  location: [~/, ~/perl5/lib/, local/lib/]
+  summary: >-
+    ~/perl5/ is local::lib's default personal module library. Inside
+    it, or any INSTALL_BASE library such as Carton's local/, lib/perl5/
+    holds the installed modules.
+  made_by:
+    - tool: local::lib
+      command: eval "$(perl -Mlocal::lib)"
+      docs: https://metacpan.org/pod/local::lib
+  read_by: [perl, local::lib]
+  related: [man/, local/, .meta/]
+  notes: >-
+    The full layout is bin/ for programs, lib/perl5/ for modules (with
+    an ARCHNAME subdirectory for compiled ones), and man/ for man pages.
+    local::lib sets PERL5LIB, PATH, PERL_MM_OPT (INSTALL_BASE),
+    PERL_MB_OPT (--install_base), and PERL_LOCAL_LIB_ROOT to use it.
+    perl -Mlocal::lib=~/other uses another directory.
 
 - name: perlcritic.rc
   origin: hand-written
