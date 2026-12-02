@@ -654,6 +654,15 @@
   notes: >-
     The default is 2b.
 
+- name: bin
+  language: [perl]
+  summary: >-
+    On VMS, ExtUtils::MakeMaker's Makefile.PL warns when this variable is
+    set, because a logical name BIN may interfere with MakeMaker's tests
+    and operations.
+  read_by: [Makefile.PL]
+  docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+
 - name: BITBUCKET_USER
   language: [perl]
   summary: >-
@@ -784,6 +793,15 @@
   read_by: [Devel::Cover::Report::Coveralls]
   docs: https://metacpan.org/pod/Devel::Cover::Report::Coveralls
   related: [BUILD_BUILDID]
+
+- name: BUILDING_AS_PACKAGE
+  language: [perl]
+  summary: >-
+    When true, ExtUtils::MakeMaker's Makefile.PL treats the build as one
+    for a vendor package. Passing --release on the command line has the
+    same effect.
+  read_by: [Makefile.PL]
+  docs: https://metacpan.org/pod/ExtUtils::MakeMaker
 
 - name: CAG_ILLEGAL_ACCESSOR_NAME_OK
   language: [perl]
@@ -1471,6 +1489,14 @@
     COPY_EXTENDED_ATTRIBUTES_DISABLE, so both are set. ExtUtils::MM_Darwin
     puts both in front of the tar command in the Makefile.
 
+- name: COUNT
+  language: [perl]
+  summary: >-
+    When set, the author test runner bulk_test.pl uses it to rename its
+    process to "Test run number" followed by the value.
+  read_by: [bulk_test.pl]
+  docs: https://metacpan.org/pod/Firefox::Marionette
+
 - name: COUNTRY
   language: [perl]
   summary: >-
@@ -1530,6 +1556,21 @@
   notes: >-
     The report dies without a token unless it is running under Travis.
 
+- name: CPAN
+  language: [perl]
+  summary: >-
+    The URL of the CPAN mirror that cpanspec uses. When it is not set and
+    no mirror is given with the --cpan option, cpanspec uses
+    https://cpan.metacpan.org.
+  read_by: [cpanspec]
+
+- name: CPAN_AUDIT_DEBUG
+  language: [perl]
+  summary: >-
+    Sets the debug value in the configuration that the generate script
+    builds. It defaults to 0.
+  read_by: [generate]
+
 - name: CPAN_AUDIT_FRESH_DAYS
   language: [perl]
   summary: >-
@@ -1538,6 +1579,15 @@
     The default is 30.
   read_by: [CPAN::Audit::FreshnessCheck]
   docs: https://metacpan.org/pod/CPAN::Audit::FreshnessCheck
+
+- name: CPAN_EXPECT_TIMEOUT
+  language: [perl]
+  summary: >-
+    The number of seconds that the CPAN shell test waits for output from
+    the shell. The default is 240.
+  read_by: [t/30shell.t]
+  docs: https://metacpan.org/pod/CPAN
+  related: [CPAN_RUN_SHELL_TEST_WITHOUT_EXPECT]
 
 - name: CPAN_META_JSON_BACKEND
   language: [perl]
@@ -1605,6 +1655,16 @@
   read_by: [PAUSEx::Log]
   docs: https://metacpan.org/pod/PAUSEx::Log
   related: [CPAN_USER]
+
+- name: CPAN_RUN_SHELL_TEST_WITHOUT_EXPECT
+  language: [perl]
+  summary: >-
+    When true, the CPAN shell test runs even if Expect is not installed,
+    and it does not drive the shell with Expect. Without it, the test is
+    skipped when Expect is missing.
+  read_by: [t/30shell.t]
+  docs: https://metacpan.org/pod/CPAN
+  related: [CPAN_EXPECT_TIMEOUT]
 
 - name: CPAN_SHELL_LEVEL
   language: [perl]
@@ -1743,6 +1803,15 @@
   notes: >-
     An unsupported value produces a warning and the level falls back to
     INFO.
+
+- name: CPANTEST
+  language: [perl]
+  summary: >-
+    When true, the Modulino::Base and Modulino::Test demonstration
+    modules treat the run as a test run. Modulino::TestWithBase then runs
+    the module as a test file that calls the methods whose names start
+    with _test_.
+  read_by: [Modulino::Base, Modulino::Test]
 
 - name: CRYPT_RANDOM_NOT_PLUGGABLE
   language: [perl]
@@ -2658,6 +2727,22 @@
   docs: https://metacpan.org/pod/DBIx::Class::Storage
   related: [DBIC_TRACE]
 
+- name: DEBEMAIL
+  language: [perl]
+  summary: >-
+    The maintainer's email address that dh-make-perl uses. If it is not
+    set, dh-make-perl falls back to EMAIL.
+  read_by: [dh-make-perl]
+  related: [DEBFULLNAME, EMAIL]
+
+- name: DEBFULLNAME
+  language: [perl]
+  summary: >-
+    The maintainer's real name that dh-make-perl uses. If it is not set,
+    dh-make-perl takes the name from the user's password-file entry.
+  read_by: [dh-make-perl]
+  related: [DEBEMAIL]
+
 - name: DEBUG
   language: [perl, gh]
   summary: >-
@@ -2935,6 +3020,17 @@
   read_by: [download-entities.pl]
   docs: https://metacpan.org/pod/XML::Entities
 
+- name: DOWNSTREAM_TESTS
+  language: [perl]
+  summary: >-
+    When true, Test-Simple's xt/downstream.t runs. Otherwise the test
+    prints a skip plan saying to enable it with DOWNSTREAM_TESTS.
+  read_by: [xt/downstream.t]
+  docs: https://metacpan.org/pod/Test::Simple
+  notes: >-
+    The test also deletes this name from the environment of the child
+    processes it starts.
+
 - name: DPROFPP_OPTS
   language: [perl]
   summary: >-
@@ -2973,6 +3069,14 @@
   set_by: [Drone CI]
   docs: https://metacpan.org/pod/Devel::Cover::Report::Coveralls
   related: [DRONE, DRONE_BUILD_NUMBER]
+
+- name: DUMBBENCH_PLOT_TIMINGS
+  language: [perl]
+  summary: >-
+    Controls whether the Dumbbench author tests plot their timings. It
+    defaults to 1 when the variable is not defined.
+  read_by: [xt/at_000_eval_vs_sub.t, xt/at_000_external_vs_eval.t]
+  docs: https://metacpan.org/pod/Dumbbench
 
 - name: DVI_NO_SOCKET
   language: [perl]
@@ -3175,6 +3279,15 @@
   docs: https://perldoc.perl.org/ExtUtils::Install
   related: [EU_INSTALL_IGNORE_SKIP]
 
+- name: EUMM_KEEP_TESTDIRS
+  language: [perl]
+  summary: >-
+    When true, the ExtUtils::MakeMaker test helper MakeMaker::Test::Setup::XS
+    leaves its temporary test directory in place instead of removing it
+    at the end of the test.
+  read_by: [MakeMaker::Test::Setup::XS]
+  docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+
 - name: EVAL_CLOSURE_PRINT_SOURCE
   language: [perl]
   summary: >-
@@ -3227,6 +3340,22 @@
     When true, minil release does a dry run and skips the upload to CPAN.
   read_by: [Minilla::Release::UploadToCPAN]
   docs: https://metacpan.org/pod/Minilla
+
+- name: FATPACKER_KEEP_TESTDIR
+  language: [perl]
+  summary: >-
+    When true, App::FatPacker's t/pack.t does not clean up the temporary
+    directory it creates under t/.
+  read_by: [t/pack.t]
+  docs: https://metacpan.org/pod/App::FatPacker
+
+- name: FATPACKER_TESTWITH
+  language: [perl]
+  summary: >-
+    A space-separated list of perl executables. App::FatPacker's t/pack.t
+    runs its packed-script check with each of them.
+  read_by: [t/pack.t]
+  docs: https://metacpan.org/pod/App::FatPacker
 
 - name: FCEDIT
   language: [bash, zsh]
@@ -3332,6 +3461,161 @@
     off turns file logging off.
   read_by: [Log::ger::App]
   docs: https://metacpan.org/pod/Log::ger::App
+
+- name: FIREFOX_ALARM
+  language: [perl]
+  summary: >-
+    A number of seconds, up to six digits, after which the Firefox::Marionette
+    test t/01-marionette.t is killed by an alarm. Any other value makes the
+    test die.
+  read_by: [01-marionette.t, bulk_test.pl]
+  set_by: [bulk_test.pl]
+  docs: https://metacpan.org/pod/Firefox::Marionette
+
+- name: FIREFOX_BCD
+  language: [perl]
+  summary: >-
+    When true, the Firefox::Marionette browser-feature test also loops over
+    Firefox versions 6 to 123 and checks the user agent and WebDriver
+    behavior for each.
+  read_by: [04-browserfeatcl.t]
+  docs: https://metacpan.org/pod/Firefox::Marionette
+
+- name: FIREFOX_BINARY
+  language: [perl]
+  summary: >-
+    Overrides the path of the Firefox binary that the Firefox::Marionette
+    tests launch.
+  read_by: [01-marionette.t, 04-browserfeatcl.t, 04-timezone.t, 04-uploads.t, 04-webauthn.t]
+  set_by: [bulk_test.pl]
+  docs: https://metacpan.org/pod/Firefox::Marionette
+
+- name: FIREFOX_DEBUG
+  language: [perl]
+  summary: >-
+    Turns on debugging output for Firefox::Marionette. It overrides any
+    debug value the code passes to the constructor.
+  read_by: [01-marionette.t, 04-botd.t, 04-proxy.t, 04-timezone.t, test_daemons.pm]
+  docs: https://metacpan.org/pod/Firefox::Marionette
+
+- name: FIREFOX_DEVELOPER
+  language: [perl]
+  summary: >-
+    When set, the Firefox::Marionette tests start Firefox with the
+    developer parameter. The profile tests are skipped when it is set.
+  read_by: [01-marionette.t]
+  docs: https://metacpan.org/pod/Firefox::Marionette
+  related: [FIREFOX_NIGHTLY]
+
+- name: FIREFOX_FORCE_SCP
+  language: [perl]
+  summary: >-
+    When true, the Firefox::Marionette tests pass the scp parameter, which
+    makes it copy files to a remote host with scp.
+  read_by: [01-marionette.t]
+  docs: https://metacpan.org/pod/Firefox::Marionette
+  related: [FIREFOX_HOST]
+
+- name: FIREFOX_HOST
+  language: [perl]
+  summary: >-
+    The host name or address of a remote machine on which the
+    Firefox::Marionette tests start Firefox. It is passed as the host
+    parameter.
+  read_by: [01-marionette.t, 02-taint.t, 04-uploads.t]
+  set_by: [bulk_test.pl]
+  docs: https://metacpan.org/pod/Firefox::Marionette
+  related: [FIREFOX_PORT, FIREFOX_USER, FIREFOX_VIA]
+
+- name: FIREFOX_MAX_LOOP
+  language: [perl]
+  summary: >-
+    The number of times the Firefox::Marionette proxy and WebAuthn tests
+    repeat their main loop. It defaults to 1.
+  read_by: [04-proxy.t, 04-webauthn.t]
+  docs: https://metacpan.org/pod/Firefox::Marionette
+
+- name: FIREFOX_NIGHTLY
+  language: [perl]
+  summary: >-
+    When set, the Firefox::Marionette tests start Firefox with the nightly
+    parameter. The profile tests are skipped when it is set.
+  read_by: [01-marionette.t]
+  docs: https://metacpan.org/pod/Firefox::Marionette
+  related: [FIREFOX_DEVELOPER]
+
+- name: FIREFOX_NO_NETWORK
+  language: [perl]
+  summary: >-
+    When true, the Firefox::Marionette tests skip the checks that need
+    network access.
+  read_by: [01-marionette.t, bulk_test.pl]
+  set_by: [bulk_test.pl, 01-marionette.t]
+  docs: https://metacpan.org/pod/Firefox::Marionette
+
+- name: FIREFOX_NO_RECONNECT
+  language: [perl]
+  summary: >-
+    When true, the Firefox::Marionette tests skip the reconnect checks.
+  read_by: [01-marionette.t]
+  set_by: [bulk_test.pl]
+  docs: https://metacpan.org/pod/Firefox::Marionette
+
+- name: FIREFOX_NO_UPDATE
+  language: [perl]
+  summary: >-
+    When true, the Firefox::Marionette tests skip the Firefox update check.
+  read_by: [01-marionette.t]
+  set_by: [bulk_test.pl]
+  docs: https://metacpan.org/pod/Firefox::Marionette
+
+- name: FIREFOX_NO_VISIBLE
+  language: [perl]
+  summary: >-
+    When true, the Firefox::Marionette tests force Firefox to run
+    headless. FIREFOX_VISIBLE takes precedence if both are set.
+  read_by: [01-marionette.t]
+  set_by: [bulk_test.pl]
+  docs: https://metacpan.org/pod/Firefox::Marionette
+  related: [FIREFOX_VISIBLE]
+
+- name: FIREFOX_PORT
+  language: [perl]
+  summary: >-
+    The port of a remote Firefox, passed to the Firefox::Marionette tests
+    as the port parameter.
+  read_by: [01-marionette.t, 02-taint.t, 04-uploads.t]
+  set_by: [bulk_test.pl]
+  docs: https://metacpan.org/pod/Firefox::Marionette
+  related: [FIREFOX_HOST]
+
+- name: FIREFOX_USER
+  language: [perl]
+  summary: >-
+    The user name used to log in to the remote host named by FIREFOX_HOST
+    in the Firefox::Marionette tests. It is passed as the user parameter.
+  read_by: [01-marionette.t, 02-taint.t]
+  set_by: [bulk_test.pl]
+  docs: https://metacpan.org/pod/Firefox::Marionette
+  related: [FIREFOX_HOST]
+
+- name: FIREFOX_VIA
+  language: [perl]
+  summary: >-
+    A host that the Firefox::Marionette tests connect through to reach
+    FIREFOX_HOST. It is passed as the via parameter.
+  read_by: [01-marionette.t, 02-taint.t]
+  docs: https://metacpan.org/pod/Firefox::Marionette
+  related: [FIREFOX_HOST]
+
+- name: FIREFOX_VISIBLE
+  language: [perl]
+  summary: >-
+    When true, the Firefox::Marionette tests run Firefox with a visible
+    window instead of headless.
+  read_by: [01-marionette.t, 02-taint.t, 04-botd.t, 04-proxy.t, 04-webauthn.t]
+  docs: https://metacpan.org/pod/Firefox::Marionette
+  related: [FIREFOX_NO_VISIBLE]
 
 - name: FORCE
   language: [perl]
@@ -3463,6 +3747,16 @@
   read_by: [GIS::Distance]
   docs: https://metacpan.org/pod/GIS::Distance
   related: [GIS_DISTANCE_PP]
+
+- name: GEONAMES_USER
+  language: [perl]
+  summary: >-
+    A GeoNames account name that the Geo::GeoNames tests use as the
+    username for live searches. The distribution's Makefile.PL prints
+    instructions for creating an account when the variable does not
+    exist.
+  read_by: [Makefile.PL, t/Geo-GeoNames.t, t/useragent.t]
+  docs: https://metacpan.org/pod/Geo::GeoNames
 
 - name: GETOPT_LONG_DESCRIPTIVE_COMPLETION
   language: [perl]
@@ -4581,6 +4875,13 @@
   docs: https://metacpan.org/pod/Distribution::Cooker
   related: [GITHUB_ACCOUNT_NAME, GITLAB_USER]
 
+- name: GITHUB_WINDOWS_TESTING
+  language: [perl]
+  summary: >-
+    When set, the IPC::Run test t/win32_args_n_spaces.t skips itself.
+  read_by: [t/win32_args_n_spaces.t]
+  docs: https://metacpan.org/pod/IPC::Run
+
 - name: GITLAB_USER
   language: [perl]
   summary: >-
@@ -5600,6 +5901,14 @@
   read_by: [JSON::Validator::Util]
   docs: https://metacpan.org/pod/JSON::Validator::Util
 
+- name: JSON_VALIDATOR_PREFER_YAML_PP
+  language: [perl]
+  summary: >-
+    When true, Makefile.PL of JSON::Validator requires YAML::PP instead of
+    YAML::XS, unless YAML::XS 0.67 can already be loaded.
+  read_by: [Makefile.PL]
+  docs: https://metacpan.org/pod/JSON::Validator
+
 - name: JSON_VALIDATOR_WARN
   language: [perl]
   summary: >-
@@ -5608,6 +5917,42 @@
     warning.
   read_by: [JSON::Validator::Formats]
   docs: https://metacpan.org/pod/JSON::Validator::Formats
+
+- name: JSONPP_CHUNK
+  language: [perl]
+  summary: >-
+    A chunk number that t/099_binary.pl in JSON::PP turns into the
+    JSONPP_FROM and JSONPP_TO range, 48 values per chunk. The
+    t/099_binaryNN.t files each set it from their own file name.
+  read_by: [t/099_binary.pl]
+  docs: https://metacpan.org/pod/JSON::PP
+  related: [JSONPP_FROM, JSONPP_TO]
+
+- name: JSONPP_FROM
+  language: [perl]
+  summary: >-
+    The first value in the range that JSON::PP's t/099_binary.pl tests,
+    defaulting to 1. It is set from JSONPP_CHUNK when that is defined.
+  read_by: [t/099_binary.pl]
+  docs: https://metacpan.org/pod/JSON::PP
+  related: [JSONPP_CHUNK, JSONPP_TO]
+
+- name: JSONPP_TO
+  language: [perl]
+  summary: >-
+    The last value in the range that JSON::PP's t/099_binary.pl tests,
+    defaulting to 768. It is set from JSONPP_CHUNK when that is defined.
+  read_by: [t/099_binary.pl]
+  docs: https://metacpan.org/pod/JSON::PP
+  related: [JSONPP_CHUNK, JSONPP_FROM]
+
+- name: JUMANSERVER
+  language: [perl]
+  summary: >-
+    When set, the Lingua::JA::Romanize::Japanese tests that need JUMAN
+    do not skip for lack of a local juman executable.
+  read_by: [t/03_juman.t, t/13_utf8_juman.t]
+  docs: https://metacpan.org/pod/Lingua::JA::Romanize::Japanese
 
 - name: KONSOLE_DBUS_SERVICE
   language: [perl]
@@ -5819,6 +6164,15 @@
     the loop cannot be created.
   read_by: [EV]
   docs: https://metacpan.org/pod/EV
+
+- name: LIBPATH
+  language: [perl]
+  summary: >-
+    On OS/2, a semicolon-separated list of directories that OS2::REXX
+    searches for REXX DLLs. It is used when PERL5REXX and PERLREXX are
+    not set, and its own tests fall back to PATH when it is empty.
+  read_by: [OS2::REXX, t/rx_dllld.t, t/rx_vrexx.t]
+  related: [PERL5REXX, PERLREXX, PATH]
 
 - name: LIBRARY_PATH
   language: [perl]
@@ -7244,6 +7598,14 @@
   notes: >-
     PERL_NDEBUG does the same and wins when it is defined.
 
+- name: NET_PUBLICSUFFIXLIST_NETWORK
+  language: [perl]
+  summary: >-
+    When true, the Net::PublicSuffixList network tests run. Otherwise
+    they are skipped.
+  read_by: [t/network.t]
+  docs: https://metacpan.org/pod/Net::PublicSuffixList
+
 - name: NEWS_ADDRESS
   language: [perl]
   summary: >-
@@ -7427,6 +7789,14 @@
   notes: >-
     Marked as a tcsh addition (not in the original csh) in tcsh.1.
 
+- name: NOT_ONLINE
+  language: [perl]
+  summary: >-
+    When set to any defined value, the get_cpan_mirrors.t test skips the
+    step that needs to reach a CPAN mirror.
+  read_by: [t/cpan/get_cpan_mirrors.t]
+  docs: https://metacpan.org/pod/MyCPAN::App::DPAN
+
 - name: NUMBER_OF_PROCESSORS
   language: [perl]
   summary: >-
@@ -7453,6 +7823,15 @@
     attribute it compiles.
   read_by: [Object::Simple]
   docs: https://metacpan.org/pod/Object::Simple
+
+- name: OK_COUNT
+  language: [perl]
+  summary: >-
+    The number of ok() calls that the Test-Simple profiling scripts make,
+    defaulting to 100000.
+  read_by: [profiling/ok_builder.t, profiling/ok_builder_threads.t, profiling/ok_test2.t, profiling/ok_test2_ipc.t, profiling/ok_test2_ipc_fork.t]
+  docs: https://metacpan.org/pod/Test::Simple
+  related: [PROC_COUNT]
 
 - name: OLDPWD
   language: [bash, zsh]
@@ -8238,6 +8617,15 @@
   notes: >-
     Ignored under taint mode. A stray -MSomething here affects every
     perl you run.
+
+- name: PERL5REXX
+  language: [perl]
+  summary: >-
+    On OS/2, a semicolon-separated list of directories that OS2::REXX
+    searches for REXX DLLs. It is checked before PERLREXX, LIBPATH and
+    PATH.
+  read_by: [OS2::REXX]
+  related: [LIBPATH, PATH, PERLREXX]
 
 - name: PERL5SHELL
   language: [perl]
@@ -9149,6 +9537,16 @@
   read_by: [Net::HTTPS]
   docs: https://metacpan.org/pod/Net::HTTPS
 
+- name: PERL_NO_HIGHLANDER
+  language: [perl]
+  summary: >-
+    When true, the JSON::PP Makefile.PL does not arrange to remove older
+    copies of the module bundled with ExtUtils::MakeMaker when installing
+    on perls older than 5.012.
+  read_by: [Makefile.PL]
+  docs: https://metacpan.org/pod/JSON::PP
+  related: [PERL_MM_OPT]
+
 - name: PERL_NO_VALIDATION
   language: [perl]
   summary: >-
@@ -9275,6 +9673,16 @@
     Without the variable, the $Ref::Util::IMPLEMENTATION package variable
     is used, and then XS.
 
+- name: PERL_RELEASING
+  language: [perl]
+  summary: >-
+    A flag that a comment in ExtUtils::MakeMaker's admin/release script
+    says some of the author's modules use to indicate that this is a
+    release. The script sets it to 0.
+  set_by: [admin/release]
+  docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+  related: [AUTHOR_TESTING]
+
 - name: PERL_RL
   language: [perl]
   summary: >-
@@ -9342,6 +9750,26 @@
   notes: >-
     The environment variable is only a fallback. After it, MakeMaker uses
     the CORE directory under the installed archlibexp.
+
+- name: PERL_SSH_HOST
+  language: [perl]
+  summary: >-
+    The host that the Net::SSH::Perl circular-reference test logs in to.
+    The test runs only if this, PERL_SSH_USER and a password variable are
+    all set.
+  read_by: [t/06-circular.t]
+  docs: https://metacpan.org/pod/Net::SSH::Perl
+  related: [PERL_SSH_USER]
+
+- name: PERL_SSH_USER
+  language: [perl]
+  summary: >-
+    The user name that the Net::SSH::Perl circular-reference test logs in
+    with. The test runs only if this, PERL_SSH_HOST and a password
+    variable are all set.
+  read_by: [t/06-circular.t]
+  docs: https://metacpan.org/pod/Net::SSH::Perl
+  related: [PERL_SSH_HOST]
 
 - name: PERL_STRICT
   language: [perl]
@@ -9660,6 +10088,16 @@
   docs: https://metacpan.org/pod/perldoc
   related: [PERLDOC]
 
+- name: PERLDOC_PATH
+  language: [perl]
+  summary: >-
+    The path of the perldoc program that the perldoc-bug utility runs.
+    When it is not set or does not exist, the utility searches PATH for
+    one.
+  read_by: [perldoc-bug]
+  docs: https://metacpan.org/pod/Pod::Perldoc
+  related: [PATH]
+
 - name: PERLDOC_POD2
   language: [perl]
   summary: >-
@@ -9711,6 +10149,15 @@
   read_by: [perl]
   docs: https://perldoc.perl.org/perlrun#PERLLIB
   related: [PERL5LIB]
+
+- name: PERLREXX
+  language: [perl]
+  summary: >-
+    On OS/2, a semicolon-separated list of directories that OS2::REXX
+    searches for REXX DLLs. It is checked after PERL5REXX and before
+    LIBPATH and PATH.
+  read_by: [OS2::REXX]
+  related: [LIBPATH, PATH, PERL5REXX]
 
 - name: PERLTIDY
   language: [perl]
@@ -9978,6 +10425,16 @@
     Ignored on darwin, where Test::File always says the platform is not
     Windows.
 
+- name: PROC_COUNT
+  language: [perl]
+  summary: >-
+    The number of processes that the Test-Simple profiling script
+    ok_test2_ipc_fork.t starts, defaulting to 4. The total OK_COUNT is
+    divided among them.
+  read_by: [profiling/ok_test2_ipc_fork.t]
+  docs: https://metacpan.org/pod/Test::Simple
+  related: [OK_COUNT]
+
 - name: PROGRAMFILES
   language: [perl]
   summary: >-
@@ -10197,6 +10654,14 @@
   read_by: [CGI::Simple]
   docs: https://metacpan.org/pod/CGI::Simple
   related: [QUERY_STRING]
+
+- name: RELEASE_ACTION
+  language: [perl]
+  summary: >-
+    When true, the Mac::OSVersion Makefile.PL does not die on a system
+    other than Mac OS X.
+  read_by: [Makefile.PL]
+  docs: https://metacpan.org/pod/Mac::OSVersion
 
 - name: RELEASE_DEBUG
   language: [perl]
@@ -10820,6 +11285,14 @@
     Read by C code in the bundled sqlite3.c, in conditionally compiled
     locking-style code.
 
+- name: SQLITE_PATH
+  language: [perl]
+  summary: >-
+    The path of the sqlite3 program that the HTTP::Cookies::Mozilla test
+    helper runs to check the SQLite version. It defaults to sqlite3.
+  read_by: [TestSqliteCmd]
+  docs: https://metacpan.org/pod/HTTP::Cookies::Mozilla
+
 - name: SQLITE_TMPDIR
   language: [perl]
   summary: >-
@@ -11304,6 +11777,16 @@
   docs: https://www.tcsh.org/
   related: [TERM]
 
+- name: TERMCAP_COLORS
+  language: [perl]
+  summary: >-
+    A tab-separated list of terminal capability strings that the re
+    pragma builds with Term::Cap for its debugging output. The
+    capabilities come from PERL_RE_TC, which defaults to md,me,so,se.
+  read_by: [re]
+  set_by: [re]
+  related: [PERL_RE_TC, TERMCAP]
+
 - name: TERMINAL
   language: [perl]
   summary: >-
@@ -11366,6 +11849,15 @@
     Loading fails with an error naming the variable if a plugin cannot
     be loaded.
 
+- name: TEST_ACCEPTANCE
+  language: [perl]
+  summary: >-
+    Turns on the JSON::Validator JSON Schema acceptance tests. A value
+    other than 1 is split on slashes to pick a test file, group
+    description and test description.
+  read_by: [Helper.pm, draft4-acceptance.t, draft6-acceptance.t, draft7-acceptance.t, draft2019-09-acceptance.t]
+  docs: https://metacpan.org/pod/JSON::Validator
+
 - name: TEST_ACTIVE
   language: [perl]
   summary: >-
@@ -11394,6 +11886,14 @@
   docs: https://metacpan.org/pod/Test::Alien
   related: [TEST_ALIEN_ALIENS_MISSING]
 
+- name: TEST_ALL
+  language: [perl]
+  summary: >-
+    When true, the JSON::Validator project test runs even without a .git
+    directory.
+  read_by: [00-project.t]
+  docs: https://metacpan.org/pod/JSON::Validator
+
 - name: TEST_AUTHOR
   language: [perl]
   summary: >-
@@ -11411,6 +11911,49 @@
   read_by: [Perl::Critic::TestUtils]
   docs: https://metacpan.org/pod/Perl::Critic
   related: [TEST_AUTHOR]
+
+- name: TEST_BENCHMARK
+  language: [perl]
+  summary: >-
+    The number of iterations for the JSON::Validator benchmark test. The
+    test is skipped when it is unset.
+  read_by: [benchmark.t]
+  docs: https://metacpan.org/pod/JSON::Validator
+
+- name: TEST_CHANGED_ONLY
+  language: [perl]
+  summary: >-
+    When true, the YAML check in xt/000.check-yaml.t tests only the files
+    modified since its last run. It judges that by the time stamp of
+    xt/.last_run.
+  read_by: [xt/000.check-yaml.t]
+
+- name: TEST_CRITIC
+  language: [perl]
+  summary: >-
+    Set it to a true value to enable the Perl::Critic test t/99-perlcritic.t.
+    Without it the test is skipped.
+  read_by: [t/99-perlcritic.t]
+  docs: https://metacpan.org/pod/Net::SSH::Perl
+  related: [TEST_CRITIC_SKIPNONTEST]
+
+- name: TEST_CRITIC_SKIPNONTEST
+  language: [perl]
+  summary: >-
+    When true, t/99-perlcritic.t passes without running Perl::Critic on
+    the non-test files.
+  read_by: [t/99-perlcritic.t]
+  docs: https://metacpan.org/pod/Net::SSH::Perl
+  related: [TEST_CRITIC]
+
+- name: TEST_CYGWIN_PERL
+  language: [perl]
+  summary: >-
+    The path to a Cygwin perl, such as c:/cygwin64/bin/perl. When it is
+    set, the IPC::Run t/run.t test also checks running that perl from a
+    non-Cygwin perl.
+  read_by: [t/run.t]
+  docs: https://metacpan.org/pod/IPC::Run
 
 - name: TEST_FORCE_COLUMN_SIZE
   language: [perl]
@@ -11496,6 +12039,13 @@
   notes: >-
     The no_log_results method has the same effect.
 
+- name: TEST_ONLINE
+  language: [perl]
+  summary: >-
+    When true, the JSON::Validator tests that load schemas over HTTP run.
+  read_by: [load-http.t, issue-42-cache-control.t]
+  docs: https://metacpan.org/pod/JSON::Validator
+
 - name: TEST_PAUSE_PERMISSIONS_METACPAN
   language: [perl]
   summary: >-
@@ -11503,6 +12053,15 @@
     through the MetaCPAN API instead of the 06perms.txt file.
   read_by: [Test::PAUSE::Permissions]
   docs: https://metacpan.org/pod/Test::PAUSE::Permissions
+
+- name: TEST_POD
+  language: [perl]
+  summary: >-
+    When true, the Text::MultiMarkdown tests that check POD syntax and
+    POD coverage run. Otherwise they are skipped.
+  read_by: [t/02-pod.t, t/03-podcoverage.t]
+  docs: https://metacpan.org/pod/Text::MultiMarkdown
+  related: [TEST_SPELLING]
 
 - name: TEST_QUICK_TIMERS
   language: [perl]
@@ -11513,6 +12072,14 @@
   docs: https://metacpan.org/pod/IO::Async::LoopTests
   notes: >-
     The slower default is more reliable on busy machines.
+
+- name: TEST_RANDOM_ITERATIONS
+  language: [perl]
+  summary: >-
+    The number of iterations for the JSON::Validator random-errors test.
+    The test is skipped when it is unset.
+  read_by: [random-errors.t]
+  docs: https://metacpan.org/pod/JSON::Validator
 
 - name: TEST_SHOW_NO_DIFFS
   language: [perl]
@@ -11532,6 +12099,23 @@
     also uses it as the default for its skip argument.
   read_by: [Module::Signature]
   docs: https://metacpan.org/pod/Module::Signature
+
+- name: TEST_SPELL
+  language: [perl]
+  summary: >-
+    Set it to a true value to enable the spelling test t/99-spellcheck.t,
+    which also needs Text::SpellChecker. Without it the test is skipped.
+  read_by: [t/99-spellcheck.t]
+  docs: https://metacpan.org/pod/Net::SSH::Perl
+
+- name: TEST_SPELLING
+  language: [perl]
+  summary: >-
+    When true, the Text::MultiMarkdown POD spelling test runs. Otherwise
+    it is skipped.
+  read_by: [t/03-podspelling.t]
+  docs: https://metacpan.org/pod/Text::MultiMarkdown
+  related: [TEST_POD]
 
 - name: TEST_VERBOSE
   language: [perl]
@@ -12093,6 +12677,27 @@
   read_by: [tcsh, CPANPLUS::Config, CPANPLUS::Internals::Report, Test::Reporter, gh]
   docs: https://www.tcsh.org/
   related: [EDITOR]
+
+- name: WATERFOX
+  language: [perl]
+  summary: >-
+    When defined, the Firefox::Marionette tests use Waterfox::Marionette
+    instead of Firefox::Marionette. The profile tests are skipped when it
+    is set.
+  read_by: [01-marionette.t]
+  set_by: [bulk_test.pl]
+  docs: https://metacpan.org/pod/Firefox::Marionette
+  related: [WATERFOX_VIA_FIREFOX]
+
+- name: WATERFOX_VIA_FIREFOX
+  language: [perl]
+  summary: >-
+    When defined, the Firefox::Marionette tests start Firefox with the
+    waterfox parameter. The profile tests are skipped when it is set.
+  read_by: [01-marionette.t]
+  set_by: [bulk_test.pl]
+  docs: https://metacpan.org/pod/Firefox::Marionette
+  related: [WATERFOX]
 
 - name: WGET
   language: [perl]

@@ -462,6 +462,25 @@
   read_by: [cpm]
   related: [builds/, .perl-cpm/]
 
+- name: .prove
+  origin: generated
+  vcs: ignored
+  summary: >-
+    prove's saved record of each test's last result and run time, so
+    later runs can pick or order tests, such as only the ones that
+    failed.
+  made_by:
+    - tool: App::Prove
+      command: prove --state=save
+      docs: https://metacpan.org/pod/prove
+  read_by: [prove, App::Prove::State]
+  related: [.proverc, t/]
+  notes: >-
+    prove writes it in the current directory only when --state includes
+    save, and reads it for options such as --state=failed, hot, or slow.
+    The --statefile option uses another name. On systems that aren't
+    Unix-like the name is _prove. Safe to delete.
+
 - name: .proverc
   origin: hand-written
   vcs: tracked
@@ -469,9 +488,13 @@
     Default command-line options for prove, the test-running command
     that comes with Test::Harness.
   read_by: [prove, App::Prove]
-  related: [t/, xt/]
+  related: [t/, xt/, .prove]
   notes: >-
-    prove reads ./.proverc and ~/.proverc unless you pass --norc.
+    prove reads ~/.proverc and then ./.proverc unless you pass --norc;
+    --rc=FILE reads another file as well. On systems that aren't
+    Unix-like the name is _proverc, and prove reads it only from the
+    current directory. Putting --state=save here makes every run update
+    .prove.
 
 - name: .tidyall.d/
   origin: generated
@@ -3400,7 +3423,13 @@
     The distribution's tests, as .t files that print TAP. make test,
     ./Build test, and prove all run them.
   read_by: [Test::Harness, prove, ExtUtils::MakeMaker, Module::Build]
-  related: [xt/, .proverc, lib/]
+  related: [xt/, .proverc, .prove, lib/]
+  notes: >-
+    With no arguments, prove runs the .t files in t/. Tests written with
+    Test::More write no files of their own; when a test forks or uses
+    threads, Test2 passes results through a temporary directory named
+    like test2-PID-XXXXXX, which it deletes afterward unless
+    T2_KEEP_TEMPDIR is set.
 
 - name: test.pl
   origin: hand-written
