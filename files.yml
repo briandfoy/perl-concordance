@@ -248,6 +248,26 @@
     It holds a password, so never commit it and keep it readable only
     by you. CPAN::Uploader can also read a GPG-encrypted copy.
 
+- name: .perl-version
+  origin: either
+  vcs: varies
+  summary: >-
+    The name of the plenv perl to use in this directory and the ones
+    below it, such as 5.42.1.
+  made_by:
+    - tool: plenv
+      command: plenv local 5.42.1
+      docs: https://github.com/tokuhirom/plenv
+  read_by: [plenv]
+  related: [.plenv-version, version, .plenv/, versions/]
+  notes: >-
+    plenv uses the first word of the file, and system means the perl
+    plenv didn't install. It looks in the current directory and then
+    each one above it; the PLENV_VERSION environment variable overrides
+    the file. plenv local --unset removes it. Commit it when everyone
+    working on the project should use the same perl; a CPAN
+    distribution, which should work with many perls, usually doesn't.
+
 - name: .perlbrew/
   origin: generated
   vcs: ignored
@@ -288,6 +308,59 @@
   notes: >-
     perltidy looks in the current directory, then the PERLTIDY
     environment variable, then your home directory.
+
+- name: .plenv-shim
+  origin: generated
+  vcs: ignored
+  location: [~/.plenv/shims/]
+  summary: >-
+    The model for every plenv shim, which exists only while plenv rehash
+    runs and also serves as its lock.
+  made_by:
+    - tool: plenv
+      command: plenv rehash
+      docs: https://github.com/tokuhirom/plenv
+  read_by: [plenv]
+  related: [shims/]
+  notes: >-
+    Each shim is a hard link to it. If it is left behind by a rehash that
+    was killed, the next rehash fails with "plenv: cannot rehash" and the
+    file's path; delete it and run plenv rehash again.
+
+- name: .plenv-version
+  origin: either
+  vcs: varies
+  summary: >-
+    The older name for plenv's per-directory version file, now
+    .perl-version.
+  made_by:
+    - tool: plenv
+      docs: https://github.com/tokuhirom/plenv
+  read_by: [plenv]
+  related: [.perl-version]
+  notes: >-
+    plenv still reads it, but .perl-version wins when both are in the
+    same directory, and plenv local replaces it with .perl-version.
+    Whether to commit it is the same choice as for .perl-version.
+
+- name: .plenv/
+  origin: either
+  vcs: ignored
+  location: [~/]
+  summary: >-
+    plenv's root directory (PLENV_ROOT), holding the perls it installed,
+    their shims, its plugins, and the global version setting.
+  made_by:
+    - tool: plenv
+      command: git clone https://github.com/tokuhirom/plenv.git ~/.plenv
+      docs: https://github.com/tokuhirom/plenv
+  read_by: [plenv]
+  related: [versions/, shims/, plugins/, plenv.d/, version, .perl-version]
+  notes: >-
+    The PLENV_ROOT environment variable can move it. When you install
+    plenv by cloning it here, the directory is also plenv's own
+    checkout, with libexec/ and completions/ beside the directories
+    plenv makes. plenv init creates shims/ and versions/.
 
 - name: .proverc
   origin: hand-written
@@ -2199,6 +2272,35 @@
     link here pointing to another installation. Remove a perl with
     perlbrew uninstall rather than by deleting its directory.
 
+- name: plenv.d/
+  origin: hand-written
+  vcs: ignored
+  location: [~/.plenv/, /usr/local/etc/, /etc/]
+  summary: >-
+    Hook scripts that plenv runs during its commands, one subdirectory
+    per command, such as rehash/.
+  read_by: [plenv]
+  related: [.plenv/, plugins/]
+  notes: >-
+    The PLENV_HOOK_PATH environment variable adds directories to search.
+    Plugins can carry their own in plugins/NAME/etc/plenv.d/.
+
+- name: plugins/
+  origin: either
+  vcs: ignored
+  location: [~/.plenv/]
+  summary: >-
+    plenv plugins, one directory each, whose bin/ commands become plenv
+    subcommands. perl-build, which provides plenv install, goes here.
+  made_by:
+    - tool: git
+      command: >-
+        git clone https://github.com/tokuhirom/Perl-Build.git
+        ~/.plenv/plugins/perl-build/
+      docs: https://github.com/tokuhirom/plenv
+  read_by: [plenv]
+  related: [.plenv/, plenv.d/, versions/]
+
 - name: pm_to_blib
   origin: generated
   vcs: ignored
@@ -2455,6 +2557,24 @@
     Module::Install's install_share uses share/ by default, and
     Module::Build::Tiny requires that name.
 
+- name: shims/
+  origin: generated
+  vcs: ignored
+  location: [~/.plenv/]
+  summary: >-
+    Small stand-in programs, one for each program in every plenv perl's
+    bin/, that run the version chosen for the current directory.
+  made_by:
+    - tool: plenv
+      command: plenv rehash
+      docs: https://github.com/tokuhirom/plenv
+  read_by: [shell]
+  related: [.plenv-shim, versions/, .perl-version, .plenv/]
+  notes: >-
+    plenv init puts it at the front of PATH. Run plenv rehash after
+    installing a module with programs so a shim appears for each new one.
+    Safe to delete; plenv rehash rebuilds it.
+
 - name: SIGNATURE
   origin: generated
   vcs: ignored
@@ -2568,6 +2688,42 @@
     fatpack puts a standalone carton program in vendor/bin/. Some
     projects commit vendor/ so that deployments need no network;
     others build it only when deploying.
+
+- name: version
+  origin: either
+  vcs: ignored
+  location: [~/.plenv/]
+  summary: >-
+    plenv's global choice of perl, used wherever no .perl-version file
+    or PLENV_VERSION applies.
+  made_by:
+    - tool: plenv
+      command: plenv global 5.42.1
+      docs: https://github.com/tokuhirom/plenv
+  read_by: [plenv]
+  related: [.perl-version, .plenv/, versions/]
+  notes: >-
+    The format is the same as .perl-version. When it is missing, plenv
+    falls back to ~/.plenv/global and then ~/.plenv/default, older names
+    for the same setting, and then to the system perl.
+
+- name: versions/
+  origin: generated
+  vcs: ignored
+  location: [~/.plenv/]
+  summary: >-
+    The perls that plenv installed, one directory each, named like
+    5.42.1; the names are what .perl-version and plenv global use.
+  made_by:
+    - tool: plenv
+      command: plenv install 5.42.1
+      docs: https://github.com/tokuhirom/plenv
+  read_by: [plenv]
+  related: [shims/, .perl-version, version, plugins/, perls/]
+  notes: >-
+    Each directory is a complete perl installation with its own bin/,
+    lib/, and installed modules. plenv install comes from the perl-build
+    plugin.
 
 - name: weaver.ini
   origin: hand-written
