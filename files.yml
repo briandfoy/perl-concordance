@@ -3673,6 +3673,14 @@
     (NAME, VERSION, AUTHOR and other sections) during a Dist::Zilla build.
   read_by: [Pod::Weaver, Dist::Zilla::Plugin::PodWeaver]
   related: [dist.ini]
+  notes: >-
+    It sits at the top of the distribution beside dist.ini. Without it,
+    Dist::Zilla's [PodWeaver] uses Pod::Weaver's @Default bundle, and
+    the plugin's config_plugin option names a bundle instead of using a
+    file. Pod::Weaver looks for the base name weaver with each config
+    reader's extension, and dies if it finds more than one, so keep only
+    one weaver.* file. Pod::Weaver only rewrites the POD of modules and
+    programs in the build; it writes no files of its own.
 
 - name: wordlist
   origin: hand-written
