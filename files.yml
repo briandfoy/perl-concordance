@@ -399,6 +399,52 @@
   related: [_build/, Build]
   notes: Removed by ./Build realclean.
 
+- name: arch/
+  origin: generated
+  vcs: ignored
+  location: [blib/]
+  summary: >-
+    The part of blib/ for files that depend on the machine and perl
+    build, mainly compiled XS libraries.
+  made_by:
+    - file: Makefile
+      tool: ExtUtils::MakeMaker
+      command: make
+      docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+    - file: Build
+      tool: Module::Build
+      command: ./Build
+      docs: https://metacpan.org/pod/Module::Build
+  read_by: [blib, ExtUtils::Install]
+  related: [blib/, auto/, lib/]
+  notes: >-
+    make install copies it to the architecture-specific library
+    (INSTALLSITEARCH and friends). It is the INST_ARCHLIB directory.
+
+- name: auto/
+  origin: generated
+  vcs: ignored
+  location: [blib/lib/, blib/arch/]
+  summary: >-
+    Per-module support files, under the module's package path: the
+    compiled XS library and its .bs file, AutoSplit's .al files and
+    autosplit.ix, and the module's .packlist once installed.
+  made_by:
+    - file: Makefile
+      tool: ExtUtils::MakeMaker
+      command: make
+      docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+    - file: Build
+      tool: Module::Build
+      command: ./Build
+      docs: https://metacpan.org/pod/Module::Build
+  read_by: [DynaLoader, XSLoader, AutoLoader]
+  related: [arch/, autosplit.ix, .packlist, extralibs.ld]
+  notes: >-
+    For Foo::Bar the directory is auto/Foo/Bar/. Installed perls have
+    the same layout in their library directories, along with
+    auto/share/ for File::ShareDir files.
+
 - name: auto_features
   origin: generated
   vcs: ignored
@@ -413,6 +459,25 @@
       docs: https://metacpan.org/pod/Module::Build::API
   read_by: [Module::Build]
   related: [_build/, features, ConfigData.pm]
+
+- name: autosplit.ix
+  origin: generated
+  vcs: ignored
+  location: [blib/lib/auto/Foo/Bar/]
+  summary: >-
+    The index of subroutines that AutoSplit split out of a module that
+    uses AutoLoader, each into its own .al file next to it.
+  made_by:
+    - file: Makefile
+      tool: AutoSplit
+      command: make
+      docs: https://metacpan.org/pod/AutoSplit
+  read_by: [AutoLoader]
+  related: [auto/, pm_to_blib]
+  notes: >-
+    Foo/Bar stands for the module's package path. make runs AutoSplit
+    on each module as it copies it into blib/, and AutoSplit compares
+    dates with autosplit.ix to skip modules that haven't changed.
 
 - name: bin/
   origin: hand-written
@@ -757,6 +822,38 @@
     when Build.PL uses config_data or features. Module::Build itself
     ships Module::Build::ConfigData this way.
 
+- name: const-c.inc
+  origin: generated
+  vcs: ignored
+  summary: >-
+    C code, included by an XS file, that looks up the values of the C
+    constants a module exports.
+  made_by:
+    - file: Makefile.PL
+      tool: ExtUtils::Constant
+      command: perl Makefile.PL
+      docs: https://metacpan.org/pod/ExtUtils::Constant
+  read_by: [C compiler]
+  related: [const-xs.inc, fallback/, Makefile.PL]
+  notes: >-
+    A Makefile.PL made by h2xs calls ExtUtils::Constant's
+    WriteConstants to write it, or copies it from fallback/ when
+    ExtUtils::Constant isn't installed.
+
+- name: const-xs.inc
+  origin: generated
+  vcs: ignored
+  summary: >-
+    XS code, pulled in with INCLUDE: const-xs.inc, that defines the
+    constant() function for a module's exported C constants.
+  made_by:
+    - file: Makefile.PL
+      tool: ExtUtils::Constant
+      command: perl Makefile.PL
+      docs: https://metacpan.org/pod/ExtUtils::Constant
+  read_by: [xsubpp]
+  related: [const-c.inc, fallback/]
+
 - name: cover_db/
   origin: generated
   vcs: ignored
@@ -877,6 +974,20 @@
   notes: >-
     Foo/Bar stands for the module's package path. It installs alongside
     the static library so a later static perl build can find it.
+
+- name: fallback/
+  origin: generated
+  vcs: tracked
+  summary: >-
+    In an XS distribution made by h2xs, ready-made copies of
+    const-c.inc and const-xs.inc for building where ExtUtils::Constant
+    isn't installed.
+  made_by:
+    - tool: h2xs
+      command: h2xs
+      docs: https://perldoc.perl.org/h2xs
+  read_by: [Makefile.PL]
+  related: [const-c.inc, const-xs.inc]
 
 - name: features
   origin: generated
@@ -1136,6 +1247,54 @@
     WriteAll instead of WriteMakefile. Module::Build's
     create_makefile_pl option writes one from Build.PL, in the
     traditional, small, or deprecated passthrough style.
+
+- name: MakeMaker.tmp
+  origin: generated
+  vcs: ignored
+  summary: >-
+    The Makefile while perl Makefile.PL is still writing it, renamed to
+    Makefile when it is done.
+  made_by:
+    - file: Makefile.PL
+      tool: ExtUtils::MakeMaker
+      command: perl Makefile.PL
+      docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+  related: [Makefile]
+  notes: >-
+    If you find one, a run of perl Makefile.PL was interrupted or
+    failed. Safe to delete.
+
+- name: man1/
+  origin: generated
+  vcs: ignored
+  location: [blib/]
+  summary: >-
+    ExtUtils::MakeMaker's staging directory for the section 1 man pages
+    made from the distribution's programs.
+  made_by:
+    - file: Makefile
+      tool: ExtUtils::MakeMaker
+      command: make
+      docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+  related: [man3/, bindoc/, blib/]
+  notes: >-
+    Module::Build uses blib/bindoc/ for the same thing.
+
+- name: man3/
+  origin: generated
+  vcs: ignored
+  location: [blib/]
+  summary: >-
+    ExtUtils::MakeMaker's staging directory for the section 3 man pages
+    made from the distribution's modules.
+  made_by:
+    - file: Makefile
+      tool: ExtUtils::MakeMaker
+      command: make
+      docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+  related: [man1/, libdoc/, blib/]
+  notes: >-
+    Module::Build uses blib/libdoc/ for the same thing.
 
 - name: MANIFEST
   origin: either
@@ -1716,6 +1875,18 @@
     ./Build test, and prove all run them.
   read_by: [Test::Harness, prove, ExtUtils::MakeMaker, Module::Build]
   related: [xt/, .proverc, lib/]
+
+- name: test.pl
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    An old-style single test script at the top of a distribution, which
+    make test runs along with the files in t/.
+  read_by: [ExtUtils::MakeMaker, make]
+  related: [t/, Makefile.PL]
+  notes: >-
+    Old versions of h2xs created it. MakeMaker runs it without
+    Test::Harness, since such scripts don't always print TAP.
 
 - name: tmon.out
   origin: generated
