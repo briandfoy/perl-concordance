@@ -473,6 +473,37 @@
   notes: >-
     prove reads ./.proverc and ~/.proverc unless you pass --norc.
 
+- name: .tidyall.d/
+  origin: generated
+  vcs: ignored
+  summary: >-
+    tidyall's data directory, holding a cache of files it has already
+    processed and backups of files it changed.
+  made_by:
+    - tool: Code::TidyAll
+      command: tidyall -a
+      docs: https://metacpan.org/pod/tidyall
+  read_by: [tidyall, Code::TidyAll]
+  related: [tidyall.ini, .tidyallrc]
+  notes: >-
+    It sits beside tidyall.ini or .tidyallrc; the --data-dir option
+    moves it. Inside, cache/ lets tidyall skip unchanged files, and
+    backups/ holds copies named like FILE-20261202-153000.bak, which
+    tidyall deletes after an hour by default (the backup_ttl setting).
+    tidyall's documentation doesn't say to ignore it, but it is local
+    state, not source. Safe to delete.
+
+- name: .tidyallrc
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    The other name tidyall accepts for its configuration file, the same
+    as tidyall.ini.
+  read_by: [tidyall, Code::TidyAll, Test::Code::TidyAll]
+  related: [tidyall.ini, .tidyall.d/]
+  notes: >-
+    tidyall looks for tidyall.ini first, then .tidyallrc.
+
 - name: .version
   origin: generated
   vcs: ignored
@@ -2585,6 +2616,36 @@
     The plugin's critic_config option changes the name. Without the
     file, Perl::Critic uses its defaults.
 
+- name: perlcritic.t
+  origin: hand-written
+  vcs: tracked
+  location: [t/, xt/]
+  summary: >-
+    A test that runs Perl::Critic over the distribution's code through
+    Test::Perl::Critic.
+  read_by: [prove, Test::Perl::Critic]
+  related: [perlcriticrc, .perlcriticrc, critic.t, xt/]
+  notes: >-
+    Test::Perl::Critic's documentation strongly advises making it
+    optional or leaving it out of the distribution, since users may have
+    a different Perl::Critic or other policies; putting it in xt/ is one
+    way. With no files named, all_critic_ok checks blib/ if it exists and
+    lib/ otherwise.
+
+- name: perlcriticrc
+  origin: hand-written
+  vcs: tracked
+  location: [t/]
+  summary: >-
+    A copy of the author's Perl::Critic profile kept in the distribution,
+    so its Test::Perl::Critic test uses the same settings everywhere.
+  read_by: [Test::Perl::Critic, Perl::Critic]
+  related: [.perlcriticrc, perlcritic.t, perlcritic.rc]
+  notes: >-
+    It is the name Test::Perl::Critic's documentation suggests: the test
+    loads it with use Test::Perl::Critic (-profile => 't/perlcriticrc').
+    The format is the same as .perlcriticrc.
+
 - name: perllocal.pod
   origin: generated
   vcs: ignored
@@ -3164,6 +3225,36 @@
   notes: >-
     Old versions of h2xs created it. MakeMaker runs it without
     Test::Harness, since such scripts don't always print TAP.
+
+- name: tidyall.ini
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    tidyall's configuration: which tidiers and checkers, such as perltidy
+    and perlcritic, to run on which files.
+  read_by: [tidyall, Code::TidyAll, Test::Code::TidyAll]
+  related: [.tidyallrc, .tidyall.d/, tidyall.t, .perltidyrc, .perlcriticrc]
+  notes: >-
+    tidyall searches upward from the starting directory for it, and the
+    directory holding it becomes the project root. Its PerlTidy and
+    PerlCritic sections usually point to the profiles with lines like
+    argv = --profile=$ROOT/.perltidyrc. Code::TidyAll::Git::Precommit
+    can run it from a Git pre-commit hook, which then needs this file
+    at the top of the repository.
+
+- name: tidyall.t
+  origin: hand-written
+  vcs: tracked
+  location: [t/, xt/]
+  summary: >-
+    A test that fails if any file tidyall.ini covers isn't tidy, using
+    Test::Code::TidyAll.
+  read_by: [prove, Test::Code::TidyAll]
+  related: [tidyall.ini, xt/]
+  notes: >-
+    Test::Code::TidyAll's documentation uses t/tidyall.t as its example
+    name. Like other style tests, it suits xt/ better when users might
+    have different tool versions.
 
 - name: tmon.out
   origin: generated
