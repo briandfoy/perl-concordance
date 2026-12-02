@@ -365,10 +365,12 @@
     Configuration for Perl::Critic: which policies to apply, their
     severity, and their options.
   read_by: [perlcritic, Perl::Critic, Test::Perl::Critic]
-  related: [.perltidyrc, perlcritic.rc]
+  related: [.perltidyrc, perlcritic.rc, critic.t]
   notes: >-
     perlcritic looks for it in the current directory, then in your home
     directory; the PERLCRITIC environment variable can name another file.
+    perlcritic --profile FILE uses another file, --noprofile uses none,
+    and --profile-proto prints a starting profile with every policy.
 
 - name: .perltidyrc
   origin: hand-written
@@ -377,10 +379,13 @@
     Default command-line options for perltidy, the Perl source
     formatter.
   read_by: [perltidy, Perl::Tidy]
-  related: [.perlcriticrc]
+  related: [.perlcriticrc, perltidyrc, perltidy.ini]
   notes: >-
     perltidy looks in the current directory, then the PERLTIDY
-    environment variable, then your home directory.
+    environment variable (a file, or a directory holding .perltidyrc),
+    then your home directory, then for a system-wide perltidyrc.
+    perltidy -pro=FILE uses another file, -npro uses none, and -dpro
+    prints the one in effect.
 
 - name: .plenv-shim
   origin: generated
@@ -2631,6 +2636,66 @@
     lib/, and installed modules. perlbrew alias create adds a symbolic
     link here pointing to another installation. Remove a perl with
     perlbrew uninstall rather than by deleting its directory.
+
+- name: perltidy.ERR
+  origin: generated
+  vcs: ignored
+  summary: >-
+    perltidy's error and warning messages for source it read from
+    standard input.
+  made_by:
+    - tool: Perl::Tidy
+      command: perltidy - < script.pl
+      docs: https://metacpan.org/pod/perltidy
+  related: [perltidy.LOG, .perltidyrc]
+  notes: >-
+    For a named file, perltidy writes the messages to that name plus
+    .ERR instead, such as script.pl.ERR, beside its script.pl.tdy output
+    (or script.pl.bak backup with -b). Safe to delete.
+
+- name: perltidy.ini
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    The name perltidy also accepts for its configuration file on
+    Windows, in place of .perltidyrc.
+  read_by: [perltidy, Perl::Tidy]
+  related: [.perltidyrc, perltidyrc]
+  notes: >-
+    perltidy checks for it after .perltidyrc in each place it looks:
+    the current directory, the directories in PERLTIDY, HOME,
+    USERPROFILE, and HOMESHARE, and then the All Users and system
+    directories.
+
+- name: perltidy.LOG
+  origin: generated
+  vcs: ignored
+  summary: >-
+    perltidy's diagnostic log for source it read from standard input,
+    written when you ask for it with -log or -g.
+  made_by:
+    - tool: Perl::Tidy
+      command: perltidy -log - < script.pl
+      docs: https://metacpan.org/pod/perltidy
+  related: [perltidy.ERR, .perltidyrc]
+  notes: >-
+    For a named file the log is that name plus .LOG instead, such as
+    script.pl.LOG. -opt writes the options actually used to it. The
+    rarer .TEE and .DEBUG files follow the same naming. Safe to delete.
+
+- name: perltidyrc
+  origin: hand-written
+  vcs: ignored
+  location: [/usr/local/etc/, /etc/]
+  summary: >-
+    A system-wide perltidy configuration, used when no .perltidyrc is
+    found for the user.
+  read_by: [perltidy, Perl::Tidy]
+  related: [.perltidyrc, perltidy.ini]
+  notes: >-
+    On Unix-like systems perltidy checks /usr/local/etc/perltidyrc and
+    then /etc/perltidyrc, after the current directory, PERLTIDY, and
+    your home directory. The format is the same as .perltidyrc.
 
 - name: plenv.d/
   origin: hand-written
