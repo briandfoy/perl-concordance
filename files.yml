@@ -1078,6 +1078,20 @@
     onwards", with no automatic migration. You'll find carton.lock only
     in projects that haven't been touched by a newer Carton.
 
+- name: CHANGELOG
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    Another name for a distribution's change log, the all-capitals form
+    of ChangeLog.
+  read_by: [MetaCPAN, Module::CPANTS::Analyse]
+  related: [ChangeLog, Changes, CHANGES, Changes.md, NEWS]
+  notes: >-
+    MetaCPAN shows it as the release's change log, and also accepts
+    CHANGELOG.md and the other extensions listed under Changes. On a
+    case-insensitive file system, CHANGELOG and ChangeLog can't both
+    exist in one directory.
+
 - name: ChangeLog
   origin: hand-written
   vcs: tracked
@@ -1116,7 +1130,7 @@
     - Module::CPANTS::Analyse
     - CPAN::Changes
     - Dist::Zilla::Plugin::NextRelease
-  related: [CHANGES, Changes.md, ChangeLog]
+  related: [CHANGES, Changes.md, ChangeLog, CHANGELOG, NEWS]
   notes: >-
     The name is common outside Perl too. CPAN::Changes::Spec describes
     a conventional format; Dist::Zilla's [NextRelease] fills in the
@@ -2252,6 +2266,20 @@
       docs: https://metacpan.org/pod/Module::Build::Tiny
   read_by: [cpan, CPAN::Meta]
   related: [META.yml, MYMETA.json]
+
+- name: NEWS
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    A summary of the changes users will notice in each release, the
+    name GNU projects use alongside a more detailed ChangeLog.
+  read_by: [MetaCPAN]
+  related: [Changes, ChangeLog, CHANGELOG]
+  notes: >-
+    MetaCPAN treats NEWS and News, bare or with the extensions listed
+    under Changes, as a change log. The CPANTS has_changelog check
+    doesn't accept it, since it looks only for names starting with chang
+    or history.
 
 - name: notes
   origin: generated
