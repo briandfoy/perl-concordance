@@ -66,6 +66,20 @@
     The PERL_CPANM_HOME environment variable can move it. Safe to
     delete when cpanm isn't running.
 
+- name: .dzil/
+  origin: generated
+  vcs: ignored
+  location: [~/]
+  summary: >-
+    Dist::Zilla's per-user directory, holding your global settings and
+    your minting profiles.
+  made_by:
+    - tool: Dist::Zilla
+      command: dzil setup
+      docs: https://metacpan.org/pod/Dist::Zilla::App::Command::setup
+  read_by: [dzil, Dist::Zilla]
+  related: [config.ini, profiles/, dist.ini]
+
 - name: .exists
   origin: generated
   vcs: ignored
@@ -147,7 +161,7 @@
     Configuration for Perl::Critic: which policies to apply, their
     severity, and their options.
   read_by: [perlcritic, Perl::Critic, Test::Perl::Critic]
-  related: [.perltidyrc]
+  related: [.perltidyrc, perlcritic.rc]
   notes: >-
     perlcritic looks for it in the current directory, then in your home
     directory; the PERLCRITIC environment variable can name another file.
@@ -174,6 +188,71 @@
   related: [t/, xt/]
   notes: >-
     prove reads ./.proverc and ~/.proverc unless you pass --norc.
+
+- name: 00-compile.t
+  origin: generated
+  vcs: ignored
+  location: [t/, xt/author/]
+  summary: >-
+    A test that checks that every module and program in the
+    distribution compiles.
+  made_by:
+    - tool: Dist::Zilla::Plugin::Test::Compile
+      command: dzil build
+      docs: https://metacpan.org/pod/Dist::Zilla::Plugin::Test::Compile
+  read_by: [prove, Test::Harness]
+  related: [t/, 00_compile.t]
+  notes: >-
+    It goes in t/ unless the plugin's xt_mode option puts it in
+    xt/author/. Dist::Zilla writes it into the build, so it is in the
+    tarball but usually not in the repository.
+
+- name: 00-report-prereqs.dd
+  origin: generated
+  vcs: ignored
+  location: [t/]
+  summary: >-
+    A Data::Dumper copy of the distribution's prerequisites, which
+    00-report-prereqs.t reads.
+  made_by:
+    - tool: Dist::Zilla::Plugin::Test::ReportPrereqs
+      command: dzil build
+      docs: https://metacpan.org/pod/Dist::Zilla::Plugin::Test::ReportPrereqs
+  related: [00-report-prereqs.t, META.json]
+  notes: >-
+    In the tarball, not usually in the repository.
+
+- name: 00-report-prereqs.t
+  origin: generated
+  vcs: ignored
+  location: [t/]
+  summary: >-
+    A test that always passes but prints the installed version of each
+    prerequisite, so CPAN Testers reports show what the tests ran with.
+  made_by:
+    - tool: Dist::Zilla::Plugin::Test::ReportPrereqs
+      command: dzil build
+      docs: https://metacpan.org/pod/Dist::Zilla::Plugin::Test::ReportPrereqs
+  read_by: [prove, Test::Harness]
+  related: [00-report-prereqs.dd, t/]
+  notes: >-
+    In the tarball, not usually in the repository.
+
+- name: 00_compile.t
+  origin: either
+  vcs: tracked
+  location: [t/]
+  summary: >-
+    A starter test that checks that the main module loads.
+  made_by:
+    - tool: Minilla
+      command: minil new
+      docs: https://metacpan.org/pod/Minilla
+  read_by: [prove, Test::Harness]
+  related: [00-compile.t, t/]
+  notes: >-
+    Minilla writes it once when it creates the distribution; after
+    that it belongs to the author.
 
 - name: 01mailrc.txt.gz
   origin: generated
@@ -355,7 +434,6 @@
       command: dzil build
       docs: https://metacpan.org/pod/Dist::Zilla::Plugin::ModuleBuild
     - tool: Minilla
-      command: minil build
       docs: https://metacpan.org/pod/Minilla
   read_by: [perl, cpan, cpanm, Module::Build, Module::Build::Tiny]
   related: [Build, _build/, MYMETA.json, Makefile.PL]
@@ -445,6 +523,25 @@
     The location is relative to the top of a CPAN mirror; AUTHOR is the
     PAUSE ID. CPAN.pm checks each download against it.
 
+- name: config.ini
+  origin: either
+  vcs: ignored
+  location: [~/.dzil/]
+  summary: >-
+    Your global Dist::Zilla settings: your name and email, default
+    license and copyright holder, and optionally your PAUSE user name
+    and password.
+  made_by:
+    - tool: Dist::Zilla
+      command: dzil setup
+      docs: https://metacpan.org/pod/Dist::Zilla::App::Command::setup
+  read_by: [dzil, Dist::Zilla]
+  related: [.dzil/, dist.ini, .pause]
+  notes: >-
+    The sections are [%User], [%Rights], [%PAUSE], and [%Mint]. A
+    [%PAUSE] password is stored in plain text, so keep the file private
+    and never commit it.
+
 - name: cover_db/
   origin: generated
   vcs: ignored
@@ -505,6 +602,22 @@
     Carton's documentation says to commit it; carton install
     --deployment then installs exactly these versions.
 
+- name: critic.t
+  origin: generated
+  vcs: ignored
+  location: [xt/author/]
+  summary: >-
+    An author test that runs Perl::Critic over the distribution's code.
+  made_by:
+    - tool: Dist::Zilla::Plugin::Test::Perl::Critic
+      command: dzil build
+      docs: https://metacpan.org/pod/Dist::Zilla::Plugin::Test::Perl::Critic
+  read_by: [prove, Test::Perl::Critic]
+  related: [perlcritic.rc, xt/]
+  notes: >-
+    The plugin's filename option changes the name. In the build, not
+    usually in the repository.
+
 - name: dist.ini
   origin: hand-written
   vcs: tracked
@@ -512,7 +625,7 @@
     Configuration for Dist::Zilla: the distribution's name, author,
     license, and the plugins that build and release it.
   read_by: [dzil, Dist::Zilla]
-  related: [weaver.ini, .build/]
+  related: [weaver.ini, .build/, .dzil/]
 
 - name: extralibs.all
   origin: generated
@@ -810,7 +923,6 @@
       command: dzil build
       docs: https://metacpan.org/pod/Dist::Zilla::Plugin::MetaJSON
     - tool: Minilla
-      command: minil build
       docs: https://metacpan.org/pod/Minilla
   read_by: [PAUSE, MetaCPAN, cpan, cpanm, CPAN::Meta]
   related: [META.yml, MYMETA.json, Makefile.PL, Build.PL, cpanfile]
@@ -866,7 +978,23 @@
   summary: >-
     Configuration for Minilla, a distribution authoring tool.
   read_by: [minil, Minilla]
-  related: [cpanfile]
+  related: [cpanfile, README.md, minilla/]
+
+- name: minilla/
+  origin: generated
+  vcs: ignored
+  location: [xt/]
+  summary: >-
+    Release tests that Minilla adds: minimum_version.t, cpan_meta.t,
+    pod.t, spelling.t, and permissions.t.
+  made_by:
+    - tool: Minilla
+      docs: https://metacpan.org/pod/Minilla
+  read_by: [prove]
+  related: [minil.toml, xt/]
+  notes: >-
+    The ReleaseTest.MinimumVersion setting in minil.toml turns off
+    minimum_version.t.
 
 - name: MyConfig.pm
   origin: either
@@ -962,6 +1090,18 @@
   related: [nytprof.out]
   notes: Safe to delete.
 
+- name: perlcritic.rc
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    The Perl::Critic profile that Dist::Zilla's Test::Perl::Critic
+    plugin uses for its author test.
+  read_by: [Dist::Zilla::Plugin::Test::Perl::Critic, Test::Perl::Critic]
+  related: [critic.t, .perlcriticrc]
+  notes: >-
+    The plugin's critic_config option changes the name. Without the
+    file, Perl::Critic uses its defaults.
+
 - name: perllocal.pod
   origin: generated
   vcs: ignored
@@ -1012,6 +1152,36 @@
     make compares its date with the .pm files' dates to decide whether
     to copy them again. Removed by make clean.
 
+- name: pod-coverage.t
+  origin: generated
+  vcs: ignored
+  location: [xt/author/]
+  summary: >-
+    An author test that checks every public subroutine has
+    documentation.
+  made_by:
+    - tool: Dist::Zilla::Plugin::PodCoverageTests
+      command: dzil build
+      docs: https://metacpan.org/pod/Dist::Zilla::Plugin::PodCoverageTests
+  read_by: [prove, Test::Pod::Coverage]
+  related: [pod-syntax.t, xt/]
+  notes: In the build, not usually in the repository.
+
+- name: pod-syntax.t
+  origin: generated
+  vcs: ignored
+  location: [xt/author/]
+  summary: >-
+    An author test that checks all POD in the distribution for syntax
+    errors.
+  made_by:
+    - tool: Dist::Zilla::Plugin::PodSyntaxTests
+      command: dzil build
+      docs: https://metacpan.org/pod/Dist::Zilla::Plugin::PodSyntaxTests
+  read_by: [prove, Test::Pod]
+  related: [pod-coverage.t, xt/]
+  notes: In the build, not usually in the repository.
+
 - name: ppport.h
   origin: generated
   vcs: varies
@@ -1042,6 +1212,31 @@
     The prefs_dir option sets the location. Use it to skip a broken
     test, answer a Makefile.PL prompt, or apply a patch automatically.
 
+- name: profile.ini
+  origin: hand-written
+  vcs: ignored
+  location: [~/.dzil/profiles/*/]
+  summary: >-
+    The configuration for one Dist::Zilla minting profile: the plugins
+    that dzil new runs to create a new distribution.
+  read_by: [dzil, Dist::Zilla]
+  related: [profiles/, dist.ini]
+
+- name: profiles/
+  origin: hand-written
+  vcs: ignored
+  location: [~/.dzil/]
+  summary: >-
+    Your Dist::Zilla minting profiles, one subdirectory per profile,
+    each with a profile.ini and the template files for new
+    distributions.
+  read_by: [dzil, Dist::Zilla]
+  related: [profile.ini, .dzil/, config.ini]
+  notes: >-
+    dzil new -P names the profile provider and -p the profile; without
+    them, dzil uses the default profile, falling back to the one that
+    ships with Dist::Zilla.
+
 - name: README
   origin: either
   vcs: varies
@@ -1055,11 +1250,29 @@
     - tool: Dist::Zilla::Plugin::ReadmeAnyFromPod
       command: dzil build
       docs: https://metacpan.org/pod/Dist::Zilla::Plugin::ReadmeAnyFromPod
-  related: [README.pod, LICENSE]
+  related: [README.pod, README.md, LICENSE]
   notes: >-
     The name is common outside Perl. Tracked when written by hand;
     absent from the repository when Dist::Zilla generates it only in
     the build.
+
+- name: README.md
+  origin: either
+  vcs: tracked
+  summary: >-
+    The distribution's introduction in Markdown, usually so that GitHub
+    or another code host shows it on the project page.
+  made_by:
+    - tool: Minilla
+      docs: https://metacpan.org/pod/Minilla
+    - tool: Dist::Zilla::Plugin::ReadmeAnyFromPod
+      command: dzil build
+      docs: https://metacpan.org/pod/Dist::Zilla::Plugin::ReadmeAnyFromPod
+  related: [README, README.pod]
+  notes: >-
+    The name is common outside Perl, and many authors write it by hand.
+    Minilla regenerates it from the main module's POD every time it
+    prepares a build.
 
 - name: README.pod
   origin: either
