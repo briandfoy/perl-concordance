@@ -1,0 +1,413 @@
+# Perl environment-variable concordance
+#
+# Environment variables that perl itself or CPAN modules and tools
+# read or set, what they do, and who uses them. A companion to
+# files.yml.
+#
+# Entries are sorted case-insensitively by name. Fields:
+#
+#   name     exact variable name
+#   summary  one or two sentences
+#   read_by  tools or modules that read it
+#   set_by   tools or modules that set it for their children
+#   docs     an https URL for the main documentation
+#   related  other names in this file
+#   notes    anything else: typical values, gotchas, history
+
+- name: AUTHOR_TESTING
+  summary: >-
+    When true, tests meant only for the distribution's author run.
+  read_by: [test files, Dist::Zilla]
+  docs: https://github.com/Perl-Toolchain-Gang/toolchain-site/blob/master/lancaster-consensus.md
+  related: [AUTOMATED_TESTING, EXTENDED_TESTING, RELEASE_TESTING]
+  notes: >-
+    One of the testing variables agreed on in the Lancaster Consensus.
+    dzil test --author sets it.
+
+- name: AUTOMATED_TESTING
+  summary: >-
+    When true, the tests are running under an automated tester such as
+    a CPAN Testers smoker, so nobody is there to answer prompts.
+  read_by: [test files, Makefile.PL, Build.PL]
+  docs: https://github.com/Perl-Toolchain-Gang/toolchain-site/blob/master/lancaster-consensus.md
+  related: [NONINTERACTIVE_TESTING, PERL_MM_USE_DEFAULT]
+
+- name: DEVEL_COVER_OPTIONS
+  summary: >-
+    Options for Devel::Cover, in the same comma-separated form as the
+    arguments to -MDevel::Cover.
+  read_by: [Devel::Cover]
+  docs: https://metacpan.org/pod/Devel::Cover
+  related: [HARNESS_PERL_SWITCHES]
+
+- name: EXTENDED_TESTING
+  summary: >-
+    When true, long-running or resource-hungry tests run.
+  read_by: [test files]
+  docs: https://github.com/Perl-Toolchain-Gang/toolchain-site/blob/master/lancaster-consensus.md
+  related: [AUTHOR_TESTING, RELEASE_TESTING]
+
+- name: HARNESS_ACTIVE
+  summary: >-
+    Set while Test::Harness is running tests, so a test can tell that
+    it is not being run by hand.
+  set_by: [Test::Harness, prove]
+  docs: https://metacpan.org/pod/Test::Harness
+  related: [HARNESS_VERSION]
+
+- name: HARNESS_OPTIONS
+  summary: >-
+    Colon-separated options for Test::Harness, such as j9 to run nine
+    test files in parallel or c to color the output.
+  read_by: [Test::Harness]
+  docs: https://metacpan.org/pod/Test::Harness
+  notes: >-
+    This is how you get parallel tests from make test or ./Build test,
+    which do not take prove's -j.
+
+- name: HARNESS_PERL_SWITCHES
+  summary: >-
+    Extra command-line switches for the perl that runs each test file.
+  read_by: [Test::Harness]
+  docs: https://metacpan.org/pod/Test::Harness
+  related: [DEVEL_COVER_OPTIONS]
+  notes: >-
+    -MDevel::Cover is the usual value, to measure coverage during make
+    test.
+
+- name: HARNESS_TIMER
+  summary: >-
+    When true, Test::Harness shows how long each test file took.
+  read_by: [Test::Harness]
+  docs: https://metacpan.org/pod/Test::Harness
+
+- name: HARNESS_VERBOSE
+  summary: >-
+    When true, Test::Harness shows each test file's full TAP output.
+  read_by: [Test::Harness]
+  docs: https://metacpan.org/pod/Test::Harness
+  notes: >-
+    make test TEST_VERBOSE=1 has the same effect.
+
+- name: HARNESS_VERSION
+  summary: >-
+    Set to Test::Harness's version number while it runs tests.
+  set_by: [Test::Harness]
+  docs: https://metacpan.org/pod/Test::Harness
+  related: [HARNESS_ACTIVE]
+
+- name: NONINTERACTIVE_TESTING
+  summary: >-
+    When true, tests should not prompt or wait for a person.
+  read_by: [test files]
+  docs: https://github.com/Perl-Toolchain-Gang/toolchain-site/blob/master/lancaster-consensus.md
+  related: [AUTOMATED_TESTING]
+
+- name: NYTPROF
+  summary: >-
+    Colon-separated options for the Devel::NYTProf profiler, such as
+    file=out.nytprof or start=no.
+  read_by: [Devel::NYTProf]
+  docs: https://metacpan.org/pod/Devel::NYTProf
+  notes: >-
+    The profiler writes nytprof.out unless file= says otherwise.
+
+- name: PERL5_CPAN_IS_RUNNING
+  summary: >-
+    Set by a CPAN client while it builds and tests a distribution.
+  set_by: [CPAN, cpanm]
+  read_by: [Module::Install, Makefile.PL, Build.PL]
+  docs: https://metacpan.org/pod/CPAN
+  notes: >-
+    Configure scripts check it so they don't try to install
+    prerequisites themselves. CPANPLUS sets
+    PERL5_CPANPLUS_IS_RUNNING instead.
+
+- name: PERL5DB
+  summary: >-
+    The code that loads the debugger when perl runs with -d; the
+    default is BEGIN { require "perl5db.pl" }.
+  read_by: [perl]
+  docs: https://perldoc.perl.org/perlrun#PERL5DB
+
+- name: PERL5LIB
+  summary: >-
+    Directories, separated like PATH, to search for modules before the
+    standard library directories.
+  read_by: [perl]
+  docs: https://perldoc.perl.org/perlrun#PERL5LIB
+  related: [PERLLIB, PERL_LOCAL_LIB_ROOT]
+  notes: >-
+    Ignored under taint mode (-T). local::lib and Carton set it.
+
+- name: PERL5OPT
+  summary: >-
+    Command-line switches that perl applies as if you had typed them,
+    limited to -C, -D, -I, -M, -T, -U, -W, -d, -m, -t, and -w.
+  read_by: [perl]
+  docs: https://perldoc.perl.org/perlrun#PERL5OPT
+  related: [PERL5LIB]
+  notes: >-
+    Ignored under taint mode. A stray -MSomething here affects every
+    perl you run.
+
+- name: PERL_CARTON_PATH
+  summary: >-
+    Where Carton installs an application's dependencies; the default
+    is local/.
+  read_by: [carton, Carton]
+  docs: https://metacpan.org/pod/Carton
+
+- name: PERL_CORE
+  summary: >-
+    Set while perl's own source tree is being built and tested, so
+    bundled modules can adjust their tests.
+  read_by: [test files, ExtUtils::MakeMaker]
+  docs: https://metacpan.org/pod/perlhack
+
+- name: PERL_CPANM_HOME
+  summary: >-
+    The work directory where cpanm unpacks and builds distributions and
+    keeps build.log; the default is ~/.cpanm.
+  read_by: [cpanm, App::cpanminus]
+  docs: https://metacpan.org/pod/App::cpanminus
+  related: [PERL_CPANM_OPT]
+
+- name: PERL_CPANM_OPT
+  summary: >-
+    Default command-line options for cpanm, such as --mirror or
+    --notest.
+  read_by: [cpanm, App::cpanminus]
+  docs: https://metacpan.org/pod/App::cpanminus
+  related: [PERL_CPANM_HOME]
+
+- name: PERL_DESTRUCT_LEVEL
+  summary: >-
+    How thoroughly perl frees memory at exit, mainly for finding leaks
+    with tools such as valgrind.
+  read_by: [perl]
+  docs: https://perldoc.perl.org/perlrun#PERL_DESTRUCT_LEVEL
+  notes: >-
+    Has an effect only on a perl built with -DDEBUGGING.
+
+- name: PERL_DL_NONLAZY
+  summary: >-
+    When true, DynaLoader resolves all of an XS library's symbols when
+    it loads, so a missing symbol fails at load time.
+  read_by: [DynaLoader, XSLoader]
+  set_by: [ExtUtils::MakeMaker]
+  docs: https://metacpan.org/pod/DynaLoader
+  notes: >-
+    MakeMaker's make test sets it to 1.
+
+- name: PERL_HASH_SEED
+  summary: >-
+    The seed for perl's hash function; 0 turns off hash
+    randomization as far as possible.
+  read_by: [perl]
+  docs: https://perldoc.perl.org/perlrun#PERL_HASH_SEED
+  related: [PERL_PERTURB_KEYS]
+  notes: >-
+    Useful for reproducing a bug that depends on hash order. Set
+    PERL_HASH_SEED_DEBUG to 1 to see the seed perl chose.
+
+- name: PERL_JSON_BACKEND
+  summary: >-
+    Which module JSON uses to do the work, such as JSON::XS,
+    Cpanel::JSON::XS, or JSON::PP.
+  read_by: [JSON, Parse::CPAN::Meta]
+  docs: https://metacpan.org/pod/JSON
+  related: [PERL_YAML_BACKEND]
+
+- name: PERL_LOCAL_LIB_ROOT
+  summary: >-
+    The local::lib directories currently active, separated like PATH.
+  set_by: [local::lib]
+  read_by: [local::lib]
+  docs: https://metacpan.org/pod/local::lib
+  related: [PERL5LIB, PERL_MB_OPT, PERL_MM_OPT]
+  notes: >-
+    eval $(perl -Mlocal::lib) sets this together with PERL5LIB,
+    PERL_MB_OPT, PERL_MM_OPT, and PATH.
+
+- name: PERL_LWP_ENV_PROXY
+  summary: >-
+    When true, LWP::UserAgent takes its proxy settings from http_proxy
+    and the other *_proxy variables.
+  read_by: [LWP::UserAgent]
+  docs: https://metacpan.org/pod/LWP::UserAgent
+
+- name: PERL_LWP_SSL_VERIFY_HOSTNAME
+  summary: >-
+    The default for LWP::UserAgent's verify_hostname option; 0 turns
+    off checking that an HTTPS server's certificate matches its name.
+  read_by: [LWP::UserAgent]
+  docs: https://metacpan.org/pod/LWP::UserAgent
+
+- name: PERL_MB_OPT
+  summary: >-
+    Default arguments for Module::Build, such as --install_base.
+  read_by: [Module::Build]
+  docs: https://metacpan.org/pod/Module::Build
+  related: [PERL_MM_OPT, PERL_LOCAL_LIB_ROOT]
+
+- name: PERL_MM_OPT
+  summary: >-
+    Default arguments for perl Makefile.PL, such as INSTALL_BASE.
+  read_by: [ExtUtils::MakeMaker]
+  docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+  related: [PERL_MB_OPT, PERL_LOCAL_LIB_ROOT]
+
+- name: PERL_MM_USE_DEFAULT
+  summary: >-
+    When true, prompts in Makefile.PL and Build.PL take their default
+    answer without waiting for input.
+  read_by: [ExtUtils::MakeMaker, Module::Build]
+  docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+  related: [AUTOMATED_TESTING]
+
+- name: PERL_ONLY
+  summary: >-
+    A common convention for asking a distribution with optional XS
+    code to build and run without it.
+  read_by: [Module::Install::XSUtil, Module::Build::XSUtil, Makefile.PL, Build.PL]
+  notes: >-
+    Distributions whose build uses Module::Install::XSUtil or
+    Module::Build::XSUtil usually honor it, such as Mouse and
+    Data::MessagePack. Others may check it in a hand-written
+    Makefile.PL or Build.PL. Many pure-Perl fallbacks use a variable
+    of their own instead, such as PERL_DATETIME_PP for DateTime.
+
+- name: PERL_PERTURB_KEYS
+  summary: >-
+    How perl randomizes the order of hash keys: 0 not at all, 1
+    randomly, 2 repeatably for a given PERL_HASH_SEED.
+  read_by: [perl]
+  docs: https://perldoc.perl.org/perlrun#PERL_PERTURB_KEYS
+  related: [PERL_HASH_SEED]
+
+- name: PERL_RL
+  summary: >-
+    Which Term::ReadLine implementation to use, such as Gnu or Perl;
+    the debugger uses it for line editing.
+  read_by: [Term::ReadLine]
+  docs: https://metacpan.org/pod/Term::ReadLine
+  related: [PERL5DB]
+
+- name: PERL_SIGNALS
+  summary: >-
+    Set to unsafe to get perl's old immediate signal handling instead
+    of deferred (safe) signals.
+  read_by: [perl]
+  docs: https://perldoc.perl.org/perlrun#PERL_SIGNALS
+
+- name: PERL_UNICODE
+  summary: >-
+    Unicode settings for the standard handles, @ARGV, and the default
+    I/O layers, the same as the -C switch.
+  read_by: [perl]
+  docs: https://perldoc.perl.org/perlrun#PERL_UNICODE
+  related: [PERLIO]
+
+- name: PERL_USE_UNSAFE_INC
+  summary: >-
+    Set to 1 to put the current directory back at the end of @INC,
+    which perl has left out by default since v5.26.
+  read_by: [perl]
+  set_by: [Test::Harness]
+  docs: https://perldoc.perl.org/perlrun#PERL_USE_UNSAFE_INC
+  notes: >-
+    Meant for building and testing old distributions, not everyday
+    use. Test::Harness sets it to 1 for the tests it runs unless it is
+    already set.
+
+- name: PERL_YAML_BACKEND
+  summary: >-
+    Which YAML module Parse::CPAN::Meta uses to read META.yml.
+  read_by: [Parse::CPAN::Meta]
+  docs: https://metacpan.org/pod/Parse::CPAN::Meta
+  related: [PERL_JSON_BACKEND]
+
+- name: PERLBREW_ROOT
+  summary: >-
+    Where perlbrew installs perls; the default is ~/perl5/perlbrew.
+  read_by: [perlbrew, App::perlbrew]
+  docs: https://metacpan.org/pod/App::perlbrew
+  related: [PLENV_ROOT]
+
+- name: PERLCRITIC
+  summary: >-
+    The path of the Perl::Critic configuration file to use instead of
+    .perlcriticrc.
+  read_by: [perlcritic, Perl::Critic]
+  docs: https://metacpan.org/pod/Perl::Critic
+  related: [PERLTIDY]
+
+- name: PERLDOC
+  summary: >-
+    Default command-line options for perldoc.
+  read_by: [perldoc, Pod::Perldoc]
+  docs: https://metacpan.org/pod/perldoc
+  related: [PERLDOC_PAGER]
+
+- name: PERLDOC_PAGER
+  summary: >-
+    The pager perldoc uses, chosen before PAGER.
+  read_by: [perldoc, Pod::Perldoc]
+  docs: https://metacpan.org/pod/perldoc
+  related: [PERLDOC]
+
+- name: PERLIO
+  summary: >-
+    The default I/O layers, such as :unix:perlio or :stdio.
+  read_by: [perl]
+  docs: https://perldoc.perl.org/perlrun#PERLIO
+  related: [PERLIO_DEBUG, PERL_UNICODE]
+
+- name: PERLIO_DEBUG
+  summary: >-
+    A file, or STDERR, where perl writes PerlIO debugging output when
+    run with -Di.
+  read_by: [perl]
+  docs: https://perldoc.perl.org/perlrun#PERLIO_DEBUG
+  related: [PERLIO]
+
+- name: PERLLIB
+  summary: >-
+    The older form of PERL5LIB, used only when PERL5LIB is not set.
+  read_by: [perl]
+  docs: https://perldoc.perl.org/perlrun#PERLLIB
+  related: [PERL5LIB]
+
+- name: PERLTIDY
+  summary: >-
+    The path of the perltidy configuration file to use when there is
+    no .perltidyrc in the current directory.
+  read_by: [perltidy, Perl::Tidy]
+  docs: https://metacpan.org/pod/Perl::Tidy
+  related: [PERLCRITIC]
+
+- name: PLENV_ROOT
+  summary: >-
+    Where plenv keeps its installed perls; the default is ~/.plenv.
+  read_by: [plenv]
+  docs: https://github.com/tokuhirom/plenv
+  related: [PLENV_VERSION, PERLBREW_ROOT]
+
+- name: PLENV_VERSION
+  summary: >-
+    The perl version plenv uses in this shell, overriding
+    .perl-version files and the global setting.
+  read_by: [plenv]
+  docs: https://github.com/tokuhirom/plenv
+  related: [PLENV_ROOT]
+
+- name: RELEASE_TESTING
+  summary: >-
+    When true, tests meant to run just before a release run, such as
+    POD and spelling checks.
+  read_by: [test files, Dist::Zilla]
+  docs: https://github.com/Perl-Toolchain-Gang/toolchain-site/blob/master/lancaster-consensus.md
+  related: [AUTHOR_TESTING, EXTENDED_TESTING]
+  notes: >-
+    dzil release and dzil test --release set it.

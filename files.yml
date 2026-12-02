@@ -1,0 +1,1223 @@
+# Perl file-name concordance
+#
+# What a file or directory name means when you find it in a Perl
+# distribution, repository checkout, or build tree, and what made it.
+# See docs/design.md.
+#
+# Entries are sorted case-insensitively by name. Fields:
+#
+#   name     exact name; directories end in /
+#   origin   hand-written | generated | either
+#   vcs      tracked | ignored | varies   (varies: explained in notes)
+#   summary  one or two sentences
+#   made_by  list of { tool, file, command, docs }; required unless
+#            origin is hand-written
+#   read_by  tools or modules that consume it
+#   related  other names in this file
+#   notes    anything else: safe to delete? why vcs varies?
+#   location list of places the name is found, such as ~/.cpan/;
+#            omitted when it is the top of a distribution or checkout
+
+- name: .build/
+  origin: generated
+  vcs: ignored
+  summary: >-
+    Dist::Zilla's scratch area for temporary builds, one subdirectory per
+    build, with a latest link to the newest one.
+  made_by:
+    - file: dist.ini
+      tool: Dist::Zilla
+      command: dzil test
+      docs: https://metacpan.org/pod/Dist::Zilla
+  related: [dist.ini]
+  notes: Safe to delete.
+
+- name: .cpan/
+  origin: generated
+  vcs: ignored
+  location: [~/]
+  summary: >-
+    CPAN.pm's home directory, holding its configuration, downloads,
+    build directories, and caches.
+  made_by:
+    - tool: CPAN
+      command: cpan
+      docs: https://metacpan.org/pod/CPAN
+  read_by: [cpan, CPAN]
+  related: [MyConfig.pm, build/, sources/, Metadata, .cpanm/]
+  notes: >-
+    The cpan_home configuration option can move it. It lives in your
+    home directory, not in any repository.
+
+- name: .cpanm/
+  origin: generated
+  vcs: ignored
+  location: [~/]
+  summary: >-
+    cpanm's home directory, holding one work directory per run and the
+    build log of the latest run.
+  made_by:
+    - tool: App::cpanminus
+      command: cpanm
+      docs: https://metacpan.org/pod/App::cpanminus
+  read_by: [cpanm]
+  related: [work/, build.log, latest-build, sources/, .cpan/]
+  notes: >-
+    The PERL_CPANM_HOME environment variable can move it. Safe to
+    delete when cpanm isn't running.
+
+- name: .exists
+  origin: generated
+  vcs: ignored
+  location:
+    - blib/lib/
+    - blib/arch/
+    - blib/bin/
+    - blib/script/
+    - blib/man1/
+    - blib/man3/
+  summary: >-
+    An empty marker file that make creates in each directory it makes
+    under blib/, so that other make targets can depend on a file rather
+    than on a directory.
+  made_by:
+    - file: Makefile
+      tool: ExtUtils::MakeMaker
+      command: make
+      docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+  read_by: [make]
+  related: [blib/, blibdirs.ts]
+  notes: >-
+    They also appear deeper, such as in blib/lib/auto/Foo/Bar/.
+    Removed with blib/ by make clean.
+
+- name: .lock
+  origin: generated
+  vcs: ignored
+  location: [~/.cpan/]
+  summary: >-
+    The lock file an interactive cpan shell holds so that a second
+    shell doesn't work in the same directories at the same time.
+  made_by:
+    - tool: CPAN
+      command: cpan
+      docs: https://metacpan.org/pod/CPAN
+  read_by: [CPAN]
+  related: [.cpan/]
+  notes: >-
+    When another shell holds it, CPAN.pm offers a downgraded mode that
+    doesn't write the history or metadata files. Batch runs don't use
+    it. Safe to delete when no cpan shell is running.
+
+- name: .packlist
+  origin: generated
+  vcs: ignored
+  summary: >-
+    A list of every file a distribution installed, kept in the install
+    tree under auto/ with the distribution's path (for example
+    auto/Foo/Bar/.packlist).
+  made_by:
+    - tool: ExtUtils::Install
+      command: make install
+      docs: https://metacpan.org/pod/ExtUtils::Packlist
+  read_by: [ExtUtils::Installed, ExtUtils::Packlist, cpanm, pm-uninstall]
+  related: [perllocal.pod, blib/]
+  notes: >-
+    It lives in the perl installation, never in a distribution or a
+    repository. Tools that uninstall a module use it to find the
+    module's files.
+
+- name: .pause
+  origin: hand-written
+  vcs: ignored
+  location: [~/]
+  summary: >-
+    Your PAUSE user name and password, for tools that upload
+    distributions to CPAN.
+  read_by: [cpan-upload, CPAN::Uploader, Dist::Zilla::Plugin::UploadToCPAN]
+  related: [CHECKSUMS]
+  notes: >-
+    It holds a password, so never commit it and keep it readable only
+    by you. CPAN::Uploader can also read a GPG-encrypted copy.
+
+- name: .perlcriticrc
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    Configuration for Perl::Critic: which policies to apply, their
+    severity, and their options.
+  read_by: [perlcritic, Perl::Critic, Test::Perl::Critic]
+  related: [.perltidyrc]
+  notes: >-
+    perlcritic looks for it in the current directory, then in your home
+    directory; the PERLCRITIC environment variable can name another file.
+
+- name: .perltidyrc
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    Default command-line options for perltidy, the Perl source
+    formatter.
+  read_by: [perltidy, Perl::Tidy]
+  related: [.perlcriticrc]
+  notes: >-
+    perltidy looks in the current directory, then the PERLTIDY
+    environment variable, then your home directory.
+
+- name: .proverc
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    Default command-line options for prove, the test-running command
+    that comes with Test::Harness.
+  read_by: [prove, App::Prove]
+  related: [t/, xt/]
+  notes: >-
+    prove reads ./.proverc and ~/.proverc unless you pass --norc.
+
+- name: 01mailrc.txt.gz
+  origin: generated
+  vcs: ignored
+  location: [authors/, ~/.cpan/sources/authors/]
+  summary: >-
+    The CPAN author list, one alias line per PAUSE ID giving the
+    author's name and email address.
+  made_by:
+    - tool: PAUSE
+      docs: https://pause.perl.org/
+  read_by: [CPAN, CPAN::SQLite]
+  related: [02packages.details.txt.gz, sources/]
+  notes: >-
+    The first location is relative to the top of a CPAN mirror. CPAN.pm
+    downloads a copy into its sources directory.
+
+- name: 02packages.details.txt.gz
+  origin: generated
+  vcs: ignored
+  location: [modules/, ~/.cpan/sources/modules/, ~/.cpanm/sources/]
+  summary: >-
+    The CPAN package index, which maps each package name to its latest
+    indexed version and the distribution file that contains it. It is
+    how CPAN clients find what to download.
+  made_by:
+    - tool: PAUSE
+      docs: https://pause.perl.org/
+  read_by: [cpan, cpanm, CPAN, CPAN::SQLite, Parse::CPAN::Packages]
+  related: [06perms.txt, 01mailrc.txt.gz, 03modlist.data.gz, sources/]
+  notes: >-
+    The first location is relative to the top of a CPAN mirror. cpanm
+    keeps its copy in a subdirectory of sources/ named for the mirror.
+
+- name: 03modlist.data.gz
+  origin: generated
+  vcs: ignored
+  location: [modules/, ~/.cpan/sources/modules/]
+  summary: >-
+    The old registered-module list, which PAUSE no longer maintains but
+    still publishes, nearly empty, for older clients.
+  made_by:
+    - tool: PAUSE
+      docs: https://pause.perl.org/
+  read_by: [CPAN]
+  related: [02packages.details.txt.gz]
+
+- name: 06perms.txt
+  origin: generated
+  vcs: ignored
+  location: [modules/]
+  summary: >-
+    Who may upload each package name: one line per package and PAUSE ID
+    with a permission letter (m for module-list owner, f for first-come
+    owner, c for co-maintainer).
+  made_by:
+    - tool: PAUSE
+      docs: https://pause.perl.org/
+  related: [02packages.details.txt.gz]
+  notes: >-
+    The location is relative to the top of a CPAN mirror.
+
+- name: _build/
+  origin: generated
+  vcs: ignored
+  summary: >-
+    Module::Build's saved state for this build: the configuration,
+    prerequisites, and options recorded when Build.PL ran.
+  made_by:
+    - file: Build.PL
+      tool: Module::Build
+      command: perl Build.PL
+      docs: https://metacpan.org/pod/Module::Build
+  read_by: [Build, Module::Build]
+  related: [Build, Build.PL]
+  notes: >-
+    Removed by ./Build realclean. Module::Build::Tiny keeps its state in
+    a single _build_params file instead.
+
+- name: bin/
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    Programs that the distribution installs as commands, as opposed to
+    modules.
+  read_by: [Dist::Zilla::Plugin::ExecDir, ExtUtils::MakeMaker]
+  related: [script/, lib/]
+  notes: >-
+    The directory name is a convention, not a rule. Dist::Zilla's
+    [ExecDir] plugin uses bin/ by default; with ExtUtils::MakeMaker you
+    list the programs yourself in EXE_FILES. Some distributions use
+    script/ instead.
+
+- name: blib/
+  origin: generated
+  vcs: ignored
+  summary: >-
+    The "build library": a staging copy of everything to be installed
+    (modules, programs, compiled XS, man pages). Tests run against it,
+    and install copies from it.
+  made_by:
+    - file: Makefile
+      tool: ExtUtils::MakeMaker
+      command: make
+      docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+    - file: Build
+      tool: Module::Build
+      command: ./Build
+      docs: https://metacpan.org/pod/Module::Build
+  read_by: [blib, ExtUtils::Install, Test::Harness]
+  related: [lib/, pm_to_blib, Makefile, Build]
+  notes: >-
+    perl -Mblib puts it on @INC. Inside are lib/ for pure-Perl modules,
+    arch/ for compiled XS, bin/ and script/ for programs, and man1/ and
+    man3/ for man pages. Removed by make clean or ./Build clean.
+
+- name: blibdirs.ts
+  origin: generated
+  vcs: ignored
+  summary: >-
+    An old ExtUtils::MakeMaker timestamp file recording that the blib/
+    directories were created.
+  made_by:
+    - file: Makefile
+      tool: ExtUtils::MakeMaker
+      command: make
+      docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+  related: [blib/, .exists]
+  notes: >-
+    MakeMaker marks the blibdirs.ts target as deprecated in favor of
+    the .exists files. Removed by make clean.
+
+- name: Build
+  origin: generated
+  vcs: ignored
+  summary: >-
+    A Perl program that does the build steps, Module::Build's
+    counterpart to a Makefile; run ./Build, ./Build test, ./Build
+    install.
+  made_by:
+    - file: Build.PL
+      tool: Module::Build
+      command: perl Build.PL
+      docs: https://metacpan.org/pod/Module::Build
+    - file: Build.PL
+      tool: Module::Build::Tiny
+      command: perl Build.PL
+      docs: https://metacpan.org/pod/Module::Build::Tiny
+  read_by: [cpan, cpanm]
+  related: [Build.PL, _build/, Makefile, blib/]
+  notes: Safe to delete; rerun perl Build.PL to get it back.
+
+- name: build.log
+  origin: generated
+  vcs: ignored
+  location: [~/.cpanm/, ~/.cpanm/work/*/]
+  summary: >-
+    The full output of a cpanm run, including every configure, build,
+    and test step.
+  made_by:
+    - tool: App::cpanminus
+      command: cpanm
+      docs: https://metacpan.org/pod/App::cpanminus
+  related: [.cpanm/, work/, latest-build]
+  notes: >-
+    Each run writes one in its work directory, and ~/.cpanm/build.log
+    points at the latest. When an install fails, cpanm tells you to
+    look here.
+
+- name: Build.PL
+  origin: either
+  vcs: varies
+  summary: >-
+    The configure step for a distribution that builds with
+    Module::Build or Module::Build::Tiny. Running it writes the Build
+    program and a _build/ directory.
+  made_by:
+    - tool: Dist::Zilla::Plugin::ModuleBuild
+      command: dzil build
+      docs: https://metacpan.org/pod/Dist::Zilla::Plugin::ModuleBuild
+    - tool: Minilla
+      command: minil build
+      docs: https://metacpan.org/pod/Minilla
+  read_by: [perl, cpan, cpanm, Module::Build, Module::Build::Tiny]
+  related: [Build, _build/, MYMETA.json, Makefile.PL]
+  notes: >-
+    Usually written by the author and tracked. Dist::Zilla generates it
+    only in the build directory, so a Dist::Zilla repository has no
+    Build.PL; Minilla regenerates it and commits it.
+
+- name: build/
+  origin: generated
+  vcs: ignored
+  location: [~/.cpan/]
+  summary: >-
+    CPAN.pm's build area: one unpacked directory per distribution it has
+    fetched, named like Foo-Bar-1.23-AbCdEf, where it configures,
+    builds, and tests.
+  made_by:
+    - tool: CPAN
+      command: cpan
+      docs: https://metacpan.org/pod/CPAN
+  read_by: [CPAN]
+  related: [.cpan/, sources/, prefs/]
+  notes: >-
+    With the build_dir_reuse option, a .yml file next to each directory
+    saves its state between sessions. The build_cache option limits the
+    area's size. Safe to delete when no cpan shell is running.
+
+- name: Bundle/
+  origin: generated
+  vcs: ignored
+  location: [~/.cpan/]
+  summary: >-
+    Where CPAN.pm's autobundle command writes snapshots of your
+    installed modules, as files named like Snapshot_2025_01_31_00.pm.
+  made_by:
+    - tool: CPAN
+      command: cpan -a
+      docs: https://metacpan.org/pod/CPAN
+  read_by: [CPAN]
+  related: [.cpan/]
+  notes: >-
+    cpan Bundle::Snapshot_2025_01_31_00 installs everything a snapshot
+    lists, which is a way to copy a module set to another perl.
+
+- name: carton.lock
+  origin: generated
+  vcs: tracked
+  summary: >-
+    Carton's record of exact installed versions in releases before 1.0,
+    since replaced by cpanfile.snapshot.
+  made_by:
+    - file: cpanfile
+      tool: Carton
+      command: carton install
+      docs: https://metacpan.org/pod/Carton
+  read_by: [Carton]
+  related: [cpanfile.snapshot, cpanfile]
+  notes: >-
+    You'll find it only in projects that haven't been touched by a
+    newer Carton.
+
+- name: Changes
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    The distribution's change log, one section per release, newest
+    first.
+  read_by: [MetaCPAN, CPAN::Changes, Dist::Zilla::Plugin::NextRelease]
+  notes: >-
+    The name is common outside Perl too. CPAN::Changes::Spec describes
+    a conventional format; Dist::Zilla's [NextRelease] fills in the
+    version and date of the next release.
+
+- name: CHECKSUMS
+  origin: generated
+  vcs: ignored
+  location: [authors/id/A/AU/AUTHOR/]
+  summary: >-
+    PAUSE's PGP-signed list of the size and checksums of every file in
+    one author's CPAN directory.
+  made_by:
+    - tool: PAUSE
+      docs: https://pause.perl.org/
+  read_by: [CPAN, CPAN::Checksums]
+  related: [SIGNATURE, .pause]
+  notes: >-
+    The location is relative to the top of a CPAN mirror; AUTHOR is the
+    PAUSE ID. CPAN.pm checks each download against it.
+
+- name: cover_db/
+  origin: generated
+  vcs: ignored
+  summary: >-
+    Devel::Cover's code-coverage database, plus the HTML report that the
+    cover command writes from it.
+  made_by:
+    - tool: Devel::Cover
+      command: cover -test
+      docs: https://metacpan.org/pod/Devel::Cover
+  read_by: [cover]
+  related: [t/]
+  notes: Safe to delete; cover -delete also clears it.
+
+- name: cpandb.sql
+  origin: generated
+  vcs: ignored
+  location: [~/.cpan/]
+  summary: >-
+    An SQLite database of the CPAN indexes, so that CPAN.pm can look up
+    modules and authors without loading the whole index into memory.
+  made_by:
+    - tool: CPAN::SQLite
+      command: cpan (with use_sqlite on)
+      docs: https://metacpan.org/pod/CPAN::SQLite
+  read_by: [CPAN, CPAN::SQLite]
+  related: [Metadata, 02packages.details.txt.gz]
+  notes: >-
+    CPAN::SQLite writes cpan_sqlite_log.<time> log files beside it.
+    Safe to delete; it is rebuilt from the indexes.
+
+- name: cpanfile
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    The distribution's or application's prerequisites, written in a
+    small Perl DSL (requires 'Module', 'version';).
+  read_by: [cpanm, Carton, Minilla, Module::CPANfile]
+  related: [cpanfile.snapshot, local/, META.json]
+  notes: >-
+    For applications, Carton records the exact versions it installed in
+    cpanfile.snapshot.
+
+- name: cpanfile.snapshot
+  origin: generated
+  vcs: tracked
+  summary: >-
+    The exact version of every module Carton installed for an
+    application, so that another machine can install the same set.
+  made_by:
+    - file: cpanfile
+      tool: Carton
+      command: carton install
+      docs: https://metacpan.org/pod/Carton
+  read_by: [Carton]
+  related: [cpanfile, local/]
+  notes: >-
+    Carton's documentation says to commit it; carton install
+    --deployment then installs exactly these versions.
+
+- name: dist.ini
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    Configuration for Dist::Zilla: the distribution's name, author,
+    license, and the plugins that build and release it.
+  read_by: [dzil, Dist::Zilla]
+  related: [weaver.ini, .build/]
+
+- name: extralibs.all
+  origin: generated
+  vcs: ignored
+  location: [blib/arch/auto/Foo/Bar/]
+  summary: >-
+    For a statically linked perl, the combined list of extra C libraries
+    that all the bundled XS extensions need.
+  made_by:
+    - file: Makefile
+      tool: ExtUtils::MakeMaker
+      command: make perl
+      docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+  read_by: [make]
+  related: [extralibs.ld, Makefile.aperl]
+  notes: >-
+    Foo/Bar stands for the module's package path. You see it only when
+    building a static perl or a static extension.
+
+- name: extralibs.ld
+  origin: generated
+  vcs: ignored
+  location: [blib/arch/auto/Foo/Bar/]
+  summary: >-
+    For a statically linked XS extension, the extra C libraries that the
+    extension needs at link time.
+  made_by:
+    - file: Makefile
+      tool: ExtUtils::MakeMaker
+      command: make static
+      docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+  read_by: [make]
+  related: [extralibs.all]
+  notes: >-
+    Foo/Bar stands for the module's package path. It installs alongside
+    the static library so a later static perl build can find it.
+
+- name: FTPstats.yml
+  origin: generated
+  vcs: ignored
+  location: [~/.cpan/]
+  summary: >-
+    CPAN.pm's record of recent downloads from each mirror, which the
+    hosts command summarizes.
+  made_by:
+    - tool: CPAN
+      command: cpan
+      docs: https://metacpan.org/pod/CPAN
+  read_by: [CPAN]
+  related: [.cpan/]
+  notes: >-
+    The ftpstats_size and ftpstats_period options limit it. Safe to
+    delete.
+
+- name: histfile
+  origin: generated
+  vcs: ignored
+  location: [~/.cpan/]
+  summary: >-
+    The cpan shell's command history, kept between sessions.
+  made_by:
+    - tool: CPAN
+      command: cpan
+      docs: https://metacpan.org/pod/CPAN
+  read_by: [CPAN]
+  related: [.cpan/, .lock]
+  notes: >-
+    The histfile and histsize options set its path and length. Safe to
+    delete.
+
+- name: inc/
+  origin: generated
+  vcs: varies
+  summary: >-
+    In a Module::Install distribution, a private copy of Module::Install
+    bundled so that users don't need it installed.
+  made_by:
+    - file: Makefile.PL
+      tool: Module::Install
+      command: perl Makefile.PL
+      docs: https://metacpan.org/pod/Module::Install
+  read_by: [Makefile.PL]
+  related: [Makefile.PL]
+  notes: >-
+    Module::Install copies itself here when the author runs perl
+    Makefile.PL, and the copy ships in the tarball. Repositories usually
+    ignore it. Other distributions use inc/ for hand-written build
+    helpers, and those are tracked.
+
+- name: latest-build
+  origin: generated
+  vcs: ignored
+  location: [~/.cpanm/]
+  summary: >-
+    A symbolic link to cpanm's most recent work directory.
+  made_by:
+    - tool: App::cpanminus
+      command: cpanm
+      docs: https://metacpan.org/pod/App::cpanminus
+  related: [work/, build.log, .cpanm/]
+
+- name: lib/
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    The distribution's modules, laid out by package name
+    (Foo::Bar is lib/Foo/Bar.pm).
+  read_by: [ExtUtils::MakeMaker, Module::Build, prove]
+  related: [t/, bin/, blib/]
+  notes: >-
+    The build copies these files into blib/ before testing and
+    installing. Running prove -l puts lib/ on @INC.
+
+- name: LICENSE
+  origin: either
+  vcs: varies
+  summary: >-
+    The full text of the distribution's license.
+  made_by:
+    - tool: Dist::Zilla::Plugin::License
+      command: dzil build
+      docs: https://metacpan.org/pod/Dist::Zilla::Plugin::License
+    - tool: Minilla
+      command: minil new
+      docs: https://metacpan.org/pod/Minilla
+  related: [README]
+  notes: >-
+    The name is common outside Perl. Written by hand or by
+    Software::License through a tool. Dist::Zilla generates it only in
+    the build, so the repository has none; otherwise it is tracked.
+
+- name: local/
+  origin: generated
+  vcs: ignored
+  summary: >-
+    An application's private module library: the dependencies that
+    Carton or cpanm installed for this project only.
+  made_by:
+    - file: cpanfile
+      tool: Carton
+      command: carton install
+      docs: https://metacpan.org/pod/Carton
+    - tool: App::cpanminus
+      command: cpanm -L local --installdeps .
+      docs: https://metacpan.org/pod/App::cpanminus
+  read_by: [carton, local::lib]
+  related: [cpanfile, cpanfile.snapshot]
+  notes: >-
+    carton exec runs a command with local/lib/perl5 on @INC. Safe to
+    delete and reinstall.
+
+- name: Makefile
+  origin: generated
+  vcs: ignored
+  summary: >-
+    In a Perl distribution, the make instructions that
+    ExtUtils::MakeMaker writes for this machine and this perl. You run
+    make, make test, and make install with it.
+  made_by:
+    - file: Makefile.PL
+      tool: ExtUtils::MakeMaker
+      command: perl Makefile.PL
+      docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+  read_by: [make]
+  related: [Makefile.PL, Makefile.old, blib/, pm_to_blib, Build]
+  notes: >-
+    The name is common outside Perl, and other projects write their
+    Makefiles by hand. Next to a Makefile.PL, though, it is generated:
+    don't edit it, because the next perl Makefile.PL overwrites it.
+
+- name: Makefile.aperl
+  origin: generated
+  vcs: ignored
+  summary: >-
+    A second Makefile for building a new perl binary with this
+    distribution's XS code linked in statically.
+  made_by:
+    - file: Makefile
+      tool: ExtUtils::MakeMaker
+      command: make perl
+      docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+  read_by: [make]
+  related: [perlmain.c, extralibs.all, Makefile]
+  notes: >-
+    MakeMaker's MAKEAPERL option and the make perl target use it.
+    Removed by make clean.
+
+- name: Makefile.old
+  origin: generated
+  vcs: ignored
+  summary: >-
+    The previous Makefile, saved when ExtUtils::MakeMaker replaces it.
+  made_by:
+    - file: Makefile
+      tool: ExtUtils::MakeMaker
+      command: make clean
+      docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+    - file: Makefile
+      tool: ExtUtils::MakeMaker
+      command: make
+      docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+  related: [Makefile, Makefile.PL]
+  notes: >-
+    make clean moves the Makefile here, so make realclean can still
+    use it. make also moves the Makefile here when it notices that
+    Makefile.PL is newer, then tells you to rerun perl Makefile.PL.
+    Safe to delete.
+
+- name: Makefile.PL
+  origin: either
+  vcs: varies
+  summary: >-
+    The configure step for a distribution that builds with
+    ExtUtils::MakeMaker (or Module::Install, which uses it). Running it
+    writes a Makefile.
+  made_by:
+    - tool: Dist::Zilla::Plugin::MakeMaker
+      command: dzil build
+      docs: https://metacpan.org/pod/Dist::Zilla::Plugin::MakeMaker
+  read_by: [perl, cpan, cpanm, ExtUtils::MakeMaker]
+  related: [Makefile, MYMETA.json, Build.PL, inc/]
+  notes: >-
+    Usually written by the author and tracked. Dist::Zilla generates it
+    only in the build directory, so a Dist::Zilla repository has no
+    Makefile.PL.
+
+- name: MANIFEST
+  origin: either
+  vcs: varies
+  summary: >-
+    The list of files that go into the distribution's tarball, one per
+    line, with an optional comment after each name.
+  made_by:
+    - tool: ExtUtils::MakeMaker
+      command: make manifest
+      docs: https://metacpan.org/pod/ExtUtils::Manifest
+    - tool: Module::Build
+      command: ./Build manifest
+      docs: https://metacpan.org/pod/Module::Build
+    - tool: Dist::Zilla::Plugin::Manifest
+      command: dzil build
+      docs: https://metacpan.org/pod/Dist::Zilla::Plugin::Manifest
+  read_by: [ExtUtils::Manifest, ExtUtils::MakeMaker, Module::Build]
+  related: [MANIFEST.SKIP, MANIFEST.bak, SIGNATURE]
+  notes: >-
+    Authors either write it by hand or regenerate it, skipping whatever
+    MANIFEST.SKIP matches. It is tracked in ExtUtils::MakeMaker and
+    Module::Build repositories. Dist::Zilla generates it only in the
+    build, so a Dist::Zilla repository has none. make distcheck reports
+    differences between MANIFEST and the files on disk.
+
+- name: MANIFEST.bak
+  origin: generated
+  vcs: ignored
+  summary: >-
+    The previous MANIFEST, saved when the MANIFEST is regenerated.
+  made_by:
+    - file: MANIFEST
+      tool: ExtUtils::Manifest
+      command: make manifest
+      docs: https://metacpan.org/pod/ExtUtils::Manifest
+    - file: MANIFEST
+      tool: Module::Build
+      command: ./Build manifest
+      docs: https://metacpan.org/pod/Module::Build
+  related: [MANIFEST]
+  notes: Safe to delete.
+
+- name: MANIFEST.SKIP
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    Regular expressions, one per line, for files to leave out when the
+    MANIFEST is generated.
+  read_by: [ExtUtils::Manifest, ExtUtils::MakeMaker, Module::Build]
+  related: [MANIFEST]
+  notes: >-
+    Without one, ExtUtils::Manifest uses its own default list. A line
+    such as #!include_default pulls that list in.
+
+- name: META.json
+  origin: either
+  vcs: varies
+  summary: >-
+    The distribution's metadata (name, version, prerequisites, license,
+    resources) in version 2 of the CPAN::Meta::Spec.
+  made_by:
+    - tool: ExtUtils::MakeMaker
+      command: make distmeta
+      docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+    - tool: Module::Build
+      command: ./Build distmeta
+      docs: https://metacpan.org/pod/Module::Build
+    - tool: Dist::Zilla::Plugin::MetaJSON
+      command: dzil build
+      docs: https://metacpan.org/pod/Dist::Zilla::Plugin::MetaJSON
+    - tool: Minilla
+      command: minil build
+      docs: https://metacpan.org/pod/Minilla
+  read_by: [PAUSE, MetaCPAN, cpan, cpanm, CPAN::Meta]
+  related: [META.yml, MYMETA.json, Makefile.PL, Build.PL, cpanfile]
+  notes: >-
+    It ships in the tarball, which is where PAUSE and MetaCPAN read it.
+    Repositories usually don't track it because the build regenerates
+    it. Minilla is the exception: it writes it back to the repository
+    so that it can be committed.
+
+- name: META.yml
+  origin: either
+  vcs: varies
+  summary: >-
+    The distribution's metadata in the older YAML format (version 1.4
+    of the CPAN::Meta::Spec). Tools read META.json first when both
+    exist.
+  made_by:
+    - tool: ExtUtils::MakeMaker
+      command: make distmeta
+      docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+    - tool: Module::Build
+      command: ./Build distmeta
+      docs: https://metacpan.org/pod/Module::Build
+    - tool: Dist::Zilla::Plugin::MetaYAML
+      command: dzil build
+      docs: https://metacpan.org/pod/Dist::Zilla::Plugin::MetaYAML
+  read_by: [PAUSE, MetaCPAN, cpan, cpanm, CPAN::Meta]
+  related: [META.json, MYMETA.yml]
+  notes: >-
+    It ships in the tarball for older tools. Repositories usually don't
+    track it, for the same reasons as META.json.
+
+- name: Metadata
+  origin: generated
+  vcs: ignored
+  location: [~/.cpan/]
+  summary: >-
+    CPAN.pm's cache of the parsed CPAN indexes, saved with Storable so
+    that the next session starts faster.
+  made_by:
+    - tool: CPAN
+      command: cpan
+      docs: https://metacpan.org/pod/CPAN
+  read_by: [CPAN]
+  related: [02packages.details.txt.gz, cpandb.sql, .cpan/]
+  notes: >-
+    The cache_metadata option turns it on or off. Safe to delete; CPAN.pm
+    rebuilds it from the index files.
+
+- name: minil.toml
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    Configuration for Minilla, a distribution authoring tool.
+  read_by: [minil, Minilla]
+  related: [cpanfile]
+
+- name: MyConfig.pm
+  origin: either
+  vcs: ignored
+  location: [~/.cpan/CPAN/]
+  summary: >-
+    Your personal CPAN.pm configuration: mirrors, build options, and the
+    paths of the other files in ~/.cpan/.
+  made_by:
+    - tool: CPAN
+      command: o conf commit
+      docs: https://metacpan.org/pod/CPAN
+  read_by: [CPAN, cpan]
+  related: [.cpan/, prefs/]
+  notes: >-
+    CPAN.pm writes it after its first-run questions and whenever you
+    run o conf commit in the shell, saving the old copy as
+    MyConfig.pm.bak. You can also edit it by hand. A system-wide
+    CPAN/Config.pm in @INC plays the same role.
+
+- name: MYMETA.json
+  origin: generated
+  vcs: ignored
+  summary: >-
+    The configure step's copy of META.json, with prerequisites resolved
+    for this machine and this perl.
+  made_by:
+    - file: Makefile.PL
+      tool: ExtUtils::MakeMaker
+      command: perl Makefile.PL
+      docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+    - file: Build.PL
+      tool: Module::Build
+      command: perl Build.PL
+      docs: https://metacpan.org/pod/Module::Build
+    - file: Build.PL
+      tool: Module::Build::Tiny
+      command: perl Build.PL
+      docs: https://metacpan.org/pod/Module::Build::Tiny
+  read_by: [cpan, cpanm, CPAN::Meta]
+  related: [META.json, MYMETA.yml, Makefile.PL, Build.PL]
+  notes: >-
+    CPAN clients read it after configuring to learn what else to
+    install, because a Makefile.PL can add prerequisites at run time.
+    Removed by make clean.
+
+- name: MYMETA.yml
+  origin: generated
+  vcs: ignored
+  summary: >-
+    The YAML form of MYMETA.json, for older CPAN clients.
+  made_by:
+    - file: Makefile.PL
+      tool: ExtUtils::MakeMaker
+      command: perl Makefile.PL
+      docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+    - file: Build.PL
+      tool: Module::Build
+      command: perl Build.PL
+      docs: https://metacpan.org/pod/Module::Build
+    - file: Build.PL
+      tool: Module::Build::Tiny
+      command: perl Build.PL
+      docs: https://metacpan.org/pod/Module::Build::Tiny
+  read_by: [cpan, CPAN::Meta]
+  related: [META.yml, MYMETA.json]
+
+- name: nytprof.out
+  origin: generated
+  vcs: ignored
+  summary: >-
+    Raw profiling data from Devel::NYTProf.
+  made_by:
+    - tool: Devel::NYTProf
+      command: perl -d:NYTProf program.pl
+      docs: https://metacpan.org/pod/Devel::NYTProf
+  read_by: [nytprofhtml, Devel::NYTProf::Data]
+  related: [nytprof/]
+  notes: >-
+    The NYTPROF environment variable's file= option changes the name.
+    Safe to delete.
+
+- name: nytprof/
+  origin: generated
+  vcs: ignored
+  summary: >-
+    The HTML report that nytprofhtml makes from nytprof.out.
+  made_by:
+    - file: nytprof.out
+      tool: Devel::NYTProf
+      command: nytprofhtml
+      docs: https://metacpan.org/pod/nytprofhtml
+  related: [nytprof.out]
+  notes: Safe to delete.
+
+- name: perllocal.pod
+  origin: generated
+  vcs: ignored
+  summary: >-
+    A running log of the modules installed into this perl, one POD
+    section per install; perldoc perllocal shows it.
+  made_by:
+    - tool: ExtUtils::MakeMaker
+      command: make install
+      docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+  read_by: [perldoc]
+  related: [.packlist]
+  notes: >-
+    It lives in the perl installation's architecture library, never in
+    a distribution or a repository. MakeMaker's NO_PERLLOCAL option
+    turns it off. Module::Build does not write it; its documentation
+    lists that as a to-do item.
+
+- name: perlmain.c
+  origin: generated
+  vcs: ignored
+  summary: >-
+    The C main() for a perl binary built with statically linked XS
+    extensions.
+  made_by:
+    - file: Makefile.aperl
+      tool: ExtUtils::MakeMaker
+      command: make perl
+      docs: https://metacpan.org/pod/ExtUtils::Miniperl
+  related: [Makefile.aperl]
+  notes: >-
+    ExtUtils::Miniperl writes the code. Removed by make clean.
+
+- name: pm_to_blib
+  origin: generated
+  vcs: ignored
+  summary: >-
+    An empty timestamp file that records when make last copied the
+    modules into blib/.
+  made_by:
+    - file: Makefile
+      tool: ExtUtils::MakeMaker
+      command: make
+      docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+  read_by: [make]
+  related: [blib/, Makefile]
+  notes: >-
+    make compares its date with the .pm files' dates to decide whether
+    to copy them again. Removed by make clean.
+
+- name: ppport.h
+  origin: generated
+  vcs: varies
+  summary: >-
+    A C header for XS code that provides newer perl API macros on older
+    perls.
+  made_by:
+    - tool: Devel::PPPort
+      command: perl -MDevel::PPPort -e Devel::PPPort::WriteFile
+      docs: https://metacpan.org/pod/Devel::PPPort
+  read_by: [C compiler]
+  related: [typemap]
+  notes: >-
+    Many authors generate it once and commit it. Others have
+    Makefile.PL generate it at build time and ignore it. Running perl
+    ppport.h on your XS files suggests portability fixes.
+
+- name: prefs/
+  origin: hand-written
+  vcs: ignored
+  location: [~/.cpan/]
+  summary: >-
+    CPAN.pm's distroprefs: YAML files that change how particular
+    distributions are configured, built, tested, or installed.
+  read_by: [CPAN]
+  related: [.cpan/, MyConfig.pm, build/]
+  notes: >-
+    The prefs_dir option sets the location. Use it to skip a broken
+    test, answer a Makefile.PL prompt, or apply a patch automatically.
+
+- name: README
+  origin: either
+  vcs: varies
+  summary: >-
+    A plain-text introduction to the distribution, often the main
+    module's documentation converted to text.
+  made_by:
+    - tool: Dist::Zilla::Plugin::Readme
+      command: dzil build
+      docs: https://metacpan.org/pod/Dist::Zilla::Plugin::Readme
+    - tool: Dist::Zilla::Plugin::ReadmeAnyFromPod
+      command: dzil build
+      docs: https://metacpan.org/pod/Dist::Zilla::Plugin::ReadmeAnyFromPod
+  related: [README.pod, LICENSE]
+  notes: >-
+    The name is common outside Perl. Tracked when written by hand;
+    absent from the repository when Dist::Zilla generates it only in
+    the build.
+
+- name: README.pod
+  origin: either
+  vcs: tracked
+  summary: >-
+    The distribution's introduction in POD, usually so that GitHub or
+    another code host shows formatted documentation.
+  made_by:
+    - tool: Dist::Zilla::Plugin::ReadmeAnyFromPod
+      command: dzil build
+      docs: https://metacpan.org/pod/Dist::Zilla::Plugin::ReadmeAnyFromPod
+  related: [README]
+  notes: >-
+    When generated, it is usually a copy of the main module's POD
+    written back to the repository root.
+
+- name: script/
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    Programs that the distribution installs as commands, as opposed to
+    modules.
+  read_by: [Module::Build::Tiny, Minilla]
+  related: [bin/, lib/]
+  notes: >-
+    Module::Build::Tiny and Minilla install programs from script/.
+    Other tools use bin/.
+
+- name: SIGNATURE
+  origin: generated
+  vcs: ignored
+  summary: >-
+    A PGP-signed list of SHA checksums for every file in the
+    distribution, so users can check that the tarball is what the
+    author released.
+  made_by:
+    - tool: Module::Signature
+      command: cpansign -s
+      docs: https://metacpan.org/pod/Module::Signature
+    - tool: ExtUtils::MakeMaker
+      command: make dist (with SIGN => 1)
+      docs: https://metacpan.org/pod/ExtUtils::MakeMaker
+    - tool: Dist::Zilla::Plugin::Signature
+      command: dzil release
+      docs: https://metacpan.org/pod/Dist::Zilla::Plugin::Signature
+  read_by: [cpansign, Module::Signature, CPAN, Test::Signature]
+  related: [MANIFEST]
+  notes: >-
+    It is made at release time and shipped in the tarball. cpansign -v
+    verifies it.
+
+- name: sources/
+  origin: generated
+  vcs: ignored
+  location: [~/.cpan/, ~/.cpanm/]
+  summary: >-
+    A CPAN client's download cache: copies of the CPAN index files and,
+    for CPAN.pm, the distribution tarballs it fetched.
+  made_by:
+    - tool: CPAN
+      command: cpan
+      docs: https://metacpan.org/pod/CPAN
+    - tool: App::cpanminus
+      command: cpanm
+      docs: https://metacpan.org/pod/App::cpanminus
+  read_by: [CPAN, cpanm]
+  related: [02packages.details.txt.gz, 01mailrc.txt.gz, build/, .cpan/, .cpanm/]
+  notes: >-
+    CPAN.pm mirrors the CPAN layout here (authors/, modules/) and the
+    keep_source_where option moves it. cpanm keeps one subdirectory
+    per mirror. Safe to delete.
+
+- name: t/
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    The distribution's tests, as .t files that print TAP. make test,
+    ./Build test, and prove all run them.
+  read_by: [Test::Harness, prove, ExtUtils::MakeMaker, Module::Build]
+  related: [xt/, .proverc, lib/]
+
+- name: tmon.out
+  origin: generated
+  vcs: ignored
+  summary: >-
+    Raw profiling data from Devel::DProf, an old profiler that
+    Devel::NYTProf has replaced.
+  made_by:
+    - tool: Devel::DProf
+      command: perl -d:DProf program.pl
+      docs: https://metacpan.org/pod/Devel::DProf
+  read_by: [dprofpp]
+  related: [nytprof.out]
+  notes: >-
+    ExtUtils::MakeMaker's make clean still removes it. Safe to delete.
+
+- name: typemap
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    For XS code, rules for converting between C types and Perl values,
+    used when xsubpp compiles .xs files to C.
+  read_by: [xsubpp, ExtUtils::ParseXS, ExtUtils::MakeMaker]
+  related: [ppport.h]
+  notes: >-
+    Perl ships its own default typemap; a distribution's typemap adds to
+    or overrides it.
+
+- name: vendor/
+  origin: generated
+  vcs: varies
+  summary: >-
+    For a Carton-managed application, vendor/cache/ holds the tarballs
+    of every dependency so they can be installed without a network.
+  made_by:
+    - file: cpanfile.snapshot
+      tool: Carton
+      command: carton bundle
+      docs: https://metacpan.org/pod/Carton
+  read_by: [Carton]
+  related: [cpanfile.snapshot, local/]
+  notes: >-
+    carton install --cached installs from it. Some projects commit it so
+    that deployments need no network; others build it only when
+    deploying.
+
+- name: weaver.ini
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    Configuration for Pod::Weaver, which assembles each module's POD
+    (NAME, VERSION, AUTHOR and other sections) during a Dist::Zilla build.
+  read_by: [Pod::Weaver, Dist::Zilla::Plugin::PodWeaver]
+  related: [dist.ini]
+
+- name: work/
+  origin: generated
+  vcs: ignored
+  location: [~/.cpanm/]
+  summary: >-
+    cpanm's work area, with one directory per run (named for the time
+    and process ID) holding the unpacked distributions and that run's
+    build.log.
+  made_by:
+    - tool: App::cpanminus
+      command: cpanm
+      docs: https://metacpan.org/pod/App::cpanminus
+  related: [build.log, latest-build, .cpanm/]
+  notes: Safe to delete when cpanm isn't running.
+
+- name: xt/
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    Extra tests for authors and releases (POD coverage, style, spelling)
+    that a normal make test does not run.
+  read_by: [prove, Dist::Zilla]
+  related: [t/, .proverc]
+  notes: >-
+    Common subdirectories are xt/author and xt/release. Run them with
+    prove -lr xt, or with dzil test --author --release.
