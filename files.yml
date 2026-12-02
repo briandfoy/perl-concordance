@@ -763,6 +763,37 @@
     on. Claude Code reads it only when there is no CLAUDE.md, unless you
     configure it otherwise; a CLAUDE.md can include it with @AGENTS.md.
 
+- name: all_stacks_by_time.calls
+  origin: generated
+  vcs: ignored
+  location: [nytprof/]
+  summary: >-
+    Every call stack in a Devel::NYTProf profile with the time spent in
+    it, the input for the report's flame graph.
+  made_by:
+    - file: nytprof.out
+      tool: Devel::NYTProf
+      command: nytprofhtml
+      docs: https://metacpan.org/pod/nytprofhtml
+  related: [all_stacks_by_time.svg, nytprof/]
+  notes: >-
+    nytprofhtml saves the output of nytprofcalls here. It is only made
+    when the profile recorded calls, and not with --no-flame.
+
+- name: all_stacks_by_time.svg
+  origin: generated
+  vcs: ignored
+  location: [nytprof/]
+  summary: >-
+    The flame graph in a Devel::NYTProf HTML report, drawn from
+    all_stacks_by_time.calls.
+  made_by:
+    - file: all_stacks_by_time.calls
+      tool: Devel::NYTProf
+      command: nytprofhtml
+      docs: https://metacpan.org/pod/nytprofhtml
+  related: [all_stacks_by_time.calls, nytprof/]
+
 - name: arch/
   origin: generated
   vcs: ignored
@@ -1482,6 +1513,36 @@
     files named like NAME.instructions.md. Copilot's coding agent also
     reads AGENTS.md, or a CLAUDE.md or GEMINI.md at the root.
 
+- name: cover.14
+  origin: generated
+  vcs: ignored
+  location: [cover_db/]
+  summary: >-
+    Devel::Cover's merged coverage data from all runs, the file cover
+    reads to make its reports.
+  made_by:
+    - tool: Devel::Cover
+      command: cover -test
+      docs: https://metacpan.org/pod/Devel::Cover
+  read_by: [cover, Devel::Cover::DB]
+  related: [cover_db/, runs/, structure/, digests]
+  notes: >-
+    The number is the database format's version, so other versions of
+    Devel::Cover use other names. The DEVEL_COVER_DB_FORMAT environment
+    variable picks Sereal, JSON, or Storable for its contents.
+
+- name: cover.css
+  origin: generated
+  vcs: ignored
+  location: [cover_db/]
+  summary: >-
+    The style sheet for Devel::Cover's HTML report.
+  made_by:
+    - tool: Devel::Cover::Report::Html_minimal
+      command: cover
+      docs: https://metacpan.org/pod/Devel::Cover::Report::Html_minimal
+  related: [coverage.html, cover_db/]
+
 - name: cover_db/
   origin: generated
   vcs: ignored
@@ -1493,8 +1554,30 @@
       command: cover -test
       docs: https://metacpan.org/pod/Devel::Cover
   read_by: [cover]
-  related: [t/]
-  notes: Safe to delete; cover -delete also clears it.
+  related: [t/, cover.14, runs/, structure/, digests, coverage.html]
+  notes: >-
+    Devel::Cover's -db option, given on the command line or in the
+    DEVEL_COVER_OPTIONS environment variable, puts it elsewhere. A
+    debuglog file can also appear here when Devel::Cover is debugging.
+    Safe to delete; cover -delete also clears it.
+
+- name: coverage.html
+  origin: generated
+  vcs: ignored
+  location: [cover_db/]
+  summary: >-
+    The front page of Devel::Cover's HTML report, with a summary table
+    linking to a page for each source file.
+  made_by:
+    - tool: Devel::Cover::Report::Html_minimal
+      command: cover
+      docs: https://metacpan.org/pod/Devel::Cover::Report::Html_minimal
+  related: [cover_db/, cover.css]
+  notes: >-
+    The per-file pages are named for each file, with --branch,
+    --condition, and --subroutine pages beside them. The report's
+    outputfile option changes the name; its documentation suggests
+    index.html when publishing the whole directory.
 
 - name: cpandb.sql
   origin: generated
@@ -1662,6 +1745,20 @@
       docs: https://metacpan.org/pod/ExtUtils::MM_VMS
   related: [Descrip.MMS, Makefile.old]
   notes: Safe to delete.
+
+- name: digests
+  origin: generated
+  vcs: ignored
+  location: [cover_db/]
+  summary: >-
+    Devel::Cover's record of a checksum for each source file it has
+    covered, so it can tell when a file changed between runs.
+  made_by:
+    - tool: Devel::Cover
+      command: cover -test
+      docs: https://metacpan.org/pod/Devel::Cover
+  read_by: [Devel::Cover]
+  related: [cover_db/, structure/, cover.14]
 
 - name: dist.ini
   origin: hand-written
@@ -2483,6 +2580,36 @@
   read_by: [Module::Build]
   related: [_build/, build_params]
 
+- name: nytprof-merged.out
+  origin: generated
+  vcs: ignored
+  summary: >-
+    Several Devel::NYTProf profiles combined into one, such as those
+    from separate processes.
+  made_by:
+    - file: nytprof.out
+      tool: Devel::NYTProf
+      command: nytprofmerge nytprof.out.*
+      docs: https://metacpan.org/pod/nytprofmerge
+  read_by: [nytprofhtml, Devel::NYTProf::Data]
+  related: [nytprof.out, nytprof/]
+  notes: >-
+    nytprofmerge's --out option changes the name. Safe to delete.
+
+- name: nytprof.callgrind
+  origin: generated
+  vcs: ignored
+  summary: >-
+    A Devel::NYTProf profile converted to the Callgrind format, for
+    viewers such as KCachegrind.
+  made_by:
+    - file: nytprof.out
+      tool: Devel::NYTProf
+      command: nytprofcg
+      docs: https://metacpan.org/pod/nytprofcg
+  related: [nytprof.out]
+  notes: nytprofcg's --out option changes the name. Safe to delete.
+
 - name: nytprof.out
   origin: generated
   vcs: ignored
@@ -2493,9 +2620,12 @@
       command: perl -d:NYTProf program.pl
       docs: https://metacpan.org/pod/Devel::NYTProf
   read_by: [nytprofhtml, Devel::NYTProf::Data]
-  related: [nytprof/]
+  related: [nytprof/, nytprof-merged.out, nytprof.callgrind]
   notes: >-
-    The NYTPROF environment variable's file= option changes the name.
+    The NYTPROF environment variable's file= option changes the name;
+    its addpid=1 option adds the process ID to the end, and
+    addtimestamp=1 adds the time. A forked child always adds its
+    process ID. The profile includes the source code unless savesrc=0.
     Safe to delete.
 
 - name: nytprof/
@@ -2508,8 +2638,13 @@
       tool: Devel::NYTProf
       command: nytprofhtml
       docs: https://metacpan.org/pod/nytprofhtml
-  related: [nytprof.out]
-  notes: Safe to delete.
+  related: [nytprof.out, all_stacks_by_time.svg, all_stacks_by_time.calls]
+  notes: >-
+    Open index.html to start. Beside it are style.css, the flame graph
+    all_stacks_by_time.svg, and a page for each source file. nytprofhtml
+    --out uses another directory, --delete clears the old report first,
+    and --open opens it in a browser. The deprecated nytprofcsv writes
+    to nytprof/ too. Safe to delete.
 
 - name: perl-build/
   origin: generated
@@ -3089,6 +3224,23 @@
     details aren't checked against Cursor's documentation, which
     couldn't be read. Commit a project's rules/ so everyone gets them.
 
+- name: runs/
+  origin: generated
+  vcs: ignored
+  location: [cover_db/]
+  summary: >-
+    One set of coverage data per program Devel::Cover watched, such as
+    each test file, waiting to be merged.
+  made_by:
+    - tool: Devel::Cover
+      command: cover -test
+      docs: https://metacpan.org/pod/Devel::Cover
+  read_by: [cover, Devel::Cover::DB]
+  related: [cover_db/, cover.14, structure/]
+  notes: >-
+    cover merges these into the cover.14 database when it makes a
+    report.
+
 - name: runtime_params
   origin: generated
   vcs: ignored
@@ -3204,6 +3356,20 @@
     keep_source_where option moves it. cpanm keeps one subdirectory
     per mirror, and so does cpm, which uses it only with the 02packages
     resolver. Safe to delete.
+
+- name: structure/
+  origin: generated
+  vcs: ignored
+  location: [cover_db/]
+  summary: >-
+    Devel::Cover's description of each covered source file: its
+    statements, branches, conditions, and subroutines.
+  made_by:
+    - tool: Devel::Cover
+      command: cover -test
+      docs: https://metacpan.org/pod/Devel::Cover
+  read_by: [Devel::Cover, cover]
+  related: [cover_db/, digests, runs/, cover.14]
 
 - name: t/
   origin: hand-written
