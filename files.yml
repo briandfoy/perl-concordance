@@ -496,6 +496,19 @@
     current directory. Putting --state=save here makes every run update
     .prove.
 
+- name: .spellunker.en
+  origin: hand-written
+  vcs: ignored
+  location: [~/]
+  summary: >-
+    Your personal dictionary for Spellunker, a spelling checker for Perl
+    documentation: words it should accept.
+  read_by: [Spellunker, Test::Spellunker]
+  related: [pod-spell.t, wordlist]
+  notes: >-
+    Spellunker reads it only if it exists, and skips it when the
+    PERL_SPELLUNKER_NO_USER_DICT environment variable is set.
+
 - name: .tidyall.d/
   origin: generated
   vcs: ignored
@@ -3060,6 +3073,23 @@
     With no arguments, all_pod_coverage_ok checks the modules in blib/
     if it exists and lib/ otherwise.
 
+- name: pod-spell.t
+  origin: hand-written
+  vcs: tracked
+  location: [xt/author/]
+  summary: >-
+    An author test that spell-checks the distribution's POD, using
+    Test::Spelling.
+  read_by: [prove, Test::Spelling]
+  related: [pod-syntax.t, pod-coverage.t, wordlist, xt/]
+  notes: >-
+    It is the name and place Test::Spelling's documentation gives.
+    Stopwords, the words to accept, go in the POD itself as
+    =for stopwords paragraphs, or in the test, often as
+    add_stopwords(<DATA>) with a word per line after __DATA__. With no
+    arguments it checks blib/ if it exists and lib/ otherwise, using the
+    first of hunspell, spell, aspell, or ispell that it finds.
+
 - name: pod-syntax.t
   origin: generated
   vcs: ignored
@@ -3634,6 +3664,21 @@
     (NAME, VERSION, AUTHOR and other sections) during a Dist::Zilla build.
   read_by: [Pod::Weaver, Dist::Zilla::Plugin::PodWeaver]
   related: [dist.ini]
+
+- name: wordlist
+  origin: hand-written
+  vcs: ignored
+  location: [auto/share/dist/Pod-Spell/ in @INC]
+  summary: >-
+    Pod::Spell's built-in stopwords: English words that come up in Perl
+    documentation, which a spelling checker should accept.
+  read_by: [Pod::Spell, Pod::Wordlist, Test::Spelling]
+  related: [pod-spell.t, share/]
+  notes: >-
+    It is installed with Pod-Spell as a shared file, found through
+    File::ShareDir; in Pod-Spell's own repository it is share/wordlist.
+    Add your own words with =for stopwords in your POD rather than by
+    editing it.
 
 - name: work/
   origin: generated
