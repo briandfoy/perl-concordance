@@ -248,6 +248,24 @@
     It holds a password, so never commit it and keep it readable only
     by you. CPAN::Uploader can also read a GPG-encrypted copy.
 
+- name: .perl-cpm/
+  origin: generated
+  vcs: ignored
+  location: [~/]
+  summary: >-
+    cpm's home directory, holding its build logs, work directories,
+    download caches, and prebuilt copies of distributions.
+  made_by:
+    - tool: App::cpm
+      command: cpm install
+      docs: https://metacpan.org/pod/App::cpm
+  read_by: [cpm]
+  related: [build.log, work/, cache/, sources/, builds/, .cpanm/]
+  notes: >-
+    cpm's --home option moves it. Each cpm install deletes build logs
+    and work directories older than 7 days, but leaves cache/,
+    sources/, and builds/ alone. Safe to delete when cpm isn't running.
+
 - name: .perl-version
   origin: either
   vcs: varies
@@ -369,6 +387,20 @@
     plenv by cloning it here, the directory is also plenv's own
     checkout, with libexec/ and completions/ beside the directories
     plenv makes. plenv init creates shims/ and versions/.
+
+- name: .prebuilt
+  origin: generated
+  vcs: ignored
+  location: [~/.perl-cpm/builds/*/CPANID/Dist-Name-1.23/]
+  summary: >-
+    cpm's marker that this directory is an already-built copy of a
+    distribution, which it can install again without rebuilding.
+  made_by:
+    - tool: App::cpm
+      command: cpm install
+      docs: https://metacpan.org/pod/App::cpm
+  read_by: [cpm]
+  related: [builds/, .perl-cpm/]
 
 - name: .proverc
   origin: hand-written
@@ -825,20 +857,25 @@
 - name: build.log
   origin: generated
   vcs: ignored
-  location: [~/.cpanm/, ~/.cpanm/work/*/]
+  location: [~/.cpanm/, ~/.cpanm/work/*/, ~/.perl-cpm/]
   summary: >-
-    The full output of a cpanm run, including every configure, build,
-    and test step.
+    The full output of a cpanm or cpm run, including every configure,
+    build, and test step.
   made_by:
     - tool: App::cpanminus
       command: cpanm
       docs: https://metacpan.org/pod/App::cpanminus
-  related: [.cpanm/, work/, latest-build]
+    - tool: App::cpm
+      command: cpm install
+      docs: https://metacpan.org/pod/App::cpm
+  related: [.cpanm/, work/, latest-build, .perl-cpm/]
   notes: >-
-    Each run writes one in its work directory, and ~/.cpanm/build.log
-    is a symbolic link to the latest; where links aren't supported,
-    cpanm copies it there when it exits. When an install fails, cpanm
-    tells you to look here.
+    Each cpanm run writes one in its work directory, and
+    ~/.cpanm/build.log is a symbolic link to the latest; where links
+    aren't supported, cpanm copies it there when it exits. When an
+    install fails, cpanm tells you to look here. cpm writes
+    ~/.perl-cpm/build.log.TIME for each run and points
+    ~/.perl-cpm/build.log at the latest.
 
 - name: Build.PL
   origin: either
@@ -906,6 +943,26 @@
   read_by: [Build, Module::Build]
   related: [_build/, runtime_params, prereqs]
 
+- name: builds/
+  origin: generated
+  vcs: ignored
+  location: [~/.perl-cpm/]
+  summary: >-
+    cpm's prebuilt copies of distributions it has built, which it
+    installs again later without configuring or testing them.
+  made_by:
+    - tool: App::cpm
+      command: cpm install
+      docs: https://metacpan.org/pod/App::cpm
+  read_by: [cpm]
+  related: [.prebuilt, .perl-cpm/, blib/]
+  notes: >-
+    The layout is builds/PERL/CPANID/Dist-Name-1.23/, where PERL names
+    the perl's version and architecture, since a build only suits the
+    perl that made it. Setting PERL_CPM_PREBUILT to a false value turns
+    the feature off. cpm never cleans it, so it can grow; it is safe to
+    delete.
+
 - name: Bundle/
   origin: generated
   vcs: ignored
@@ -946,7 +1003,7 @@
 - name: cache/
   origin: generated
   vcs: varies
-  location: [local/, vendor/, ~/.plenv/]
+  location: [local/, vendor/, ~/.plenv/, ~/.perl-cpm/]
   summary: >-
     A Carton application's saved copies of its dependencies' tarballs,
     laid out like a CPAN mirror with authors/id/ and
@@ -964,8 +1021,12 @@
     - tool: Perl::Build
       command: plenv install 5.42.1
       docs: https://metacpan.org/pod/Perl::Build
-  read_by: [Carton, cpanm, Perl::Build]
+    - tool: App::cpm
+      command: cpm install
+      docs: https://metacpan.org/pod/App::cpm
+  read_by: [Carton, cpanm, Perl::Build, cpm]
   related:
+    - .perl-cpm/
     - local/
     - vendor/
     - 02packages.details.txt.gz
@@ -978,7 +1039,9 @@
     carton install --cached installs from vendor/cache/, and because it
     has a package index, plain cpanm can use it as a mirror too.
     ~/.plenv/cache/ is never part of a repository; plenv install reuses
-    a tarball already there, and it is safe to delete.
+    a tarball already there, and it is safe to delete. cpm keeps
+    tarballs in ~/.perl-cpm/cache/authors/id/, but only those from the
+    main CPAN mirrors, and never cleans it.
 
 - name: carton
   origin: generated
@@ -1015,17 +1078,66 @@
     onwards", with no automatic migration. You'll find carton.lock only
     in projects that haven't been touched by a newer Carton.
 
+- name: ChangeLog
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    Another name for a distribution's change log, the name GNU projects
+    use.
+  read_by: [MetaCPAN, Module::CPANTS::Analyse]
+  related: [Changes, CHANGES, Changes.md]
+  notes: >-
+    MetaCPAN shows it as the release's change log, as it does Changelog
+    and CHANGELOG. In GNU projects a ChangeLog often lists changes file
+    by file instead of release by release.
+
+- name: CHANGES
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    The distribution's change log under an all-capitals name, the same
+    as Changes.
+  read_by: [MetaCPAN, Module::CPANTS::Analyse, CPAN::Changes]
+  related: [Changes, Changes.md, ChangeLog]
+  notes: >-
+    On a case-insensitive file system, such as the default on macOS and
+    Windows, CHANGES and Changes can't both exist in one directory.
+    Dist::Zilla's [NextRelease] looks for Changes unless its filename
+    option says otherwise.
+
 - name: Changes
   origin: hand-written
   vcs: tracked
   summary: >-
     The distribution's change log, one section per release, newest
     first.
-  read_by: [MetaCPAN, CPAN::Changes, Dist::Zilla::Plugin::NextRelease]
+  read_by:
+    - MetaCPAN
+    - Module::CPANTS::Analyse
+    - CPAN::Changes
+    - Dist::Zilla::Plugin::NextRelease
+  related: [CHANGES, Changes.md, ChangeLog]
   notes: >-
     The name is common outside Perl too. CPAN::Changes::Spec describes
     a conventional format; Dist::Zilla's [NextRelease] fills in the
-    version and date of the next release.
+    version and date of the next release. MetaCPAN finds a change log
+    at the top of a release named Changes, Changelog, ChangeLog, or
+    News, in that case or all capitals, either bare or ending in .pod,
+    .md, .markdown, .mdown, or .mkdn. The CPANTS has_changelog check
+    accepts any top-level name starting with chang or history, in any
+    case.
+
+- name: Changes.md
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    The distribution's change log written in Markdown, so that GitHub
+    and similar sites format it.
+  read_by: [MetaCPAN, Module::CPANTS::Analyse]
+  related: [Changes, CHANGES, ChangeLog, README.md]
+  notes: >-
+    MetaCPAN also accepts CHANGES.md and the .markdown, .mdown, and .mkdn
+    extensions.
 
 - name: CHECKSUMS
   origin: generated
@@ -1221,8 +1333,8 @@
   summary: >-
     The distribution's or application's prerequisites, written in a
     small Perl DSL (requires 'Module', 'version';).
-  read_by: [cpanm, Carton, Minilla, Module::CPANfile]
-  related: [cpanfile.snapshot, local/, META.json]
+  read_by: [cpanm, cpm, Carton, Minilla, Module::CPANfile]
+  related: [cpanfile.snapshot, local/, META.json, cpm.yml]
   notes: >-
     For applications, Carton records the exact versions it installed in
     cpanfile.snapshot.
@@ -1238,11 +1350,25 @@
       tool: Carton
       command: carton install
       docs: https://metacpan.org/pod/Carton
-  read_by: [Carton]
+  read_by: [Carton, cpm]
   related: [cpanfile, local/]
   notes: >-
     Carton's documentation says to commit it; carton install
-    --deployment then installs exactly these versions.
+    --deployment then installs exactly these versions. cpm install, given
+    no module names, also uses it when it is present, but never writes
+    it.
+
+- name: cpm.yml
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    A project's prerequisites in YAML, in cpm's cpmfile format, as an
+    alternative to cpanfile.
+  read_by: [cpm]
+  related: [cpanfile, local/]
+  notes: >-
+    With no arguments, cpm install looks for cpm.yml first, then
+    cpanfile, then META.json, then Build.PL or Makefile.PL.
 
 - name: critic.t
   origin: generated
@@ -1654,7 +1780,7 @@
   vcs: ignored
   summary: >-
     An application's private module library: the dependencies that
-    Carton or cpanm installed for this project only.
+    Carton, cpanm, or cpm installed for this project only.
   made_by:
     - file: cpanfile
       tool: Carton
@@ -1663,14 +1789,19 @@
     - tool: App::cpanminus
       command: cpanm -L local --installdeps .
       docs: https://metacpan.org/pod/App::cpanminus
+    - file: cpanfile
+      tool: App::cpm
+      command: cpm install
+      docs: https://metacpan.org/pod/App::cpm
   read_by: [carton, local::lib]
-  related: [cpanfile, cpanfile.snapshot, cache/, .meta/, perl5/]
+  related: [cpanfile, cpanfile.snapshot, cache/, .meta/, perl5/, cpm.yml]
   notes: >-
     Inside are lib/perl5/ for modules, bin/ for programs, and cache/
     for downloaded tarballs. carton exec runs a command with
     local/lib/perl5 on @INC and local/bin on PATH. The
     PERL_CARTON_PATH environment variable or carton install --path
-    moves it. Safe to delete and reinstall.
+    moves it. cpm installs here by default; its -g option installs into
+    the perl's own library instead. Safe to delete and reinstall.
 
 - name: magicnum
   origin: generated
@@ -2651,7 +2782,7 @@
 - name: sources/
   origin: generated
   vcs: ignored
-  location: [~/.cpan/, ~/.cpanm/]
+  location: [~/.cpan/, ~/.cpanm/, ~/.perl-cpm/]
   summary: >-
     A CPAN client's download cache: copies of the CPAN index files and,
     for CPAN.pm, the distribution tarballs it fetched.
@@ -2662,12 +2793,22 @@
     - tool: App::cpanminus
       command: cpanm
       docs: https://metacpan.org/pod/App::cpanminus
-  read_by: [CPAN, cpanm]
-  related: [02packages.details.txt.gz, 01mailrc.txt.gz, build/, .cpan/, .cpanm/]
+    - tool: App::cpm
+      command: cpm install --resolver 02packages
+      docs: https://metacpan.org/pod/App::cpm
+  read_by: [CPAN, cpanm, cpm]
+  related:
+    - 02packages.details.txt.gz
+    - 01mailrc.txt.gz
+    - build/
+    - .cpan/
+    - .cpanm/
+    - .perl-cpm/
   notes: >-
     CPAN.pm mirrors the CPAN layout here (authors/, modules/) and the
     keep_source_where option moves it. cpanm keeps one subdirectory
-    per mirror. Safe to delete.
+    per mirror, and so does cpm, which uses it only with the 02packages
+    resolver. Safe to delete.
 
 - name: t/
   origin: hand-written
@@ -2787,20 +2928,23 @@
 - name: work/
   origin: generated
   vcs: ignored
-  location: [~/.cpanm/]
+  location: [~/.cpanm/, ~/.perl-cpm/]
   summary: >-
-    cpanm's work area, with one directory per run (named for the time
-    and process ID) holding the unpacked distributions and that run's
-    build.log.
+    cpanm's or cpm's work area, with one directory per run (named for
+    the time and process ID) holding the unpacked distributions.
   made_by:
     - tool: App::cpanminus
       command: cpanm
       docs: https://metacpan.org/pod/App::cpanminus
-  related: [build.log, latest-build, .cpanm/, meta/]
+    - tool: App::cpm
+      command: cpm install
+      docs: https://metacpan.org/pod/App::cpm
+  related: [build.log, latest-build, .cpanm/, meta/, .perl-cpm/]
   notes: >-
-    cpanm deletes work directories older than 7 days when it runs; its
+    cpanm puts each run's build.log in its directory too. Both delete
+    work directories older than 7 days when they run; cpanm's
     --auto-cleanup option changes the number of days. Safe to delete
-    when cpanm isn't running.
+    when neither is running.
 
 - name: xt/
   origin: hand-written
