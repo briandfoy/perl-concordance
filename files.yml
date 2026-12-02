@@ -68,6 +68,39 @@
   related: [dist.ini]
   notes: Safe to delete.
 
+- name: .claude/
+  origin: either
+  vcs: varies
+  location: [./, ~/]
+  summary: >-
+    Claude Code's settings and extensions: in a project, the team's
+    shared settings, commands, agents, and skills; in your home
+    directory, your own settings and session history.
+  made_by:
+    - tool: Claude Code
+      command: claude
+      docs: https://code.claude.com/docs/en/claude-directory
+  read_by: [Claude Code]
+  related: [CLAUDE.md, CLAUDE.local.md, .mcp.json, AGENTS.md]
+  notes: >-
+    In a project, commit settings.json, CLAUDE.md, commands/, agents/,
+    skills/, and rules/, but not settings.local.json, which holds your
+    own settings; when Claude Code writes that file in a git repository
+    it adds it to your global git excludes file. ~/.claude/ is never
+    part of a repository; its projects/ holds session transcripts, and
+    the CLAUDE_CONFIG_DIR environment variable moves it.
+
+- name: .clinerules/
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    Rule files that the Cline coding agent follows in this project.
+  read_by: [Cline]
+  related: [.cursorrules, .windsurfrules, AGENTS.md]
+  notes: >-
+    Cline also searches .cline/rules/, and it reads .cursorrules,
+    .windsurfrules, and AGENTS.md as well.
+
 - name: .cpan/
   origin: generated
   vcs: ignored
@@ -129,6 +162,15 @@
     CPAN::Reporter moves an older ~/Documents/.cpanreporter/config.ini
     here the first time it loads. It is never part of a repository.
 
+- name: .cursorrules
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    Instructions for the Cursor editor's AI agent, kept in a single
+    file.
+  read_by: [Cursor, Cline]
+  related: [AGENTS.md, .clinerules/, .windsurfrules]
+
 - name: .dzil/
   origin: generated
   vcs: ignored
@@ -185,6 +227,19 @@
     When another shell holds it, CPAN.pm offers a downgraded mode that
     doesn't write the history or metadata files. Batch runs don't use
     it. Safe to delete when no cpan shell is running.
+
+- name: .mcp.json
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    The MCP servers, which give an AI agent extra tools, that Claude
+    Code should offer to everyone working in this project.
+  read_by: [Claude Code]
+  related: [.claude/, CLAUDE.md]
+  notes: >-
+    Claude Code's documentation says to commit it. Claude Code asks
+    before using a server listed here; servers just for you go in
+    ~/.claude.json instead.
 
 - name: .meta/
   origin: generated
@@ -430,6 +485,19 @@
     perlbrew writes it whenever it is missing, and removes it after
     installing a perl. Safe to delete.
 
+- name: .windsurfrules
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    Instructions for the Windsurf editor's AI agent, in an older
+    single-file form.
+  read_by: [Windsurf, Devin, Cline]
+  related: [AGENTS.md, .cursorrules, .clinerules/]
+  notes: >-
+    The current documentation calls it legacy and names .windsurf/rules/
+    and, for Devin, .devin/rules/ as the places for rule files; it is
+    still read.
+
 - name: 00-compile.t
   origin: generated
   vcs: ignored
@@ -636,6 +704,28 @@
   read_by: [Build, Module::Build::Tiny]
   related: [_build/, Build]
   notes: Removed by ./Build realclean.
+
+- name: AGENTS.md
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    Instructions for AI coding agents working in the project, such as
+    how to build and test it, in an open format that many agents share.
+  read_by:
+    - Codex
+    - Cursor
+    - GitHub Copilot
+    - Gemini CLI
+    - Jules
+    - Aider
+    - Cline
+    - Claude Code
+  related: [CLAUDE.md, GEMINI.md, copilot-instructions.md, .cursorrules]
+  notes: >-
+    Described at https://agents.md/. A subdirectory can have its own
+    AGENTS.md; agents use the nearest one to the file they are working
+    on. Claude Code reads it only when there is no CLAUDE.md, unless you
+    configure it otherwise; a CLAUDE.md can include it with @AGENTS.md.
 
 - name: arch/
   origin: generated
@@ -1169,6 +1259,39 @@
     The location is relative to the top of a CPAN mirror; AUTHOR is the
     PAUSE ID. CPAN.pm checks each download against it.
 
+- name: CLAUDE.local.md
+  origin: hand-written
+  vcs: ignored
+  summary: >-
+    Your own instructions for Claude Code in this project, kept out of
+    the repository.
+  read_by: [Claude Code]
+  related: [CLAUDE.md, .claude/]
+  notes: >-
+    Claude Code doesn't ignore it for you; add it to .gitignore
+    yourself.
+
+- name: CLAUDE.md
+  origin: either
+  vcs: tracked
+  location: [./, .claude/, ~/.claude/]
+  summary: >-
+    Instructions that Claude Code reads at the start of every session,
+    such as how to build and test the project and what conventions to
+    follow.
+  made_by:
+    - tool: Claude Code
+      command: /init
+      docs: https://code.claude.com/docs/en/memory
+  read_by: [Claude Code, GitHub Copilot]
+  related: [CLAUDE.local.md, .claude/, AGENTS.md, GEMINI.md]
+  notes: >-
+    Claude Code reads one in the current directory and every directory
+    above it, plus ~/.claude/CLAUDE.md for all projects, and loads one in
+    a subdirectory when it works on files there. The project's copy is
+    meant to be committed. A CLAUDE.md can include AGENTS.md by putting
+    @AGENTS.md in it.
+
 - name: cleanup
   origin: generated
   vcs: ignored
@@ -1309,6 +1432,19 @@
       docs: https://metacpan.org/pod/ExtUtils::Constant
   read_by: [xsubpp]
   related: [const-c.inc, fallback/]
+
+- name: copilot-instructions.md
+  origin: hand-written
+  vcs: tracked
+  location: [.github/]
+  summary: >-
+    Instructions that GitHub Copilot follows for the whole repository.
+  read_by: [GitHub Copilot]
+  related: [AGENTS.md, CLAUDE.md, GEMINI.md]
+  notes: >-
+    Instructions for only some paths go in .github/instructions/, in
+    files named like NAME.instructions.md. Copilot's coding agent also
+    reads AGENTS.md, or a CLAUDE.md or GEMINI.md at the root.
 
 - name: cover_db/
   origin: generated
@@ -1620,6 +1756,21 @@
   notes: >-
     The ftpstats_size and ftpstats_period options limit it. Safe to
     delete.
+
+- name: GEMINI.md
+  origin: hand-written
+  vcs: tracked
+  location: [./, ~/.gemini/]
+  summary: >-
+    Instructions that Gemini CLI reads as context for the project, like
+    CLAUDE.md for Claude Code.
+  read_by: [Gemini CLI, GitHub Copilot]
+  related: [AGENTS.md, CLAUDE.md, copilot-instructions.md]
+  notes: >-
+    Gemini CLI reads ~/.gemini/GEMINI.md for all projects, then the ones
+    in the workspace and the directories above it, and ones in
+    subdirectories as it works in them. Its context.fileName setting can
+    choose other names, such as AGENTS.md.
 
 - name: histfile
   origin: generated
@@ -2664,11 +2815,47 @@
     - tool: Dist::Zilla::Plugin::ReadmeAnyFromPod
       command: dzil build
       docs: https://metacpan.org/pod/Dist::Zilla::Plugin::ReadmeAnyFromPod
-  related: [README.pod, README.md, LICENSE]
+  related:
+    - README.pod
+    - README.md
+    - README.markdown
+    - README.mkdn
+    - README.txt
+    - README.html
+    - LICENSE
   notes: >-
     The name is common outside Perl. Tracked when written by hand;
     absent from the repository when Dist::Zilla generates it only in
-    the build.
+    the build. The CPANTS has_readme check accepts README in any case,
+    bare or ending in .txt, .md, .pod, .mkdn, .mdown, or .markdown.
+
+- name: README.html
+  origin: generated
+  vcs: varies
+  summary: >-
+    The distribution's introduction as an HTML page, converted from the
+    main module's POD.
+  made_by:
+    - tool: Dist::Zilla::Plugin::ReadmeAnyFromPod
+      command: dzil build
+      docs: https://metacpan.org/pod/Dist::Zilla::Plugin::ReadmeAnyFromPod
+  related: [README, README.pod]
+  notes: >-
+    It is the default name for ReadmeAnyFromPod's html type. Tracked when
+    the plugin writes it to the repository root; absent from the
+    repository when it goes only in the build.
+
+- name: README.markdown
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    The distribution's introduction in Markdown, under a longer
+    extension than README.md.
+  read_by: [Module::CPANTS::Analyse]
+  related: [README.md, README.mkdn, README]
+  notes: >-
+    Code hosts such as GitHub format it like README.md. README.mdown is
+    another rarer spelling that the CPANTS has_readme check accepts.
 
 - name: README.md
   origin: either
@@ -2688,6 +2875,22 @@
     Minilla regenerates it from the main module's POD every time it
     prepares a build.
 
+- name: README.mkdn
+  origin: either
+  vcs: tracked
+  summary: >-
+    The distribution's introduction in Markdown, under an abbreviated
+    extension some Perl authors use instead of .md.
+  made_by:
+    - tool: Dist::Zilla::Plugin::ReadmeAnyFromPod
+      command: dzil build
+      docs: https://metacpan.org/pod/Dist::Zilla::Plugin::ReadmeAnyFromPod
+  read_by: [Module::CPANTS::Analyse]
+  related: [README.md, README.markdown, README]
+  notes: >-
+    It is the default name for ReadmeAnyFromPod's markdown type; its gfm
+    type writes README.md instead.
+
 - name: README.pod
   origin: either
   vcs: tracked
@@ -2702,6 +2905,15 @@
   notes: >-
     When generated, it is usually a copy of the main module's POD
     written back to the repository root.
+
+- name: README.txt
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    The distribution's plain-text introduction, the same as README but
+    with an extension that tells editors and code hosts it is text.
+  read_by: [Module::CPANTS::Analyse]
+  related: [README, README.md]
 
 - name: reports-sent.db
   origin: generated
