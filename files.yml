@@ -557,6 +557,49 @@
     and, for Devin, .devin/rules/ as the places for rule files; it is
     still read.
 
+- name: .yath-persist.json
+  origin: generated
+  vcs: ignored
+  summary: >-
+    The process ID, directory, and version of a persistent yath runner,
+    so later yath commands can find it.
+  made_by:
+    - tool: Test2::Harness
+      command: yath start
+      docs: https://metacpan.org/pod/App::Yath
+  read_by: [yath]
+  related: [.yath.rc, lastlog.jsonl]
+  notes: >-
+    yath looks for it in the current directory and the ones above it.
+    When the directory isn't writable, or a persist directory is set
+    (the YATH_PERSISTENCE_DIR environment variable), it goes in the
+    temporary directory instead, sometimes with a project, host, or user
+    prefix in the name.
+
+- name: .yath.rc
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    Default options for yath, Test2::Harness's test runner, for everyone
+    working on the project.
+  read_by: [yath, Test2::Harness]
+  related: [.yath.user.rc, .proverc, test.pl]
+  notes: >-
+    Test2::Harness's documentation says it is normally committed. It can
+    load plugins with lines like -pFoo.
+
+- name: .yath.user.rc
+  origin: hand-written
+  vcs: ignored
+  summary: >-
+    Your own yath options for the project, read after .yath.rc so they
+    override it.
+  read_by: [yath, Test2::Harness]
+  related: [.yath.rc]
+  notes: >-
+    Test2::Harness's documentation says it should not normally be
+    committed.
+
 - name: 00-compile.t
   origin: generated
   vcs: ignored
@@ -2015,6 +2058,23 @@
   read_by: [Carton, App::cpanminus]
   related: [.meta/, MYMETA.json]
 
+- name: lastlog.jsonl
+  origin: generated
+  vcs: ignored
+  summary: >-
+    A symbolic link to the log of the latest yath run that saved one.
+  made_by:
+    - tool: Test2::Harness
+      command: yath test --log
+      docs: https://metacpan.org/pod/App::Yath
+  read_by: [yath]
+  related: [.yath.rc, .yath-persist.json]
+  notes: >-
+    The log itself goes in the temporary directory (or --log-dir), named
+    for the date, time, and run ID. With -B or -G the log is compressed
+    and the link is lastlog.jsonl.bz2 or lastlog.jsonl.gz instead. Safe
+    to delete.
+
 - name: latest-build
   origin: generated
   vcs: ignored
@@ -3432,16 +3492,24 @@
     T2_KEEP_TEMPDIR is set.
 
 - name: test.pl
-  origin: hand-written
+  origin: either
   vcs: tracked
   summary: >-
     An old-style single test script at the top of a distribution, which
-    make test runs along with the files in t/.
+    make test runs along with the files in t/; or a script that runs
+    the tests under yath.
+  made_by:
+    - tool: Test2::Harness
+      command: yath init
+      docs: https://metacpan.org/pod/App::Yath
   read_by: [ExtUtils::MakeMaker, make]
-  related: [t/, Makefile.PL]
+  related: [t/, Makefile.PL, .yath.rc]
   notes: >-
     Old versions of h2xs created it. MakeMaker runs it without
-    Test::Harness, since such scripts don't always print TAP.
+    Test::Harness, since such scripts don't always print TAP. yath
+    init's version is marked as a generated yath runner; it runs yath
+    on t/ and t2/ and prints one TAP result, so make test and prove
+    still work. yath init won't overwrite a test.pl without that mark.
 
 - name: tidyall.ini
   origin: hand-written
