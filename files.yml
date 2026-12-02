@@ -159,6 +159,24 @@
     doesn't write the history or metadata files. Batch runs don't use
     it. Safe to delete when no cpan shell is running.
 
+- name: .meta/
+  origin: generated
+  vcs: ignored
+  location: [local/lib/perl5/ARCHNAME/, site_perl/VERSION/ARCHNAME/]
+  summary: >-
+    cpanm's record of the distributions it installed into a library,
+    one subdirectory per distribution (such as CGI-4.72/) holding
+    install.json and that distribution's MYMETA.json.
+  made_by:
+    - tool: App::cpanminus
+      command: cpanm
+      docs: https://metacpan.org/pod/App::cpanminus
+  read_by: [Carton, App::cpanminus]
+  related: [install.json, MYMETA.json, local/, .packlist]
+  notes: >-
+    ARCHNAME is perl's architecture name, such as darwin-2level. Carton
+    reads the copy under local/ to write cpanfile.snapshot.
+
 - name: .modulebuildrc
   origin: hand-written
   vcs: ignored
@@ -322,7 +340,11 @@
 - name: 02packages.details.txt.gz
   origin: generated
   vcs: ignored
-  location: [modules/, ~/.cpan/sources/modules/, ~/.cpanm/sources/]
+  location:
+    - modules/
+    - ~/.cpan/sources/modules/
+    - ~/.cpanm/sources/
+    - vendor/cache/modules/
   summary: >-
     The CPAN package index, which maps each package name to its latest
     indexed version and the distribution file that contains it. It is
@@ -708,6 +730,48 @@
     in Makefile.PL fill it on the author's machine. Like the rest of
     inc/, some authors commit it and some ignore it.
 
+- name: cache/
+  origin: generated
+  vcs: varies
+  location: [local/, vendor/]
+  summary: >-
+    A Carton application's saved copies of its dependencies' tarballs,
+    laid out like a CPAN mirror (authors/id/... and
+    modules/02packages.details.txt).
+  made_by:
+    - file: cpanfile
+      tool: Carton
+      command: carton install
+      docs: https://metacpan.org/pod/Carton
+    - file: cpanfile.snapshot
+      tool: Carton
+      command: carton bundle
+      docs: https://metacpan.org/pod/Carton::Doc::Bundle
+  read_by: [Carton, cpanm]
+  related: [local/, vendor/, 02packages.details.txt.gz, cpanfile.snapshot]
+  notes: >-
+    carton install saves tarballs in local/cache/, and carton bundle
+    copies them to vendor/cache/ (since local/ is usually ignored).
+    carton install --cached installs from vendor/cache/, and because it
+    has a package index, plain cpanm can use it as a mirror too.
+
+- name: carton
+  origin: generated
+  vcs: varies
+  location: [vendor/bin/]
+  summary: >-
+    A single-file, fatpacked copy of the carton program, so a server
+    can run Carton without installing it.
+  made_by:
+    - tool: Carton
+      command: carton fatpack
+      docs: https://metacpan.org/pod/Carton::Doc::Fatpack
+  related: [vendor/, cpanfile.snapshot]
+  notes: >-
+    Carton's documentation warns that it may not run on its own
+    everywhere, especially when local::lib is in use. Projects that
+    commit vendor/ usually commit this too.
+
 - name: carton.lock
   origin: generated
   vcs: tracked
@@ -722,8 +786,9 @@
   read_by: [Carton]
   related: [cpanfile.snapshot, cpanfile]
   notes: >-
-    You'll find it only in projects that haven't been touched by a
-    newer Carton.
+    Carton 0.9.65 switched to the text-based cpanfile.snapshot "for 1.0
+    onwards", with no automatic migration. You'll find carton.lock only
+    in projects that haven't been touched by a newer Carton.
 
 - name: Changes
   origin: hand-written
@@ -1095,6 +1160,20 @@
     Repositories usually ignore it. Other distributions use inc/ for
     hand-written build helpers, and those are tracked.
 
+- name: install.json
+  origin: generated
+  vcs: ignored
+  location: [.meta/Dist-Name-1.23/]
+  summary: >-
+    cpanm's record of one installed distribution: its name, version,
+    CPAN path, and the packages it provides.
+  made_by:
+    - tool: App::cpanminus
+      command: cpanm
+      docs: https://metacpan.org/pod/App::cpanminus
+  read_by: [Carton, App::cpanminus]
+  related: [.meta/, MYMETA.json]
+
 - name: latest-build
   origin: generated
   vcs: ignored
@@ -1172,10 +1251,13 @@
       command: cpanm -L local --installdeps .
       docs: https://metacpan.org/pod/App::cpanminus
   read_by: [carton, local::lib]
-  related: [cpanfile, cpanfile.snapshot]
+  related: [cpanfile, cpanfile.snapshot, cache/, .meta/]
   notes: >-
-    carton exec runs a command with local/lib/perl5 on @INC. Safe to
-    delete and reinstall.
+    Inside are lib/perl5/ for modules, bin/ for programs, and cache/
+    for downloaded tarballs. carton exec runs a command with
+    local/lib/perl5 on @INC and local/bin on PATH. The
+    PERL_CARTON_PATH environment variable or carton install --path
+    moves it. Safe to delete and reinstall.
 
 - name: magicnum
   origin: generated
@@ -1995,12 +2077,16 @@
       tool: Carton
       command: carton bundle
       docs: https://metacpan.org/pod/Carton
+    - tool: Carton
+      command: carton fatpack
+      docs: https://metacpan.org/pod/Carton::Doc::Fatpack
   read_by: [Carton]
-  related: [cpanfile.snapshot, local/]
+  related: [cpanfile.snapshot, local/, cache/, carton]
   notes: >-
-    carton install --cached installs from it. Some projects commit it so
-    that deployments need no network; others build it only when
-    deploying.
+    carton install --cached installs from vendor/cache/, and carton
+    fatpack puts a standalone carton program in vendor/bin/. Some
+    projects commit vendor/ so that deployments need no network;
+    others build it only when deploying.
 
 - name: weaver.ini
   origin: hand-written
