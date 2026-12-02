@@ -248,6 +248,23 @@
     It holds a password, so never commit it and keep it readable only
     by you. CPAN::Uploader can also read a GPG-encrypted copy.
 
+- name: .perlbrew/
+  origin: generated
+  vcs: ignored
+  location: [~/]
+  summary: >-
+    perlbrew's home directory (PERLBREW_HOME), holding the shell setup
+    for the perl you switched to and your perlbrew local::lib libraries.
+  made_by:
+    - tool: App::perlbrew
+      command: perlbrew switch
+      docs: https://metacpan.org/pod/perlbrew
+  read_by: [perlbrew]
+  related: [init, libs/, perlbrew/]
+  notes: >-
+    The PERLBREW_HOME environment variable can move it. It is separate
+    from perlbrew/, where the perls themselves are installed.
+
 - name: .perlcriticrc
   origin: hand-written
   vcs: tracked
@@ -282,6 +299,23 @@
   related: [t/, xt/]
   notes: >-
     prove reads ./.proverc and ~/.proverc unless you pass --norc.
+
+- name: .version
+  origin: generated
+  vcs: ignored
+  location: [~/perl5/perlbrew/perls/NAME/]
+  summary: >-
+    The version number ($]) of one perlbrew-installed perl, saved so
+    perlbrew doesn't have to run that perl to find it.
+  made_by:
+    - tool: App::perlbrew
+      command: perlbrew list
+      docs: https://metacpan.org/pod/perlbrew
+  read_by: [perlbrew]
+  related: [perls/]
+  notes: >-
+    perlbrew writes it whenever it is missing, and removes it after
+    installing a perl. Safe to delete.
 
 - name: 00-compile.t
   origin: generated
@@ -570,6 +604,23 @@
     on each module as it copies it into blib/, and AutoSplit compares
     dates with autosplit.ix to skip modules that haven't changed.
 
+- name: bashrc
+  origin: generated
+  vcs: ignored
+  location: [~/perl5/perlbrew/etc/]
+  summary: >-
+    perlbrew's setup for bash and zsh, which you source from your
+    ~/.bashrc or ~/.zshrc so perlbrew can change the perl in your shell.
+  made_by:
+    - tool: App::perlbrew
+      command: perlbrew init
+      docs: https://metacpan.org/pod/perlbrew
+  read_by: [bash, zsh]
+  related: [etc/, cshrc, perlbrew.fish, init, perlbrew-completion.bash]
+  notes: >-
+    The usual line is source ~/perl5/perlbrew/etc/bashrc. perlbrew init
+    rewrites it, so don't edit it; put your own settings in ~/.bashrc.
+
 - name: bin/
   origin: hand-written
   vcs: tracked
@@ -731,21 +782,26 @@
 - name: build/
   origin: generated
   vcs: ignored
-  location: [~/.cpan/]
+  location: [~/.cpan/, ~/perl5/perlbrew/]
   summary: >-
     CPAN.pm's build area: one unpacked directory per distribution it has
     fetched, named like Foo-Bar-1.23-AbCdEf, where it configures,
-    builds, and tests.
+    builds, and tests. perlbrew's build/ is the same idea for perl's
+    own source.
   made_by:
     - tool: CPAN
       command: cpan
       docs: https://metacpan.org/pod/CPAN
-  read_by: [CPAN]
-  related: [.cpan/, sources/, prefs/]
+    - tool: App::perlbrew
+      command: perlbrew install
+      docs: https://metacpan.org/pod/perlbrew
+  read_by: [CPAN, perlbrew]
+  related: [.cpan/, sources/, prefs/, perlbrew/, dists/]
   notes: >-
     With the build_dir_reuse option, a .yml file next to each directory
     saves its state between sessions. The build_cache option limits the
-    area's size. Safe to delete when no cpan shell is running.
+    area's size. Safe to delete when no cpan shell is running. perlbrew
+    unpacks each perl tarball from dists/ here to build it.
 
 - name: build_params
   origin: generated
@@ -1105,6 +1161,61 @@
     The plugin's filename option changes the name. In the build, not
     usually in the repository.
 
+- name: csh_reinit
+  origin: generated
+  vcs: ignored
+  location: [~/perl5/perlbrew/etc/]
+  summary: >-
+    A helper for perlbrew's csh and tcsh support, used by etc/cshrc.
+  made_by:
+    - tool: App::perlbrew
+      command: perlbrew init
+      docs: https://metacpan.org/pod/perlbrew
+  read_by: [csh, tcsh]
+  related: [cshrc, csh_set_path, csh_wrapper, etc/]
+
+- name: csh_set_path
+  origin: generated
+  vcs: ignored
+  location: [~/perl5/perlbrew/etc/]
+  summary: >-
+    A helper for perlbrew's csh and tcsh support, used by etc/cshrc.
+  made_by:
+    - tool: App::perlbrew
+      command: perlbrew init
+      docs: https://metacpan.org/pod/perlbrew
+  read_by: [csh, tcsh]
+  related: [cshrc, csh_reinit, csh_wrapper, etc/]
+
+- name: csh_wrapper
+  origin: generated
+  vcs: ignored
+  location: [~/perl5/perlbrew/etc/]
+  summary: >-
+    A helper for perlbrew's csh and tcsh support, used by etc/cshrc.
+  made_by:
+    - tool: App::perlbrew
+      command: perlbrew init
+      docs: https://metacpan.org/pod/perlbrew
+  read_by: [csh, tcsh]
+  related: [cshrc, csh_reinit, csh_set_path, etc/]
+
+- name: cshrc
+  origin: generated
+  vcs: ignored
+  location: [~/perl5/perlbrew/etc/]
+  summary: >-
+    perlbrew's setup for csh and tcsh, which you source from your
+    ~/.cshrc so perlbrew can change the perl in your shell.
+  made_by:
+    - tool: App::perlbrew
+      command: perlbrew init
+      docs: https://metacpan.org/pod/perlbrew
+  read_by: [csh, tcsh]
+  related: [etc/, bashrc, csh_reinit, csh_set_path, csh_wrapper]
+  notes: >-
+    perlbrew init rewrites it, so don't edit it.
+
 - name: Descrip.MMS
   origin: generated
   vcs: ignored
@@ -1149,6 +1260,45 @@
     license, and the plugins that build and release it.
   read_by: [dzil, Dist::Zilla]
   related: [weaver.ini, .build/, .dzil/]
+
+- name: dists/
+  origin: generated
+  vcs: ignored
+  location: [~/perl5/perlbrew/]
+  summary: >-
+    The perl source tarballs that perlbrew has downloaded.
+  made_by:
+    - tool: App::perlbrew
+      command: perlbrew install
+      docs: https://metacpan.org/pod/perlbrew
+  read_by: [perlbrew]
+  related: [perlbrew/, build/, perls/]
+  notes: >-
+    Safe to delete when no perlbrew install is running.
+
+- name: etc/
+  origin: generated
+  vcs: ignored
+  location: [~/perl5/perlbrew/]
+  summary: >-
+    perlbrew's shell setup files, one set for each shell it supports.
+  made_by:
+    - tool: App::perlbrew
+      command: perlbrew init
+      docs: https://metacpan.org/pod/perlbrew
+  read_by: [bash, zsh, csh, tcsh, fish]
+  related:
+    - bashrc
+    - cshrc
+    - csh_reinit
+    - csh_set_path
+    - csh_wrapper
+    - perlbrew-completion.bash
+    - perlbrew.fish
+    - perlbrew/
+  notes: >-
+    perlbrew self-install also runs perlbrew init, so the files appear
+    with a fresh perlbrew.
 
 - name: extralibs.all
   origin: generated
@@ -1288,6 +1438,23 @@
     Repositories usually ignore it. Other distributions use inc/ for
     hand-written build helpers, and those are tracked.
 
+- name: init
+  origin: generated
+  vcs: ignored
+  location: [~/.perlbrew/]
+  summary: >-
+    Shell settings for the perl you chose with perlbrew switch, such as
+    PERLBREW_PERL and PERLBREW_PATH, loaded by perlbrew's etc/bashrc.
+  made_by:
+    - tool: App::perlbrew
+      command: perlbrew switch
+      docs: https://metacpan.org/pod/perlbrew
+  read_by: [bash, zsh]
+  related: [.perlbrew/, bashrc]
+  notes: >-
+    It holds the output of perlbrew env. perlbrew switch-off rewrites it
+    without a perl. Don't edit it by hand.
+
 - name: install.json
   origin: generated
   vcs: ignored
@@ -1344,6 +1511,23 @@
   notes: >-
     ExtUtils::MakeMaker uses blib/man3/ for the same thing. ./Build runs
     the manpages action as part of a normal build.
+
+- name: libs/
+  origin: generated
+  vcs: ignored
+  location: [~/.perlbrew/]
+  summary: >-
+    perlbrew's local::lib module libraries, one directory per library,
+    named for its perl and the library, such as perl-5.42.1@dev.
+  made_by:
+    - tool: App::perlbrew
+      command: perlbrew lib create
+      docs: https://metacpan.org/pod/perlbrew
+  read_by: [perlbrew, local::lib]
+  related: [.perlbrew/, perls/, perl5/]
+  notes: >-
+    perlbrew use perl-5.42.1@dev selects a perl and one of its libraries
+    together.
 
 - name: LICENSE
   origin: either
@@ -1895,13 +2079,61 @@
       command: eval "$(perl -Mlocal::lib)"
       docs: https://metacpan.org/pod/local::lib
   read_by: [perl, local::lib]
-  related: [man/, local/, .meta/]
+  related: [man/, local/, .meta/, perlbrew/]
   notes: >-
     The full layout is bin/ for programs, lib/perl5/ for modules (with
     an ARCHNAME subdirectory for compiled ones), and man/ for man pages.
     local::lib sets PERL5LIB, PATH, PERL_MM_OPT (INSTALL_BASE),
     PERL_MB_OPT (--install_base), and PERL_LOCAL_LIB_ROOT to use it.
     perl -Mlocal::lib=~/other uses another directory.
+
+- name: perlbrew-completion.bash
+  origin: generated
+  vcs: ignored
+  location: [~/perl5/perlbrew/etc/]
+  summary: >-
+    Tab completion of perlbrew's commands for bash.
+  made_by:
+    - tool: App::perlbrew
+      command: perlbrew init
+      docs: https://metacpan.org/pod/perlbrew
+  read_by: [bash]
+  related: [bashrc, etc/]
+
+- name: perlbrew.fish
+  origin: generated
+  vcs: ignored
+  location: [~/perl5/perlbrew/etc/]
+  summary: >-
+    perlbrew's setup for the fish shell, which you source from your
+    fish configuration so perlbrew can change the perl in your shell.
+  made_by:
+    - tool: App::perlbrew
+      command: perlbrew init
+      docs: https://metacpan.org/pod/perlbrew
+  read_by: [fish]
+  related: [bashrc, cshrc, etc/]
+
+- name: perlbrew/
+  origin: generated
+  vcs: ignored
+  location: [~/perl5/]
+  summary: >-
+    perlbrew's root directory (PERLBREW_ROOT), holding the perls it
+    installed, their sources and build areas, and its shell setup.
+  made_by:
+    - tool: App::perlbrew
+      command: perlbrew init
+      docs: https://metacpan.org/pod/perlbrew
+  read_by: [perlbrew]
+  related: [perls/, dists/, build/, etc/, .perlbrew/, perl5/]
+  notes: >-
+    The PERLBREW_ROOT environment variable or the --root option moves it.
+    Its bin/ holds perlbrew itself and the cpanm, cpm, and patchperl that
+    perlbrew install-cpanm, install-cpm, and install-patchperl fetch.
+    Each install logs to a file at the top, named like
+    build.perl-5.42.1.log. It sits inside ~/perl5/ but is not part of
+    local::lib's library there.
 
 - name: perlcritic.rc
   origin: hand-written
@@ -1947,6 +2179,25 @@
   related: [Makefile.aperl]
   notes: >-
     ExtUtils::Miniperl writes the code. Removed by make clean.
+
+- name: perls/
+  origin: generated
+  vcs: ignored
+  location: [~/perl5/perlbrew/]
+  summary: >-
+    The perls that perlbrew installed, one directory each, named like
+    perl-5.42.1 or by the install command's --as option.
+  made_by:
+    - tool: App::perlbrew
+      command: perlbrew install
+      docs: https://metacpan.org/pod/perlbrew
+  read_by: [perlbrew]
+  related: [perlbrew/, .version, dists/, libs/]
+  notes: >-
+    Each directory is a complete perl installation with its own bin/,
+    lib/, and installed modules. perlbrew alias create adds a symbolic
+    link here pointing to another installation. Remove a perl with
+    perlbrew uninstall rather than by deleting its directory.
 
 - name: pm_to_blib
   origin: generated
