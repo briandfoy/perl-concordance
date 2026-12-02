@@ -1618,10 +1618,28 @@
       command: make
       docs: https://metacpan.org/pod/ExtUtils::MakeMaker
   read_by: [make]
-  related: [blib/, Makefile]
+  related: [blib/, Makefile, pm_to_blib.ts]
   notes: >-
     make compares its date with the .pm files' dates to decide whether
     to copy them again. Removed by make clean.
+
+- name: pm_to_blib.ts
+  origin: generated
+  vcs: ignored
+  summary: >-
+    On VMS, the name of ExtUtils::MakeMaker's pm_to_blib timestamp
+    file, which records when make last copied the modules into blib/.
+  made_by:
+    - file: Descrip.MMS
+      tool: ExtUtils::MakeMaker
+      command: mms
+      docs: https://metacpan.org/pod/ExtUtils::MM_VMS
+  read_by: [MMS, MMK]
+  related: [pm_to_blib, blibdirs.ts]
+  notes: >-
+    VMS gives every file name a dot, so a target named pm_to_blib would
+    not match the file. MakeMaker uses this name there instead, and
+    make clean removes it on every system.
 
 - name: pod-coverage.t
   origin: generated
