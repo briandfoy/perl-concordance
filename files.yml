@@ -104,6 +104,31 @@
     The PERL_CPANM_HOME environment variable can move it. Safe to
     delete when cpanm isn't running.
 
+- name: .cpanreporter/
+  origin: generated
+  vcs: ignored
+  location: [~/]
+  summary: >-
+    CPAN::Reporter's directory, holding its configuration, the list of
+    test reports already sent, and your CPAN Testers Metabase identity.
+  made_by:
+    - tool: CPAN::Reporter
+      command: o conf init test_report
+      docs: https://metacpan.org/pod/CPAN::Reporter::Config
+  read_by: [CPAN::Reporter, cpan]
+  related:
+    - config.ini
+    - reports-sent.db
+    - history.db
+    - metabase_id.json
+    - comment.txt
+    - .cpan/
+  notes: >-
+    The PERL_CPAN_REPORTER_DIR environment variable can move it. On
+    Windows it may be under your Documents folder instead. On macOS,
+    CPAN::Reporter moves an older ~/Documents/.cpanreporter/config.ini
+    here the first time it loads. It is never part of a repository.
+
 - name: .dzil/
   origin: generated
   vcs: ignored
@@ -878,24 +903,43 @@
   read_by: [Module::Build]
   related: [_build/]
 
+- name: comment.txt
+  origin: hand-written
+  vcs: ignored
+  location: [~/.cpanreporter/]
+  summary: >-
+    Text that CPAN::Reporter adds to the comments of every test report
+    it sends.
+  read_by: [CPAN::Reporter]
+  related: [.cpanreporter/, config.ini]
+  notes: >-
+    Optional. Use it to describe your testing setup to the authors who
+    read your reports.
+
 - name: config.ini
   origin: either
   vcs: ignored
-  location: [~/.dzil/]
+  location: [~/.dzil/, ~/.cpanreporter/]
   summary: >-
-    Your global Dist::Zilla settings: your name and email, default
-    license and copyright holder, and optionally your PAUSE user name
-    and password.
+    Two different files share this name: your global Dist::Zilla
+    settings, and CPAN::Reporter's settings for sending test reports to
+    CPAN Testers.
   made_by:
     - tool: Dist::Zilla
       command: dzil setup
       docs: https://metacpan.org/pod/Dist::Zilla::App::Command::setup
-  read_by: [dzil, Dist::Zilla]
-  related: [.dzil/, dist.ini, .pause]
+    - tool: CPAN::Reporter
+      command: o conf init test_report
+      docs: https://metacpan.org/pod/CPAN::Reporter::Config
+  read_by: [dzil, Dist::Zilla, CPAN::Reporter]
+  related: [.dzil/, dist.ini, .pause, .cpanreporter/, metabase_id.json]
   notes: >-
-    The sections are [%User], [%Rights], [%PAUSE], and [%Mint]. A
-    [%PAUSE] password is stored in plain text, so keep the file private
-    and never commit it.
+    Dist::Zilla's has the sections [%User], [%Rights], [%PAUSE], and
+    [%Mint]. A [%PAUSE] password is stored in plain text, so keep the
+    file private and never commit it. CPAN::Reporter's requires
+    email_from and also sets edit_report, send_report, transport, and
+    send_duplicates. The PERL_CPAN_REPORTER_CONFIG environment variable
+    can point CPAN::Reporter to another file.
 
 - name: Config.pm
   origin: generated
@@ -1203,6 +1247,24 @@
   notes: >-
     The histfile and histsize options set its path and length. Safe to
     delete.
+
+- name: history.db
+  origin: generated
+  vcs: ignored
+  location: [~/.cpanreporter/]
+  summary: >-
+    The list of test reports sent by older versions of CPAN::Reporter,
+    replaced by reports-sent.db.
+  made_by:
+    - tool: CPAN::Reporter
+      docs: https://metacpan.org/pod/CPAN::Reporter::History
+  read_by: [CPAN::Reporter]
+  related: [reports-sent.db, .cpanreporter/]
+  notes: >-
+    When reports-sent.db doesn't exist, CPAN::Reporter converts this file
+    into it and warns "Your history file is in an old format. Upgrading
+    automatically." It leaves the old file in place, so you can delete
+    it afterward.
 
 - name: inc/
   origin: generated
@@ -1650,6 +1712,26 @@
     It appears only in build directories that cpanm worked in, such as
     those under ~/.cpanm/work/.
 
+- name: metabase_id.json
+  origin: generated
+  vcs: ignored
+  location: [~/.cpanreporter/]
+  summary: >-
+    Your CPAN Testers Metabase profile and secret, which identify you
+    when CPAN::Reporter sends test reports.
+  made_by:
+    - tool: metabase-profile
+      command: metabase-profile
+      docs: https://metacpan.org/pod/metabase-profile
+  read_by: [CPAN::Reporter, Test::Reporter::Transport::Metabase]
+  related: [config.ini, .cpanreporter/]
+  notes: >-
+    metabase-profile writes it to the current directory unless you give
+    --output; CPAN::Reporter offers to run it for you when the file is
+    missing. The id_file setting in the transport line of
+    ~/.cpanreporter/config.ini names it, relative to ~/.cpanreporter/.
+    It holds a secret, so keep it private and never commit it.
+
 - name: Metadata
   origin: generated
   vcs: ignored
@@ -2058,6 +2140,25 @@
   notes: >-
     When generated, it is usually a copy of the main module's POD
     written back to the repository root.
+
+- name: reports-sent.db
+  origin: generated
+  vcs: ignored
+  location: [~/.cpanreporter/]
+  summary: >-
+    CPAN::Reporter's list of test reports it has sent, used to avoid
+    sending duplicates.
+  made_by:
+    - tool: CPAN::Reporter
+      docs: https://metacpan.org/pod/CPAN::Reporter::History
+  read_by: [CPAN::Reporter]
+  related: [history.db, .cpanreporter/, config.ini]
+  notes: >-
+    Despite the name, it is plain text, not a database. After a
+    "# Generated by CPAN::Reporter" line, each line records the phase,
+    grade, distribution, perl version, architecture, and OS version of
+    one report. The send_duplicates setting controls whether a repeat is
+    sent.
 
 - name: runtime_params
   origin: generated
