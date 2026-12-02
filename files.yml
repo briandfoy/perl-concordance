@@ -3074,21 +3074,30 @@
     if it exists and lib/ otherwise.
 
 - name: pod-spell.t
-  origin: hand-written
-  vcs: tracked
+  origin: either
+  vcs: varies
   location: [xt/author/]
   summary: >-
     An author test that spell-checks the distribution's POD, using
     Test::Spelling.
+  made_by:
+    - file: dist.ini
+      tool: Dist::Zilla::Plugin::Test::PodSpelling
+      command: dzil build
+      docs: https://metacpan.org/pod/Dist::Zilla::Plugin::Test::PodSpelling
   read_by: [prove, Test::Spelling]
-  related: [pod-syntax.t, pod-coverage.t, wordlist, xt/]
+  related: [pod-syntax.t, pod-coverage.t, wordlist, dist.ini, xt/]
   notes: >-
-    It is the name and place Test::Spelling's documentation gives.
-    Stopwords, the words to accept, go in the POD itself as
-    =for stopwords paragraphs, or in the test, often as
-    add_stopwords(<DATA>) with a word per line after __DATA__. With no
-    arguments it checks blib/ if it exists and lib/ otherwise, using the
-    first of hunspell, spell, aspell, or ispell that it finds.
+    It is the name and place Test::Spelling's documentation gives;
+    written by hand, it is tracked. Stopwords, the words to accept, go
+    in the POD itself as =for stopwords paragraphs, or in the test,
+    often as add_stopwords(<DATA>) with a word per line after __DATA__.
+    With no arguments it checks blib/ if it exists and lib/ otherwise,
+    using the first of hunspell, spell, aspell, or ispell that it finds.
+    Dist::Zilla's [Test::PodSpelling] writes it only in the build, with
+    its stopwords after __DATA__: those from its stopwords option, plus
+    the authors, copyright holder, contributors, and the parts of each
+    module's path. It checks bin/ and lib/ plus any directories option.
 
 - name: pod-syntax.t
   origin: generated
