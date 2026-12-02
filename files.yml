@@ -159,6 +159,19 @@
     doesn't write the history or metadata files. Batch runs don't use
     it. Safe to delete when no cpan shell is running.
 
+- name: .modulebuildrc
+  origin: hand-written
+  vcs: ignored
+  location: [~/]
+  summary: >-
+    Default options for Module::Build's Build actions, either for every
+    action or for particular ones such as install.
+  read_by: [Module::Build]
+  related: [Build, .proverc]
+  notes: >-
+    The MODULEBUILDRC environment variable names a different file, or
+    turns it off when set to NONE.
+
 - name: .packlist
   origin: generated
   vcs: ignored
@@ -363,10 +376,43 @@
       command: perl Build.PL
       docs: https://metacpan.org/pod/Module::Build
   read_by: [Build, Module::Build]
-  related: [Build, Build.PL]
+  related: [Build, Build.PL, build_params, prereqs, magicnum, _build_params]
   notes: >-
-    Removed by ./Build realclean. Module::Build::Tiny keeps its state in
-    a single _build_params file instead.
+    It holds build_params, prereqs, magicnum, notes, cleanup, features,
+    auto_features, config_data, and runtime_params, plus lib/ when
+    Build.PL uses Module::Build->subclass. Removed by ./Build realclean.
+    Module::Build::Tiny keeps its state in a single _build_params file
+    instead.
+
+- name: _build_params
+  origin: generated
+  vcs: ignored
+  summary: >-
+    Module::Build::Tiny's saved state: the environment and command-line
+    arguments recorded when Build.PL ran, in JSON.
+  made_by:
+    - file: Build.PL
+      tool: Module::Build::Tiny
+      command: perl Build.PL
+      docs: https://metacpan.org/pod/Module::Build::Tiny
+  read_by: [Build, Module::Build::Tiny]
+  related: [_build/, Build]
+  notes: Removed by ./Build realclean.
+
+- name: auto_features
+  origin: generated
+  vcs: ignored
+  location: [_build/]
+  summary: >-
+    The optional features that Build.PL declared, with the
+    prerequisites each needs, for Module::Build to check at build time.
+  made_by:
+    - file: Build.PL
+      tool: Module::Build
+      command: perl Build.PL
+      docs: https://metacpan.org/pod/Module::Build::API
+  read_by: [Module::Build]
+  related: [_build/, features, ConfigData.pm]
 
 - name: bin/
   origin: hand-written
@@ -381,6 +427,23 @@
     [ExecDir] plugin uses bin/ by default; with ExtUtils::MakeMaker you
     list the programs yourself in EXE_FILES. Some distributions use
     script/ instead.
+
+- name: bindoc/
+  origin: generated
+  vcs: ignored
+  location: [blib/]
+  summary: >-
+    Module::Build's staging directory for the section 1 man pages made
+    from the distribution's programs.
+  made_by:
+    - file: Build
+      tool: Module::Build
+      command: ./Build manpages
+      docs: https://metacpan.org/pod/Module::Build
+  related: [libdoc/, blib/]
+  notes: >-
+    ExtUtils::MakeMaker uses blib/man1/ for the same thing. ./Build runs
+    the manpages action as part of a normal build.
 
 - name: blib/
   origin: generated
@@ -403,7 +466,8 @@
   notes: >-
     perl -Mblib puts it on @INC. Inside are lib/ for pure-Perl modules,
     arch/ for compiled XS, bin/ and script/ for programs, and man1/ and
-    man3/ for man pages. Removed by make clean or ./Build clean.
+    man3/ for man pages (bindoc/ and libdoc/ under Module::Build).
+    Removed by make clean or ./Build clean.
 
 - name: blibdirs.ts
   origin: generated
@@ -438,8 +502,37 @@
       command: perl Build.PL
       docs: https://metacpan.org/pod/Module::Build::Tiny
   read_by: [cpan, cpanm]
-  related: [Build.PL, _build/, Makefile, blib/]
+  related: [Build.PL, _build/, Makefile, blib/, Build.bat, Build.com]
   notes: Safe to delete; rerun perl Build.PL to get it back.
+
+- name: Build.bat
+  origin: generated
+  vcs: ignored
+  summary: >-
+    On Windows, the Build program wrapped as a batch file so that you
+    can run Build test and Build install from cmd.exe.
+  made_by:
+    - file: Build.PL
+      tool: Module::Build
+      command: perl Build.PL
+      docs: https://metacpan.org/pod/Module::Build
+  related: [Build, Build.com]
+  notes: >-
+    Module::Build makes it with pl2bat. Its default MANIFEST.SKIP leaves
+    it out of the distribution.
+
+- name: Build.com
+  origin: generated
+  vcs: ignored
+  summary: >-
+    On VMS, the name Module::Build gives the Build program, so that
+    @Build runs it.
+  made_by:
+    - file: Build.PL
+      tool: Module::Build
+      command: perl Build.PL
+      docs: https://metacpan.org/pod/Module::Build
+  related: [Build, Build.bat]
 
 - name: build.log
   origin: generated
@@ -496,6 +589,22 @@
     With the build_dir_reuse option, a .yml file next to each directory
     saves its state between sessions. The build_cache option limits the
     area's size. Safe to delete when no cpan shell is running.
+
+- name: build_params
+  origin: generated
+  vcs: ignored
+  location: [_build/]
+  summary: >-
+    The arguments, Config overrides, and properties that Build.PL gave
+    Module::Build, saved so that later ./Build actions use the same
+    settings.
+  made_by:
+    - file: Build.PL
+      tool: Module::Build
+      command: perl Build.PL
+      docs: https://metacpan.org/pod/Module::Build
+  read_by: [Build, Module::Build]
+  related: [_build/, runtime_params, prereqs]
 
 - name: Bundle/
   origin: generated
@@ -579,6 +688,21 @@
     The location is relative to the top of a CPAN mirror; AUTHOR is the
     PAUSE ID. CPAN.pm checks each download against it.
 
+- name: cleanup
+  origin: generated
+  vcs: ignored
+  location: [_build/]
+  summary: >-
+    The list of extra files that ./Build clean should remove, from
+    add_to_cleanup in Build.PL or in a Module::Build subclass.
+  made_by:
+    - file: Build.PL
+      tool: Module::Build
+      command: perl Build.PL
+      docs: https://metacpan.org/pod/Module::Build::API
+  read_by: [Module::Build]
+  related: [_build/]
+
 - name: config.ini
   origin: either
   vcs: ignored
@@ -597,6 +721,41 @@
     The sections are [%User], [%Rights], [%PAUSE], and [%Mint]. A
     [%PAUSE] password is stored in plain text, so keep the file private
     and never commit it.
+
+- name: config_data
+  origin: generated
+  vcs: ignored
+  location: [_build/]
+  summary: >-
+    Configuration values that Build.PL set with config_data(), which
+    Module::Build turns into the distribution's ConfigData module.
+  made_by:
+    - file: Build.PL
+      tool: Module::Build
+      command: perl Build.PL
+      docs: https://metacpan.org/pod/Module::Build::API
+  read_by: [Module::Build]
+  related: [ConfigData.pm, features, _build/]
+
+- name: ConfigData.pm
+  origin: generated
+  vcs: ignored
+  location: [blib/lib/Foo/Bar/]
+  summary: >-
+    A module, Foo::Bar::ConfigData, that Module::Build generates to
+    install the distribution's configuration values and optional
+    features, so code can ask at run time what was built.
+  made_by:
+    - file: Build
+      tool: Module::Build
+      command: ./Build
+      docs: https://metacpan.org/pod/Module::Build::API
+  read_by: [the distribution's own code]
+  related: [config_data, features, auto_features]
+  notes: >-
+    Foo/Bar stands for the main module's package path. It appears only
+    when Build.PL uses config_data or features. Module::Build itself
+    ships Module::Build::ConfigData this way.
 
 - name: cover_db/
   origin: generated
@@ -719,6 +878,21 @@
     Foo/Bar stands for the module's package path. It installs alongside
     the static library so a later static perl build can find it.
 
+- name: features
+  origin: generated
+  vcs: ignored
+  location: [_build/]
+  summary: >-
+    The optional features that Build.PL turned on or off with
+    feature(), saved for the distribution's ConfigData module.
+  made_by:
+    - file: Build.PL
+      tool: Module::Build
+      command: perl Build.PL
+      docs: https://metacpan.org/pod/Module::Build::API
+  read_by: [Module::Build]
+  related: [auto_features, config_data, ConfigData.pm, _build/]
+
 - name: FTPstats.yml
   origin: generated
   vcs: ignored
@@ -798,6 +972,23 @@
     The build copies these files into blib/ before testing and
     installing. Running prove -l puts lib/ on @INC.
 
+- name: libdoc/
+  origin: generated
+  vcs: ignored
+  location: [blib/]
+  summary: >-
+    Module::Build's staging directory for the section 3 man pages made
+    from the distribution's modules.
+  made_by:
+    - file: Build
+      tool: Module::Build
+      command: ./Build manpages
+      docs: https://metacpan.org/pod/Module::Build
+  related: [bindoc/, blib/]
+  notes: >-
+    ExtUtils::MakeMaker uses blib/man3/ for the same thing. ./Build runs
+    the manpages action as part of a normal build.
+
 - name: LICENSE
   origin: either
   vcs: varies
@@ -810,6 +1001,9 @@
     - tool: Minilla
       command: minil new
       docs: https://metacpan.org/pod/Minilla
+    - tool: Module::Build
+      command: ./Build distmeta (with create_license)
+      docs: https://metacpan.org/pod/Module::Build
   related: [README]
   notes: >-
     The name is common outside Perl. Written by hand or by
@@ -835,6 +1029,24 @@
   notes: >-
     carton exec runs a command with local/lib/perl5 on @INC. Safe to
     delete and reinstall.
+
+- name: magicnum
+  origin: generated
+  vcs: ignored
+  location: [_build/]
+  summary: >-
+    A random number that perl Build.PL writes into both _build/ and the
+    Build program, so Build can tell that its saved state belongs to it.
+  made_by:
+    - file: Build.PL
+      tool: Module::Build
+      command: perl Build.PL
+      docs: https://metacpan.org/pod/Module::Build
+  read_by: [Build, Module::Build]
+  related: [_build/, Build]
+  notes: >-
+    When they don't match, Build stops with "Configuration seems to be
+    out of date" and asks you to rerun perl Build.PL.
 
 - name: Makefile
   origin: generated
@@ -910,6 +1122,10 @@
     - tool: Dist::Zilla::Plugin::MakeMaker
       command: dzil build
       docs: https://metacpan.org/pod/Dist::Zilla::Plugin::MakeMaker
+    - file: Build.PL
+      tool: Module::Build::Compat
+      command: ./Build distmeta (with create_makefile_pl)
+      docs: https://metacpan.org/pod/Module::Build::Compat
   read_by: [perl, cpan, cpanm, ExtUtils::MakeMaker, Module::Install]
   related: [Makefile, MYMETA.json, Build.PL, inc/, .#autoinstall.failed]
   notes: >-
@@ -917,7 +1133,9 @@
     only in the build directory, so a Dist::Zilla repository has no
     Makefile.PL. A Module::Install Makefile.PL starts with
     use inc::Module::Install; and calls commands such as requires and
-    WriteAll instead of WriteMakefile.
+    WriteAll instead of WriteMakefile. Module::Build's
+    create_makefile_pl option writes one from Build.PL, in the
+    traditional, small, or deprecated passthrough style.
 
 - name: MANIFEST
   origin: either
@@ -962,16 +1180,22 @@
   notes: Safe to delete.
 
 - name: MANIFEST.SKIP
-  origin: hand-written
+  origin: either
   vcs: tracked
   summary: >-
     Regular expressions, one per line, for files to leave out when the
     MANIFEST is generated.
+  made_by:
+    - tool: Module::Build
+      command: ./Build manifest_skip
+      docs: https://metacpan.org/pod/Module::Build
   read_by: [ExtUtils::Manifest, ExtUtils::MakeMaker, Module::Build]
   related: [MANIFEST]
   notes: >-
     Without one, ExtUtils::Manifest uses its own default list. A line
-    such as #!include_default pulls that list in.
+    such as #!include_default pulls that list in. Module::Build writes
+    a starter file that adds its own Build, Build.bat, _build, and
+    MYMETA files to the default list; after that it is hand-edited.
 
 - name: META.json
   origin: either
@@ -1135,6 +1359,21 @@
   read_by: [cpan, CPAN::Meta]
   related: [META.yml, MYMETA.json]
 
+- name: notes
+  origin: generated
+  vcs: ignored
+  location: [_build/]
+  summary: >-
+    Values that Build.PL or a Module::Build subclass stored with
+    notes(), kept so that later Build actions can read them.
+  made_by:
+    - file: Build.PL
+      tool: Module::Build
+      command: perl Build.PL
+      docs: https://metacpan.org/pod/Module::Build::API
+  read_by: [Module::Build]
+  related: [_build/, build_params]
+
 - name: nytprof.out
   origin: generated
   vcs: ignored
@@ -1285,6 +1524,22 @@
     The prefs_dir option sets the location. Use it to skip a broken
     test, answer a Makefile.PL prompt, or apply a patch automatically.
 
+- name: prereqs
+  origin: generated
+  vcs: ignored
+  location: [_build/]
+  summary: >-
+    The distribution's prerequisites (requires, build_requires,
+    configure_requires, recommends, conflicts) as Build.PL declared
+    them.
+  made_by:
+    - file: Build.PL
+      tool: Module::Build
+      command: perl Build.PL
+      docs: https://metacpan.org/pod/Module::Build
+  read_by: [Module::Build]
+  related: [_build/, MYMETA.json, build_params]
+
 - name: profile.ini
   origin: hand-written
   vcs: ignored
@@ -1320,6 +1575,9 @@
     - tool: Dist::Zilla::Plugin::Readme
       command: dzil build
       docs: https://metacpan.org/pod/Dist::Zilla::Plugin::Readme
+    - tool: Module::Build
+      command: ./Build distmeta (with create_readme)
+      docs: https://metacpan.org/pod/Module::Build
     - tool: Dist::Zilla::Plugin::ReadmeAnyFromPod
       command: dzil build
       docs: https://metacpan.org/pod/Dist::Zilla::Plugin::ReadmeAnyFromPod
@@ -1361,6 +1619,21 @@
   notes: >-
     When generated, it is usually a copy of the main module's POD
     written back to the repository root.
+
+- name: runtime_params
+  origin: generated
+  vcs: ignored
+  location: [_build/]
+  summary: >-
+    The options given on the command line to perl Build.PL, such as
+    --install_base, saved so that later Build actions use them too.
+  made_by:
+    - file: Build.PL
+      tool: Module::Build
+      command: perl Build.PL
+      docs: https://metacpan.org/pod/Module::Build::API
+  read_by: [Module::Build]
+  related: [build_params, _build/, .modulebuildrc]
 
 - name: script/
   origin: hand-written
