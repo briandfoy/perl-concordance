@@ -169,7 +169,7 @@
     Instructions for the Cursor editor's AI agent, kept in a single
     file.
   read_by: [Cursor, Cline]
-  related: [AGENTS.md, .clinerules/, .windsurfrules]
+  related: [AGENTS.md, .clinerules/, .windsurfrules, rules/]
 
 - name: .dzil/
   origin: generated
@@ -2819,6 +2819,7 @@
     - README.pod
     - README.md
     - README.markdown
+    - README.mdown
     - README.mkdn
     - README.txt
     - README.html
@@ -2854,8 +2855,7 @@
   read_by: [Module::CPANTS::Analyse]
   related: [README.md, README.mkdn, README]
   notes: >-
-    Code hosts such as GitHub format it like README.md. README.mdown is
-    another rarer spelling that the CPANTS has_readme check accepts.
+    Code hosts such as GitHub format it like README.md.
 
 - name: README.md
   origin: either
@@ -2874,6 +2874,18 @@
     The name is common outside Perl, and many authors write it by hand.
     Minilla regenerates it from the main module's POD every time it
     prepares a build.
+
+- name: README.mdown
+  origin: hand-written
+  vcs: tracked
+  summary: >-
+    The distribution's introduction in Markdown, under a rarely used
+    extension.
+  read_by: [Module::CPANTS::Analyse]
+  related: [README.md, README.mkdn, README.markdown, README]
+  notes: >-
+    The CPANTS has_readme check accepts it. README.md is the usual
+    choice.
 
 - name: README.mkdn
   origin: either
@@ -2933,6 +2945,23 @@
     grade, distribution, perl version, architecture, and OS version of
     one report. The send_duplicates setting controls whether a repeat is
     sent.
+
+- name: rules/
+  origin: hand-written
+  vcs: tracked
+  location: [.cursor/, .claude/, ~/.claude/]
+  summary: >-
+    Rule files for an AI coding agent, each covering one topic: in
+    .cursor/, for the Cursor editor, and in .claude/, for Claude Code.
+  read_by: [Cursor, Claude Code]
+  related: [.cursorrules, .claude/, CLAUDE.md, AGENTS.md, .clinerules/]
+  notes: >-
+    Claude Code loads a rule at the start of a session unless its paths
+    frontmatter limits it to matching files, and ~/.claude/rules/ applies
+    to every project. Cursor's rule files usually end in .mdc, and the
+    directory replaces the single .cursorrules file; those Cursor
+    details aren't checked against Cursor's documentation, which
+    couldn't be read. Commit a project's rules/ so everyone gets them.
 
 - name: runtime_params
   origin: generated
