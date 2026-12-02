@@ -172,7 +172,7 @@
       command: cpanm
       docs: https://metacpan.org/pod/App::cpanminus
   read_by: [Carton, App::cpanminus]
-  related: [install.json, MYMETA.json, local/, .packlist]
+  related: [install.json, MYMETA.json, local/, .packlist, meta/]
   notes: >-
     ARCHNAME is perl's architecture name, such as darwin-2level. Carton
     reads the copy under local/ to write cpanfile.snapshot.
@@ -635,8 +635,9 @@
   related: [.cpanm/, work/, latest-build]
   notes: >-
     Each run writes one in its work directory, and ~/.cpanm/build.log
-    points at the latest. When an install fails, cpanm tells you to
-    look here.
+    is a symbolic link to the latest; where links aren't supported,
+    cpanm copies it there when it exits. When an install fails, cpanm
+    tells you to look here.
 
 - name: Build.PL
   origin: either
@@ -1163,7 +1164,7 @@
 - name: install.json
   origin: generated
   vcs: ignored
-  location: [.meta/Dist-Name-1.23/]
+  location: [.meta/Dist-Name-1.23/, blib/meta/]
   summary: >-
     cpanm's record of one installed distribution: its name, version,
     CPAN path, and the packages it provides.
@@ -1185,6 +1186,8 @@
       command: cpanm
       docs: https://metacpan.org/pod/App::cpanminus
   related: [work/, build.log, .cpanm/]
+  notes: >-
+    cpanm makes it only on systems that support symbolic links.
 
 - name: lib/
   origin: hand-written
@@ -1563,6 +1566,24 @@
     track it, for the same reasons as META.json. Module::Install writes
     META.yml itself (but not META.json), and only overwrites a META.yml
     that it generated.
+
+- name: meta/
+  origin: generated
+  vcs: ignored
+  location: [blib/]
+  summary: >-
+    cpanm's staging directory for a distribution's install.json and
+    MYMETA.json, which it installs into the library's .meta/ directory
+    after make install.
+  made_by:
+    - tool: App::cpanminus
+      command: cpanm
+      docs: https://metacpan.org/pod/App::cpanminus
+  read_by: [ExtUtils::Install]
+  related: [.meta/, install.json, MYMETA.json, blib/]
+  notes: >-
+    It appears only in build directories that cpanm worked in, such as
+    those under ~/.cpanm/work/.
 
 - name: Metadata
   origin: generated
@@ -2150,8 +2171,11 @@
     - tool: App::cpanminus
       command: cpanm
       docs: https://metacpan.org/pod/App::cpanminus
-  related: [build.log, latest-build, .cpanm/]
-  notes: Safe to delete when cpanm isn't running.
+  related: [build.log, latest-build, .cpanm/, meta/]
+  notes: >-
+    cpanm deletes work directories older than 7 days when it runs; its
+    --auto-cleanup option changes the number of days. Safe to delete
+    when cpanm isn't running.
 
 - name: xt/
   origin: hand-written
