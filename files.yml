@@ -2958,19 +2958,24 @@
     make clean removes it on every system.
 
 - name: pod-coverage.t
-  origin: generated
-  vcs: ignored
-  location: [xt/author/]
+  origin: either
+  vcs: varies
+  location: [t/, xt/author/]
   summary: >-
-    An author test that checks every public subroutine has
-    documentation.
+    A test that checks every public subroutine has documentation, using
+    Test::Pod::Coverage.
   made_by:
     - tool: Dist::Zilla::Plugin::PodCoverageTests
       command: dzil build
       docs: https://metacpan.org/pod/Dist::Zilla::Plugin::PodCoverageTests
   read_by: [prove, Test::Pod::Coverage]
-  related: [pod-syntax.t, xt/]
-  notes: In the build, not usually in the repository.
+  related: [pod-syntax.t, pod.t, xt/]
+  notes: >-
+    Test::Pod::Coverage's documentation uses t/pod-coverage.t as its
+    example; written by hand like that, it is tracked. Dist::Zilla's
+    copy in xt/author/ is in the build, not usually in the repository.
+    With no arguments, all_pod_coverage_ok checks the modules in blib/
+    if it exists and lib/ otherwise.
 
 - name: pod-syntax.t
   origin: generated
@@ -2984,8 +2989,25 @@
       command: dzil build
       docs: https://metacpan.org/pod/Dist::Zilla::Plugin::PodSyntaxTests
   read_by: [prove, Test::Pod]
-  related: [pod-coverage.t, xt/]
-  notes: In the build, not usually in the repository.
+  related: [pod-coverage.t, pod.t, xt/]
+  notes: >-
+    In the build, not usually in the repository. A hand-written test
+    that does the same is often t/pod.t.
+
+- name: pod.t
+  origin: hand-written
+  vcs: tracked
+  location: [t/, xt/]
+  summary: >-
+    A test that checks the distribution's POD for syntax errors, using
+    Test::Pod.
+  read_by: [prove, Test::Pod]
+  related: [pod-syntax.t, pod-coverage.t]
+  notes: >-
+    It is the name Test::Pod's documentation suggests. With no
+    arguments, all_pod_files_ok checks blib/ if it exists and lib/
+    otherwise, looking at .pl, .PL, .pm, .pod, .psgi, and .t files and
+    any file whose first line is a shebang line naming perl.
 
 - name: ppport.h
   origin: generated
