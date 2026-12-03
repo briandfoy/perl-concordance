@@ -1,0 +1,103 @@
+#!/usr/bin/env perl
+use strict;
+use warnings;
+
+=head1 NAME
+
+envvar - look up environment variables in environment.yml
+
+=head1 SYNOPSIS
+
+	envvar [--json] [--file FILE] PATTERN [PATTERN ...]
+
+	envvar '^PERL5'
+	envvar --json proxy
+
+=head1 DESCRIPTION
+
+Prints the entries in F<environment.yml> whose names match any of
+the Perl regular-expression patterns, ignoring case. By default each
+match gets one line: the name, its languages, and its summary. With
+C<--json>, it prints the matching entries as a JSON array.
+
+It exits with 1 if nothing matches and 2 on a usage error.
+
+=head1 OPTIONS
+
+=over 4
+
+=item --file FILE
+
+Read FILE instead of the F<environment.yml> next to this program's
+directory.
+
+=item --json
+
+Print the matching entries as a pretty-printed JSON array.
+
+=item --help
+
+Show this documentation.
+
+=back
+
+=cut
+
+use File::Basename qw(dirname);
+use File::Spec;
+use FindBin;
+use Getopt::Long qw(GetOptions);
+use JSON::PP;
+use YAML::PP;
+
+my $file = File::Spec->catfile( dirname($FindBin::RealBin), 'environment.yml' );
+my $json;
+
+GetOptions(
+	'file=s' => \$file,
+	'json'   => \$json,
+	'help'   => sub { usage(0) },
+	) or usage(2);
+
+usage(2) unless @ARGV;
+
+my @patterns = map {
+	my $p = $_;
+	my $re = eval { qr/$p/i };
+	unless( defined $re ) {
+		( my $error = $@ ) =~ s/ at \S+ line \d+\.\n\z//;
+		warn "envvar: bad pattern '$p': $error\n";
+		exit 2;
+		}
+	$re;
+	} @ARGV;
+
+my $entries = YAML::PP->new( schema => ['Core'] )->load_file($file);
+
+my @found = grep {
+	my $name = $_->{name};
+	grep { $name =~ $_ } @patterns;
+	} @$entries;
+
+exit 1 unless @found;
+
+if( $json ) {
+	print JSON::PP->new->pretty->canonical->encode( \@found );
+	}
+else {
+	foreach my $e ( @found ) {
+		my $langs = join ',', @{ $e->{language} || [] };
+		my $summary = $e->{summary} // '';
+		$summary =~ s/\s+/ /g;
+		print "$e->{name} [$langs] $summary\n";
+		}
+	}
+
+sub usage {
+	my( $exit ) = @_;
+	require Pod::Usage;
+	Pod::Usage::pod2usage(
+		-exitval => $exit,
+		-verbose => $exit ? 0 : 2,
+		);
+	}
