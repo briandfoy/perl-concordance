@@ -9,12 +9,12 @@ Corrections, new entries, and better links are all welcome.
 
 ## Ways to help
 
-- **Report a problem or a missing name:** open an issue at
-  https://github.com/briandfoy/perl-concordance/issues. Say what the
-  name is, what reads or makes it, and where it's documented, if you
-  know.
-- **Fix or add an entry:** edit `environment.yml` or `files.yml` and
-  open a pull request.
+- **Report a problem or a missing name:** open an issue on the
+  [issues page](https://github.com/briandfoy/perl-concordance/issues).
+  Say what the name is, what reads or makes it, and where it's
+  documented, if you know.
+- **Fix or add an entry:** edit [`environment.yml`](environment.yml)
+  or [`files.yml`](files.yml) and open a pull request.
 
 ## The data files
 
