@@ -1,20 +1,19 @@
 ---
-# Test and build the site from the YAML files on every push and pull
-# request, and publish it to GitHub Pages only from master.
-# Settings -> Pages -> Source must be "GitHub Actions".
+# Test and build the site from the YAML files on master, and publish
+# it to GitHub Pages. check-yaml.yml checks other branches and pull
+# requests. Settings -> Pages -> Source must be "GitHub Actions".
 name: pages
 
 'on':
   push:
-  pull_request:
-    paths-ignore: ['.github/**']
+    branches: [master]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages-${{ github.ref }}
+  group: pages
   cancel-in-progress: false
 
 jobs:

@@ -1,0 +1,77 @@
+---
+# Check environment.yml and files.yml on pushes to branches other than
+# master, and on pull requests. pages.yml checks master before it
+# deploys. The setup steps match pages.yml, so they share its caches.
+name: check-yaml
+
+'on':
+  push:
+    branches-ignore: [master]
+  pull_request:
+    paths-ignore: ['.github/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find the perl and python versions
+        id: versions
+        run: |
+          echo "perl=$(perl -e 'print $^V')" >> "$GITHUB_OUTPUT"
+          echo "python=$(python3 --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+
+      # Restore and save are separate steps so the caches are saved
+      # right after a fresh install, even if the tests fail later.
+      - name: Restore the CPAN modules
+        id: perl5-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/perl5
+          key: >-
+            perl5-${{ runner.os }}-${{ steps.versions.outputs.perl }}-${{
+            hashFiles('cpanfile') }}
+      - name: Install the CPAN modules
+        if: steps.perl5-cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cpanminus
+          cpanm --notest --local-lib "$HOME/perl5" --installdeps .
+      - name: Save the CPAN modules
+        if: steps.perl5-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/perl5
+          key: ${{ steps.perl5-cache.outputs.cache-primary-key }}
+      - name: Use the CPAN modules
+        run: echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+
+      # yamllint and all its Python dependencies live in one virtual
+      # environment, so caching ~/yamllint caches everything it needs.
+      - name: Restore yamllint
+        id: yamllint-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/yamllint
+          key: >-
+            yamllint-${{ runner.os }}-${{ steps.versions.outputs.python }}
+      - name: Install yamllint
+        if: steps.yamllint-cache.outputs.cache-hit != 'true'
+        run: |
+          python3 -m venv "$HOME/yamllint"
+          "$HOME/yamllint/bin/pip" install yamllint
+      - name: Save yamllint
+        if: steps.yamllint-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/yamllint
+          key: ${{ steps.yamllint-cache.outputs.cache-primary-key }}
+      - name: Use yamllint
+        run: echo "$HOME/yamllint/bin" >> "$GITHUB_PATH"
+
+      - name: Check the YAML
+        run: prove xt/yaml-format.t xt/schema.t
