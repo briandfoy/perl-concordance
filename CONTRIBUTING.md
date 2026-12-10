@@ -98,8 +98,9 @@ Example:
 ## Checking your change
 
 The tests in `xt/` check the YAML and the site generator. They need
-the CPAN modules listed in [`cpanfile`](cpanfile), and
-`yamllint`:
+the CPAN modules listed in [`cpanfile`](cpanfile), and a YAML
+linter: [`ryl`](https://github.com/owenlamont/ryl) if it's installed,
+otherwise `yamllint`:
 
 ```bash
 cpanm --installdeps .

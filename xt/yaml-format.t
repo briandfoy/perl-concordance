@@ -25,16 +25,25 @@ subtest 'YAML::XS' => sub {
 	is ref $xs, 'ARRAY', 'YAML::XS sees a top-level list';
 	};
 
-subtest 'yamllint' => sub {
-	my ($yamllint) = grep { -x }
-		map { File::Spec->catfile( $_, 'yamllint' ) } File::Spec->path;
-	ok $yamllint, 'yamllint is installed' or return;
+subtest 'YAML linter' => sub {
+	my %command = (
+		ryl      => [ 'check', '--format', 'parsable' ],
+		yamllint => [ '--format', 'parsable' ],
+		);
 
-	open my $fh, '-|', $yamllint, '--format', 'parsable', $file
-		or BAIL_OUT("cannot run yamllint: $!");
+	my( $linter, $path );
+	LINTER: foreach my $name ( qw(ryl yamllint) ) {
+		( $path ) = grep { -x }
+			map { File::Spec->catfile( $_, $name ) } File::Spec->path;
+		if( $path ) { $linter = $name; last LINTER }
+		}
+	ok $linter, 'ryl or yamllint is installed' or return;
+
+	open my $fh, '-|', $path, @{ $command{$linter} }, $file
+		or BAIL_OUT("cannot run $linter: $!");
 	my @out = <$fh>;
 	close $fh;
-	is $? >> 8, 0, "$file passes yamllint" or diag @out;
+	is $? >> 8, 0, "$file passes $linter" or diag @out;
 	};
 
 my $data = eval {
