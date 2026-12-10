@@ -1,9 +1,7 @@
 # How the Perl concordance site was built
 
-This is the history of the work, from the first data file on
-2026-12-02 to the site as it stands on 2026-12-10. It follows the git
-history, so each step names the commits it covers. Almost every
-commit was written with Claude, as the `Co-Authored-By` lines show.
+This is the order in which the concordance and its site came
+together, from the first data file to the site as it is now.
 
 ## The idea
 
@@ -27,9 +25,12 @@ The design is in [design.md](design.md). The main decisions:
   `Makefile` or `Changes` describes what the name means in a Perl
   context.
 
-## Step 1: the first data (2026-12-02)
+## 1. The first data
 
-Commit `2e30b3f` started the project with:
+The project started with a list of names drawn from Claude's
+training data: what it already knew about Perl distributions, build
+trees, and CPAN tools. None of it was checked against a source at
+this point. The first version held:
 
 - `files.yml`, 73 names from distributions, build trees, CPAN client
   directories, and CPAN mirrors.
@@ -38,143 +39,120 @@ Commit `2e30b3f` started the project with:
   a `.yamllint` config.
 - The design and two plans in `docs/`.
 
-## Step 2: filling in the data, one tool at a time (2026-12-02)
+## 2. Filling in the data, one tool at a time
 
-Most of the first day went to adding entries tool by tool. Each
-commit covers one tool or family. The details come from that tool's
-own source or documentation: the installed modules, or the source on
-GitHub when it wasn't installed. When a source couldn't be read, the
-entry says so instead of guessing. Cursor's docs are one example.
+Next came entries for one tool or family at a time. From here on, the
+details come from that tool's own source or documentation: the
+installed modules, or the source on GitHub when it wasn't installed. When a source
+couldn't be read, the entry says so instead of guessing. Cursor's
+docs are one example.
 
-The order of the work:
+The tools came in this order:
 
-1. **Authoring tools**: Dist::Zilla and Minilla (`70d7937`),
-   Module::Install (`0f64aec`), Module::Build (`dac7a57`), and more
-   ExtUtils::MakeMaker files (`40bed1c`).
+1. **Authoring tools**: Dist::Zilla and Minilla, Module::Install,
+   Module::Build, and more ExtUtils::MakeMaker files.
 2. **MakeMaker on VMS**: `pm_to_blib.ts`, `Descrip.MMS`,
-   `Descrip.MMS_old`, and `Makeaperl.MMS`, from ExtUtils::MM_VMS
-   (`c9b073a`, `bf5637d`, `65b278c`).
-3. **Installers and local libraries**: Carton (`ef2f83e`), local::lib
-   (`0316827`), cpanm (`0ffa495`), CPAN.pm (`09c0b8d`), and
-   CPAN::Reporter (`5c51d14`). `metabase_id.json` holds a secret, so
-   its entry says never to commit it. The Carton commit also brought
-   in the large scan of environment variables in `environment.yml`.
-4. **Perl version managers**: perlbrew (`ba32aca`), plenv
-   (`6af7b13`), and perl-build (`27c3f84`).
+   `Descrip.MMS_old`, and `Makeaperl.MMS`, from ExtUtils::MM_VMS.
+3. **Installers and local libraries**: Carton, local::lib, cpanm,
+   CPAN.pm, and CPAN::Reporter. `metabase_id.json` holds a secret, so
+   its entry says never to commit it. A large scan of environment
+   variables also filled out `environment.yml` at this point.
+4. **Perl version managers**: perlbrew, plenv, and perl-build.
 5. **cpm and change logs**: App::cpm's files, plus the change-log
-   names MetaCPAN and the CPANTS `has_changelog` check accept
-   (`9987adb`, `b00b1bf`).
+   names MetaCPAN and the CPANTS `has_changelog` check accept.
 6. **READMEs and AI agent files**: the README names CPANTS accepts,
    and the instruction files for AI coding agents, such as
-   `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, and `rules/` (`f0a9d5e`,
-   `9ef9f90`).
-7. **Code quality tools**: Perl::Tidy and Perl::Critic (`b04b5c5`),
-   Test::Perl::Critic and tidyall (`030f53d`).
-8. **Coverage and profiling**: Devel::Cover and Devel::NYTProf
-   (`6becb8b`).
-9. **Testing tools**: Test::Pod and Test::Pod::Coverage (`bf87822`),
-   prove (`d60e9a1`), Test2::Harness's yath (`ac8a013`), and
-   Test::Spelling with Dist::Zilla's Test::PodSpelling (`a96b1d5`,
-   `754344d`).
-10. **Pod::Weaver** (`6f69645`): it writes no files, so `weaver.ini`
-    got notes on how the file is found instead of new entries.
+   `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, and `rules/`.
+7. **Code quality tools**: Perl::Tidy and Perl::Critic, then
+   Test::Perl::Critic and tidyall.
+8. **Coverage and profiling**: Devel::Cover and Devel::NYTProf.
+9. **Testing tools**: Test::Pod and Test::Pod::Coverage, prove,
+   Test2::Harness's yath, and Test::Spelling with Dist::Zilla's
+   Test::PodSpelling.
+10. **Pod::Weaver**: it writes no files, so `weaver.ini` got notes on
+    how the file is found instead of new entries.
 
-The day ended with a cleanup (`77115b2`): 49 environment variables
-from the scan were dropped because only test files read them and no
-module sets them.
+Then came a cleanup: 49 environment variables from the scan were
+dropped because only test files read them and no module sets them.
 
-## Step 3: a lookup tool (2026-12-03)
+## 3. A lookup tool
 
-`bin/envvar` (`58db033`) prints the `environment.yml` entries whose
-names match the given patterns, one line each or as JSON with
-`--json`.
+`bin/envvar` prints the `environment.yml` entries whose names match
+the given patterns, one line each or as JSON with `--json`.
 
-## Step 4: toward a web page (2026-12-09)
+## 4. The web site
 
-- Module::Starter's `~/.module-starter/config` joined the data
-  (`b707c71`).
 - GitHub's starter Pages workflow, `static.yml`, was added from the
-  GitHub interface (`9202e29`). It was removed later (Step 8).
-- `bin/dictionary` (`cb91620`) prints `files.yml` as one Markdown
-  page: a letter index, then a section per letter. It ignores leading
-  punctuation when alphabetizing, so `.perltidyrc` files under P.
-- The design and plan for a GitHub Pages site (`3a6d8e3`), in
+  GitHub interface. It was removed later (step 6).
+- The design and plan for a GitHub Pages site, in
   [the spec](superpowers/specs/2026-12-09-github-pages-design.md) and
   [the plan](superpowers/plans/2026-12-09-github-pages.md).
 
 The site design chose to generate the pages in GitHub Actions. The
-alternatives were committing built pages to a `gh-pages` branch,
-which only updates when someone remembers to rebuild, and
-hand-written HTML, which drifts from the YAML. The site would have
-three pages: a landing page, the environment variables, and the file
-names. Each entry would have its own anchor, so a link such as
-`files.html#META.json` goes straight to it.
+alternative, hand-written HTML, would drift from the YAML. The site
+would have three pages: a landing page, the environment variables,
+and the file names. Each entry would have its own anchor, so a link
+such as `files.html#META.json` goes straight to it.
 
-## Step 5: building and publishing the site (2026-12-10)
-
-- `bin/build-site` (`7ebebcc`) reads both YAML files and writes the
-  three Bootstrap 5 pages into `_site/`. `xt/build-site.t` tests it.
-- `.github/workflows/pages.yml` (`714a074`) builds the site on every
-  push to `master` and deploys it to GitHub Pages. `_site/` went into
+- `bin/build-site` reads both YAML files and writes the three
+  Bootstrap 5 pages into `_site/`. `xt/build-site.t` tests it.
+- `.github/workflows/pages.yml` builds the site on every push to
+  `master` and deploys it to GitHub Pages. `_site/` went into
   `.gitignore`.
 
-## Step 6: the look of the site (2026-12-10)
+Then came small changes to the look, each with a test in
+`xt/build-site.t`:
 
-Small changes, each with a test in `xt/build-site.t`:
+- A link to the repository from the landing page.
+- A "Contribute on GitHub" corner ribbon on every page, colored with
+  an indigo gradient.
+- A navbar in indigo's complementary color.
+- A light and dark mode toggle.
 
-- A link to the repository from the landing page (`54bdb9e`).
-- A "Contribute on GitHub" corner ribbon on every page (`31f8e36`),
-  colored with an indigo gradient (`35b78de`).
-- A navbar in indigo's complementary color (`1c613bf`).
-- A light and dark mode toggle (`9f24ba3`).
+## 5. Inviting contributions
 
-## Step 7: inviting contributions (2026-12-10)
-
-- `CONTRIBUTING.md` (`f1806e4`) explains how to add or fix entries.
-  Later commits linked it to the issues page and the data files
-  (`d827344`) and pointed it at concordance.theperlreview.com
-  (`447b6d6`).
-- An issue template (`eae94e6`).
+- `CONTRIBUTING.md` explains how to add or fix entries. It was then
+  linked to the issues page and the data files, and pointed at
+  concordance.theperlreview.com.
+- An issue template.
 - Data::Rx schemas for both data files, in `schema/`, checked by
-  `xt/schema.t` (`6ba53c9`). Contributors get a clear error when an
-  entry has the wrong shape.
+  `xt/schema.t`. Contributors get a clear error when an entry has the
+  wrong shape.
 
-## Step 8: making CI check the data (2026-12-10)
+## 6. Making CI check the data
 
 The goal was that bad data never reaches the site, and that pull
 requests get checked before they are merged.
 
 1. The Pages workflow runs the `xt/` tests, and a failing test stops
    the deploy. CPAN modules are installed into `~/perl5` and cached,
-   keyed on the perl version and the module list (`7c52777`).
+   keyed on the perl version and the module list.
 2. The caches are saved right after installing, so a fresh install
    is kept even when the tests fail. yamllint got its own cached
-   virtual environment (`6037352`).
-3. The module list became a standard `cpanfile` (`e44d24f`).
+   virtual environment.
+3. The module list became a standard `cpanfile`.
 4. Several tries at testing pull requests and other branches in
-   `pages.yml` (`3a35659`, `7fe23bc`, `f3b60fd`) ended in a separate
-   `check-yaml.yml` workflow for pull requests and other branches.
-   `pages.yml` went back to running only on `master` (`3c9f171`).
-5. The YAML linter moved from yamllint to ryl (`17c3983`), a prebuilt
-   binary that the workflows check against its release's SHA-256 and
-   cache. `xt/yaml-format.t` still falls back to yamllint when ryl
-   isn't installed. The config was migrated to `.ryl.toml`
-   (`379db3b`).
-6. GitHub's starter `static.yml` was removed (`1758fd5`). It deployed
-   the raw repository and raced `pages.yml`.
-7. `cpanfile` now lists every module that `bin/` and `xt/` use
-   (`398c2e1`). The workflows always run cpanm, so a restored cache
-   still picks up new modules (`dd60b22`).
+   `pages.yml` ended in a separate `check-yaml.yml` workflow for pull
+   requests and other branches. `pages.yml` went back to running only
+   on `master`.
+5. The YAML linter moved from yamllint to ryl, a prebuilt binary that
+   the workflows check against its release's SHA-256 and cache.
+   `xt/yaml-format.t` still falls back to yamllint when ryl isn't
+   installed. The config was migrated to `.ryl.toml`.
+6. GitHub's starter `static.yml` was removed. It deployed the raw
+   repository and raced `pages.yml`.
+7. `cpanfile` now lists every module that `bin/` and `xt/` use. The
+   workflows always run cpanm, so a restored cache still picks up new
+   modules.
 8. The workflows' actions were updated to releases that run on
-   Node 24 (`704ac24`).
+   Node 24.
 
-## Step 9: easier browsing (2026-12-10)
+## 7. Easier browsing
 
-- A jump bar of first characters at the top of each list page
-  (`9430304`).
-- Module names in `read_by`, `set_by`, and `made_by` link to MetaCPAN
-  (`3d19c81`). Names with `::` always link. Single-word names link
-  only when they appear on a short list of known modules.
+- A jump bar of first characters at the top of each list page.
+- Module names in `read_by`, `set_by`, and `made_by` link to
+  MetaCPAN. Names with `::` always link. Single-word names link only
+  when they appear on a short list of known modules.
 
 ## Where it stands
 
