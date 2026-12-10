@@ -1,0 +1,38 @@
+---
+# Data::Rx schema for one entry in files.yml. See CONTRIBUTING.md.
+#
+# Rules Rx can't express stay in xt/yaml-format.t: generated and
+# either entries need made_by, vcs varies needs notes, entries are
+# sorted, and related names exist.
+type: //rec
+required:
+  name: //str
+  origin:
+    type: //any
+    of:
+      - {type: //str, value: hand-written}
+      - {type: //str, value: generated}
+      - {type: //str, value: either}
+  vcs:
+    type: //any
+    of:
+      - {type: //str, value: tracked}
+      - {type: //str, value: ignored}
+      - {type: //str, value: varies}
+  summary: //str
+optional:
+  made_by:
+    type: //arr
+    length: {min: 1}
+    contents:
+      type: //rec
+      required:
+        tool: //str
+      optional:
+        file: //str
+        command: //str
+        docs: //str
+  read_by: {type: //arr, contents: //str}
+  related: {type: //arr, contents: //str}
+  notes: //str
+  location: {type: //arr, contents: //str}

@@ -1,0 +1,29 @@
+---
+# Data::Rx schema for one entry in environment.yml. See CONTRIBUTING.md.
+type: //rec
+required:
+  name: //str
+  language:
+    type: //arr
+    length: {min: 1}
+    contents:
+      type: //any
+      of:
+        - {type: //str, value: perl}
+        - {type: //str, value: bash}
+        - {type: //str, value: zsh}
+        - {type: //str, value: fish}
+        - {type: //str, value: csh}
+        - {type: //str, value: tcsh}
+        - {type: //str, value: curl}
+        - {type: //str, value: wget}
+        - {type: //str, value: git}
+        - {type: //str, value: gh}
+        - {type: //str, value: posix}
+  summary: //str
+optional:
+  read_by: {type: //arr, contents: //str}
+  set_by: {type: //arr, contents: //str}
+  docs: //str
+  related: {type: //arr, contents: //str}
+  notes: //str

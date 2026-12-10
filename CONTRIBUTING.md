@@ -98,15 +98,19 @@ Example:
 ## Checking your change
 
 The tests in `xt/` check the YAML and the site generator. They need
-`YAML::PP` and `YAML::XS` from CPAN, and `yamllint`:
+`Data::Rx`, `YAML::PP`, and `YAML::XS` from CPAN, and `yamllint`:
 
 ```bash
 prove xt/
 ```
 
-`xt/yaml-format.t` checks the format and rules of `files.yml`.
-Nothing checks `environment.yml` automatically yet, so follow its
-rules by hand.
+`xt/schema.t` checks every entry in both files against the
+[Data::Rx](https://metacpan.org/pod/Data::Rx) schemas in
+[`schema/`](schema/): the required and optional fields, their types,
+and the allowed values. `xt/yaml-format.t` checks the rules for
+`files.yml` that a schema can't express, such as sort order and
+`related` names that exist. Those rules aren't checked for
+`environment.yml` yet, so follow them by hand.
 
 To see the website with your change, build it and open
 `_site/index.html` in a browser:
