@@ -3,7 +3,7 @@
 This project is a concordance of the environment variables and file
 names that perl and the CPAN toolchain read, write, or leave behind.
 The data lives in two hand-edited YAML files, and the website at
-https://briandfoy.github.io/perl-concordance/ is generated from them.
+https://concordance.theperlreview.com/ is generated from them.
 
 Corrections, new entries, and better links are all welcome.
 
