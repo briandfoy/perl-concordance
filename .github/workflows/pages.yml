@@ -22,11 +22,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install YAML::PP
+      - name: Find the perl version
+        id: perl
+        run: echo "version=$(perl -e 'print $^V')" >> "$GITHUB_OUTPUT"
+      - name: Restore the CPAN modules
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/perl5
+          key: >-
+            perl5-${{ runner.os }}-${{ steps.perl.outputs.version }}-${{
+            hashFiles('cpanmodules') }}
+      - name: Install the CPAN modules
+        if: steps.cache.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y cpanminus
-          sudo cpanm --notest YAML::PP
+          xargs cpanm --notest --local-lib "$HOME/perl5" < cpanmodules
+      - name: Use the CPAN modules
+        run: echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+      - name: Install yamllint
+        run: command -v yamllint || pipx install yamllint
+      - name: Run the tests
+        run: prove xt/
       - name: Build the site
         run: perl bin/build-site --output _site
       - uses: actions/upload-pages-artifact@v3

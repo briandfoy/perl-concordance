@@ -98,7 +98,12 @@ Example:
 ## Checking your change
 
 The tests in `xt/` check the YAML and the site generator. They need
-`Data::Rx`, `YAML::PP`, and `YAML::XS` from CPAN, and `yamllint`:
+the CPAN modules listed in [`cpanmodules`](cpanmodules), and
+`yamllint`:
+
+```bash
+xargs cpanm < cpanmodules
+```
 
 ```bash
 prove xt/
