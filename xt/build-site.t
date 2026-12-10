@@ -60,6 +60,10 @@ subtest 'every page' => sub {
 			"$name: GitHub ribbon";
 		like $p, qr/linear-gradient\(90deg, #3d0a91, #8540f5\)/,
 			"$name: ribbon indigo gradient";
+		like $p, qr/<nav class="navbar[^"]*\bsite-header\b/,
+			"$name: navbar has site-header class";
+		like $p, qr/\.site-header\s*\{\s*background-color: #e6f6cb;/,
+			"$name: navbar complementary color";
 		}
 	};
 

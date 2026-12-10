@@ -126,6 +126,9 @@ sub page {
 	<title>$title</title>
 	<link rel="stylesheet" href="$bootstrap/css/bootstrap.min.css">
 	<style>
+	.site-header {
+		background-color: #e6f6cb; border-bottom: 1px solid #c5e09a;
+		}
 	.gh-ribbon {
 		position: absolute; top: 0; right: 0; z-index: 1030;
 		width: 150px; height: 150px; overflow: hidden; pointer-events: none;
@@ -146,7 +149,7 @@ sub page {
 </head>
 <body>
 <div class="gh-ribbon"><a href="$repo">Contribute on GitHub</a></div>
-<nav class="navbar navbar-expand-md bg-body-tertiary mb-4">
+<nav class="navbar navbar-expand-md site-header mb-4">
 	<div class="container">
 		<a class="navbar-brand" href="index.html">Perl concordance</a>
 		<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
