@@ -58,6 +58,8 @@ subtest 'every page' => sub {
 		like $p, qr{href="index\.html"}, "$name: links home";
 		like $p, qr{<div class="gh-ribbon"><a href="https://github\.com/briandfoy/perl-concordance">Contribute on GitHub</a></div>},
 			"$name: GitHub ribbon";
+		like $p, qr/linear-gradient\(90deg, #3d0a91, #8540f5\)/,
+			"$name: ribbon indigo gradient";
 		}
 	};
 
