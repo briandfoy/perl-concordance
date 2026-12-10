@@ -165,6 +165,8 @@ sub page {
 		background: linear-gradient(90deg, #520dc2, #a370f7);
 		}
 	\@media (max-width: 767.98px) { .gh-ribbon { display: none; } }
+	#filter::placeholder { color: #adb5bd; }
+	.filter-tip { --bs-tooltip-max-width: 24rem; }
 	</style>
 </head>
 <body>
@@ -277,8 +279,13 @@ sub entries_html {
 			? qq(<dl class="row">\n) . join( "\n", @rows ) . "\n</dl>\n"
 			: '';
 
+		# The values the filter box searches, one per line.
+		my $data = join '', map {
+			' data-' . $_ . '="' . html( join "\n", field_values( $e, $_ ) ) . '"'
+			} @$fields, 'module';
+
 		push @sections,
-			qq(<section class="mb-4"$anchor>\n) .
+			qq(<section class="mb-4" data-letter=") . html($letter) . qq("$data$anchor>\n) .
 			qq(<h2 class="h4" id="$name"><code>$name</code></h2>\n) .
 			qq(<p>) . html( $e->{summary} ) . qq(</p>\n) .
 			$dl .
@@ -288,14 +295,187 @@ sub entries_html {
 	my $bar = join "\n", map {
 		my $text = html($_);
 		my $href = html( frag($_) );
-		qq(\t<li class="page-item"><a class="page-link" href="#letter-$href">$text</a></li>);
+		qq(\t<li class="page-item" data-letter="$text"><a class="page-link" href="#letter-$href">$text</a></li>);
 		} @letters;
 
 	return
+		filter_html($fields) .
 		qq(<nav aria-label="Jump to" class="mb-4">\n) .
 		qq(<ul class="pagination pagination-sm flex-wrap">\n$bar\n</ul>\n) .
 		qq(</nav>\n) .
-		join "\n", @sections;
+		join( "\n", @sections ) . "\n" .
+		filter_script();
+	}
+
+sub field_values {
+	my( $e, $field ) = @_;
+
+	if( $field eq 'module' ) {
+		my @names = map { field_values( $e, $_ ) } qw(read_by set_by);
+		push @names, map { $_->{tool} // () }
+			grep { ref $_ eq 'HASH' } field_values_raw( $e->{made_by} );
+		return grep { is_module($_) } @names;
+		}
+
+	return map {
+		ref $_ eq 'HASH'
+			? ( map { $_ // () } @$_{qw(tool file command docs)} )
+			: $_
+		} field_values_raw( $e->{$field} );
+	}
+
+sub field_values_raw {
+	my( $value ) = @_;
+	return ()      unless defined $value;
+	return @$value if ref $value eq 'ARRAY';
+	return $value;
+	}
+
+sub filter_html {
+	my( $fields ) = @_;
+	my @names = ( 'name', @$fields, 'module' );
+	my $list  = join ', ', map { "<code>$_</code>" } @names;
+
+	my $tip = html( <<'TIP' );
+<div class="text-start">
+<code>^PERL5</code> the name matches a pattern<br>
+<code>read_by:cpanm</code> any value of a field matches<br>
+<code>language:bash,zsh</code> commas separate alternatives<br>
+<code>read_by:</code> the entry has that field<br>
+Separate terms with spaces; an entry must match all of them.
+Patterns are case-insensitive JavaScript regular expressions;
+one that does not compile matches as plain text.
+</div>
+TIP
+
+	return <<"HTML";
+<div class="mb-3">
+	<label for="filter" class="form-label">Filter</label>
+	<button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" data-bs-toggle="tooltip" data-bs-html="true" data-bs-custom-class="filter-tip" data-bs-placement="right" aria-label="Search syntax" title="$tip">?</button>
+	<input type="search" id="filter" class="form-control" placeholder="^PERL5 read_by:cpanm,cpan" autocomplete="off" aria-describedby="filter-help" data-fields="@names">
+	<div id="filter-help" class="form-text">
+		Fields: $list.
+		<span id="filter-count"></span>
+	</div>
+</div>
+HTML
+	}
+
+sub filter_script {
+	return <<'HTML';
+<script>
+(function () {
+	var input    = document.getElementById('filter');
+	var count    = document.getElementById('filter-count');
+	var sections = Array.prototype.slice.call(
+		document.querySelectorAll('section[data-letter]') );
+	var items    = document.querySelectorAll('.page-item[data-letter]');
+	var fields   = input.dataset.fields.split(' ');
+
+	function matcher (q) {
+		if (q === '') return function () { return true; };
+		try {
+			var re = new RegExp(q, 'i');
+			return function (s) { return re.test(s); };
+		}
+		catch (e) {
+			q = q.toLowerCase();
+			return function (s) { return s.toLowerCase().indexOf(q) !== -1; };
+		}
+	}
+
+	// "^PERL5 read_by:cpanm,cpan" is two terms: a name pattern, and
+	// read_by values matching either cpanm or cpan.
+	function parse (q) {
+		return q.split(/\s+/).filter(Boolean).map(function (term) {
+			var i = term.indexOf(':'), field = 'name', pattern = term;
+			if (i > 0 && fields.indexOf(term.slice(0, i).toLowerCase()) !== -1) {
+				field   = term.slice(0, i).toLowerCase();
+				pattern = term.slice(i + 1);
+			}
+			return {
+				field: field,
+				tests: pattern.split(',').filter(Boolean).map(matcher)
+			};
+		});
+	}
+
+	function values (s, field) {
+		if (field === 'name') return [ s.querySelector('h2').id ];
+		var v = s.dataset[field];
+		return v ? v.split('\n') : [];
+	}
+
+	// An empty pattern, as in "read_by:", matches any entry with that field.
+	function matches (s, terms) {
+		return terms.every(function (t) {
+			var vs = values(s, t.field);
+			if (t.tests.length === 0) return vs.length > 0;
+			return vs.some(function (v) {
+				return t.tests.some(function (test) { return test(v); });
+			});
+		});
+	}
+
+	function apply () {
+		var q = input.value, terms = parse(q), shown = 0, letters = {};
+		sections.forEach(function (s) {
+			var ok = matches(s, terms);
+			s.classList.toggle('d-none', !ok);
+			if (ok) { shown++; letters[s.dataset.letter] = true; }
+		});
+		items.forEach(function (li) {
+			var off = !letters[li.dataset.letter];
+			li.classList.toggle('disabled', off);
+			var a = li.querySelector('a');
+			if (off) { a.setAttribute('aria-disabled', 'true'); a.tabIndex = -1; }
+			else     { a.removeAttribute('aria-disabled'); a.removeAttribute('tabindex'); }
+		});
+		count.textContent = q === '' ? '' : shown + ' of ' + sections.length + ' shown.';
+
+		var url = new URL(location.href);
+		if (q === '') url.searchParams.delete('q');
+		else          url.searchParams.set('q', q);
+		history.replaceState(null, '', url);
+	}
+
+	// A letter's anchor is on its first entry, which the filter may hide.
+	items.forEach(function (li) {
+		li.querySelector('a').addEventListener('click', function (e) {
+			var first = sections.filter(function (s) {
+				return s.dataset.letter === li.dataset.letter
+					&& !s.classList.contains('d-none');
+			})[0];
+			if (first) { e.preventDefault(); first.scrollIntoView(); }
+		});
+	});
+
+	// Following a link to a hidden entry clears the filter.
+	function reveal () {
+		var id = decodeURIComponent(location.hash.slice(1));
+		var target = id && document.getElementById(id);
+		if (target && target.closest('section.d-none')) {
+			input.value = '';
+			apply();
+			target.scrollIntoView();
+		}
+	}
+
+	// Bootstrap's script loads after the page body.
+	window.addEventListener('DOMContentLoaded', function () {
+		document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+			new bootstrap.Tooltip(el);
+		});
+	});
+
+	input.value = new URLSearchParams(location.search).get('q') || '';
+	input.addEventListener('input', apply);
+	window.addEventListener('hashchange', reveal);
+	apply();
+	reveal();
+})();
+</script>
+HTML
 	}
 
 sub field_html {
@@ -341,9 +521,14 @@ sub made_by_html {
 sub name_html {
 	my( $name ) = @_;
 	my $text = html($name);
-	return $text unless $name =~ /\A[A-Za-z_]\w*(?:::\w+)+\z/
-		or $single_word_modules{$name};
+	return $text unless is_module($name);
 	return qq(<a href="$metacpan/) . html($name) . qq(">$text</a>);
+	}
+
+sub is_module {
+	my( $name ) = @_;
+	return $name =~ /\A[A-Za-z_]\w*(?:::\w+)+\z/
+		|| $single_word_modules{$name};
 	}
 
 sub link_html {

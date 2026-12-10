@@ -99,6 +99,22 @@ subtest 'environment.html' => sub {
 	unlike $p, qr{metacpan\.org/pod/(?:perl|cpanm)"}, 'tools are not linked';
 	unlike $p, qr{metacpan\.org/pod/Test::HTTP::cookie-server},
 		'names that are not valid package names are not linked';
+	like   $p, qr{<input type="search" id="filter"}, 'filter input';
+	like   $p, qr{id="filter".*aria-label="Jump to"}s, 'filter before jump bar';
+	like   $p, qr{<li class="page-item" data-letter="P">}, 'jump item letter';
+	like   $p, qr{<section [^>]*data-letter="P"[^>]*>\s*<h2[^>]*id="PERL5LIB"},
+		'section letter';
+	like   $p, qr{new RegExp\(q, 'i'\)}, 'filter uses a regex';
+	like   $p, qr{searchParams\.set\('q', q\)}, 'filter kept in ?q=';
+	like   $p, qr{data-fields="name language read_by set_by docs related notes module"},
+		'filter fields';
+	like   $p, qr{data-read_by="perl\nDBI\ncpanm\nTest::HTTP::cookie-server"},
+		'read_by values';
+	like   $p, qr{data-module="DBI\nlocal::lib"}, 'module values';
+	like   $p, qr{data-related="PERL5LIB\nNOPE"}, 'related values';
+	like   $p, qr{<button[^>]*data-bs-toggle="tooltip"[^>]*aria-label="Search syntax"[^>]*title="[^"]*&lt;code&gt;read_by:cpanm&lt;/code&gt;},
+		'syntax tooltip, escaped';
+	like   $p, qr{new bootstrap\.Tooltip\(el\)}, 'tooltip initialized';
 	};
 
 subtest 'files.html' => sub {
@@ -113,6 +129,9 @@ subtest 'files.html' => sub {
 	like   $p, qr{href="#letter-\.">\.</a>}, 'jump link for .';
 	like   $p, qr{href="#letter-B">B</a>}, 'jump link for b, uppercased';
 	like   $p, qr{id="letter-B".*id="blib/"}s, 'B anchor before blib/';
+	like   $p, qr{data-made_by="Module::AutoInstall\nperl Makefile\.PL"},
+		'made_by values';
+	like   $p, qr{data-module="Module::AutoInstall"}, 'made_by tool is a module';
 	my @bars = $p =~ /aria-label="Jump to"/g;
 	is scalar @bars, 1, 'one jump bar';
 	};
@@ -120,6 +139,8 @@ subtest 'files.html' => sub {
 subtest 'no jump bar on index.html' => sub {
 	unlike $page{'index.html'} // '', qr/aria-label="Jump to"/,
 		'index has no jump bar';
+	unlike $page{'index.html'} // '', qr/id="filter"/,
+		'index has no filter';
 	};
 
 subtest 'index.html' => sub {
