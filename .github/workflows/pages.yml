@@ -40,11 +40,14 @@ jobs:
           key: >-
             perl5-${{ runner.os }}-${{ steps.versions.outputs.perl }}-${{
             hashFiles('cpanfile') }}
+      # Always run cpanm: with a restored cache it only checks that
+      # every module in cpanfile is there and installs what's missing.
       - name: Install the CPAN modules
-        if: steps.perl5-cache.outputs.cache-hit != 'true'
         run: |
-          sudo apt-get update
-          sudo apt-get install -y cpanminus
+          if ! command -v cpanm > /dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y cpanminus
+          fi
           cpanm --notest --local-lib "$HOME/perl5" --installdeps .
       - name: Save the CPAN modules
         if: steps.perl5-cache.outputs.cache-hit != 'true'
