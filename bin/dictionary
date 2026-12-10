@@ -1,0 +1,220 @@
+#!/usr/bin/env perl
+use strict;
+use warnings;
+
+=head1 NAME
+
+dictionary - make a dictionary-style Markdown page from files.yml
+
+=head1 SYNOPSIS
+
+	dictionary [--file FILE] > dictionary.md
+
+=head1 DESCRIPTION
+
+Reads the entries in F<files.yml> and prints a Markdown page that
+reads like a dictionary: an index of letters, then one section per
+letter, with a headword for each name. Leading punctuation, such as
+a dot, doesn't count for alphabetizing, so F<.cpan/> files under C.
+
+Each headword shows how the file is made, whether it is usually
+committed, and where it is found, then its summary, what makes and
+reads it, links to related names, and the notes.
+
+=head1 OPTIONS
+
+=over 4
+
+=item --file FILE
+
+Read FILE instead of the F<files.yml> next to this program's
+directory.
+
+=item --help
+
+Show this documentation.
+
+=back
+
+=cut
+
+use File::Basename qw(dirname);
+use File::Spec;
+use FindBin;
+use Getopt::Long qw(GetOptions);
+use YAML::PP;
+
+my $file = File::Spec->catfile( dirname($FindBin::RealBin), 'files.yml' );
+
+GetOptions(
+	'file=s' => \$file,
+	'help'   => sub { usage(0) },
+	) or usage(2);
+
+usage(2) if @ARGV;
+
+my $entries = YAML::PP->new( schema => ['Core'] )->load_file($file);
+
+my %origin = (
+	'hand-written' => 'written by hand',
+	'generated'    => 'generated',
+	'either'       => 'written by hand or generated',
+	);
+
+my %vcs = (
+	'tracked' => 'usually committed',
+	'ignored' => 'not committed',
+	'varies'  => 'sometimes committed',
+	);
+
+my @sorted = sort {
+	sort_key($a->{name}) cmp sort_key($b->{name})
+		or
+	$a->{name} cmp $b->{name}
+	} @$entries;
+
+my %anchor = make_anchors(@sorted);
+
+my( @letters, %by_letter );
+foreach my $e ( @sorted ) {
+	my $letter = letter_for( $e->{name} );
+	push @letters, $letter unless exists $by_letter{$letter};
+	push @{ $by_letter{$letter} }, $e;
+	}
+
+my @out;
+push @out,
+	'# Perl File Names',
+	'',
+	'What a file or directory name means when you find it in a Perl',
+	'distribution, a checkout, a build, or your home directory, and',
+	'what made it. ' . scalar(@sorted) . ' names.',
+	'',
+	join( ' · ', map { "[$_](#" . letter_anchor($_) . ')' } @letters ),
+	'';
+
+foreach my $letter ( @letters ) {
+	push @out,
+		qq(<a id="@{[ letter_anchor($letter) ]}"></a>),
+		'',
+		"## $letter",
+		'';
+
+	push @out, entry($_) foreach @{ $by_letter{$letter} };
+	}
+
+my $text = join "\n", @out;
+$text =~ s/\n{3,}/\n\n/g;
+$text =~ s/\n*\z/\n/;
+print $text;
+
+sub entry {
+	my( $e ) = @_;
+	my @lines;
+
+	push @lines,
+		qq(<a id="$anchor{ $e->{name} }"></a>),
+		'',
+		"### `$e->{name}`",
+		'';
+
+	my @labels = (
+		$origin{ $e->{origin} } // $e->{origin},
+		$vcs{ $e->{vcs} } // $e->{vcs},
+		);
+	if( my $where = $e->{location} ) {
+		push @labels, 'found in ' . join ', ', map { "`$_`" } @$where;
+		}
+	push @lines, '*' . join( ' · ', @labels ) . '*', '';
+
+	push @lines, escape( flatten( $e->{summary} ) ), '';
+
+	my @items;
+	if( my $makers = $e->{made_by} ) {
+		push @items, '**Made by:** ' . join '; ', map { maker($_) } @$makers;
+		}
+	if( my $readers = $e->{read_by} ) {
+		push @items, '**Read by:** ' . join ', ', map { escape($_) } @$readers;
+		}
+	if( my $related = $e->{related} ) {
+		push @items, '**See also:** ' . join ', ',
+			map { exists $anchor{$_} ? "[`$_`](#$anchor{$_})" : "`$_`" }
+			@$related;
+		}
+	push @lines, ( map { "- $_" } @items ), '' if @items;
+
+	if( defined $e->{notes} ) {
+		push @lines, escape( flatten( $e->{notes} ) ), '';
+		}
+
+	return @lines;
+	}
+
+sub maker {
+	my( $m ) = @_;
+	my $tool = escape( $m->{tool} );
+	$tool = "[$tool]($m->{docs})" if $m->{docs};
+
+	my $text = defined $m->{command} ? "`$m->{command}` ($tool)" : $tool;
+	$text .= ", from `$m->{file}`" if defined $m->{file};
+	return $text;
+	}
+
+sub sort_key {
+	my( $name ) = @_;
+	( my $key = lc $name ) =~ s/\A[^a-z0-9]+//;
+	return $key;
+	}
+
+sub letter_for {
+	my( $name ) = @_;
+	my $key = sort_key($name);
+	return '0–9' if $key =~ /\A\d/;
+	return uc substr $key, 0, 1;
+	}
+
+sub letter_anchor {
+	my( $letter ) = @_;
+	return $letter eq '0–9' ? 'letter-digits' : 'letter-' . lc $letter;
+	}
+
+# Names that differ only in case, such as CHANGES and Changes, would
+# get the same anchor, so later ones get a number.
+sub make_anchors {
+	my %seen;
+	my %anchor;
+	foreach my $e ( @_ ) {
+		( my $base = lc $e->{name} ) =~ s/[^a-z0-9]+/-/g;
+		$base =~ s/\A-+|-+\z//g;
+		$base = "name-$base";
+		my $id = $base;
+		$id = $base . '-' . ++$seen{$base} while exists $anchor{_used}{$id};
+		$anchor{_used}{$id} = 1;
+		$anchor{ $e->{name} } = $id;
+		}
+	delete $anchor{_used};
+	return %anchor;
+	}
+
+sub flatten {
+	my( $text ) = @_;
+	$text //= '';
+	$text =~ s/\s+/ /g;
+	$text =~ s/\A | \z//g;
+	return $text;
+	}
+
+sub escape {
+	my( $text ) = @_;
+	$text =~ s/([\\`*_\[\]<>|])/\\$1/g;
+	return $text;
+	}
+
+sub usage {
+	my( $exit ) = @_;
+	require Pod::Usage;
+	Pod::Usage::pod2usage(
+		-exitval => $exit,
+		-verbose => $exit ? 0 : 2,
+		);
+	}
