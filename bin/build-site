@@ -124,10 +124,20 @@ sub page {
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>$title</title>
+	<script>
+	(function () {
+		var theme = localStorage.getItem('theme')
+			|| ( matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light' );
+		document.documentElement.setAttribute('data-bs-theme', theme);
+	})();
+	</script>
 	<link rel="stylesheet" href="$bootstrap/css/bootstrap.min.css">
 	<style>
 	.site-header {
 		background-color: #e6f6cb; border-bottom: 1px solid #c5e09a;
+		}
+	[data-bs-theme="dark"] .site-header {
+		background-color: #2c3d14; border-bottom-color: #46611f;
 		}
 	.gh-ribbon {
 		position: absolute; top: 0; right: 0; z-index: 1030;
@@ -159,6 +169,7 @@ sub page {
 			<ul class="navbar-nav">
 $links
 			</ul>
+			<button id="theme-toggle" class="btn btn-sm btn-outline-secondary ms-md-3" type="button" aria-label="Switch between light and dark mode"></button>
 		</div>
 	</div>
 </nav>
@@ -167,6 +178,23 @@ $links
 $args{body}
 </main>
 <script src="$bootstrap/js/bootstrap.bundle.min.js"></script>
+<script>
+(function () {
+	var root   = document.documentElement;
+	var button = document.getElementById('theme-toggle');
+	function label () {
+		button.textContent = root.getAttribute('data-bs-theme') === 'dark'
+			? '\\u2600 Light' : '\\u263E Dark';
+	}
+	button.addEventListener('click', function () {
+		var theme = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+		root.setAttribute('data-bs-theme', theme);
+		localStorage.setItem('theme', theme);
+		label();
+	});
+	label();
+})();
+</script>
 </body>
 </html>
 HTML

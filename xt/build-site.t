@@ -64,6 +64,12 @@ subtest 'every page' => sub {
 			"$name: navbar has site-header class";
 		like $p, qr/\.site-header\s*\{\s*background-color: #e6f6cb;/,
 			"$name: navbar complementary color";
+		like $p, qr/<button[^>]*id="theme-toggle"/,
+			"$name: theme toggle button";
+		like $p, qr/setAttribute\('data-bs-theme'/,
+			"$name: script sets Bootstrap color mode";
+		like $p, qr/\[data-bs-theme="dark"\] \.site-header\s*\{/,
+			"$name: dark navbar color";
 		}
 	};
 
