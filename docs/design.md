@@ -14,7 +14,7 @@ may be built from it later.
 - Goal: one hand-edited YAML file, one entry per exact file or
   directory name, saying what the file is, what made it, and whether
   it is usually kept in source control.
-- Non-goals for now: no web page, no command-line tool, no validation
+- Non-goals for now: no command-line tool, no validation
   script, no wildcard entries such as `*.xs`.
 - Anti-goal: claiming common names such as `Makefile` or `Changes` as
   Perl-only. Each entry describes the name's meaning in a Perl context.
