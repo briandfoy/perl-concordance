@@ -115,6 +115,8 @@ subtest 'environment.html' => sub {
 	like   $p, qr{<button[^>]*data-bs-toggle="tooltip"[^>]*aria-label="Search syntax"[^>]*title="[^"]*&lt;code&gt;read_by:cpanm&lt;/code&gt;},
 		'syntax tooltip, escaped';
 	like   $p, qr{new bootstrap\.Tooltip\(el\)}, 'tooltip initialized';
+	like   $p, qr{aria-label="Search syntax"[^>]*><svg [^>]*class="bi bi-question-circle"[^>]*aria-hidden="true"},
+		'tooltip button shows the question-circle icon';
 	};
 
 subtest 'files.html' => sub {
