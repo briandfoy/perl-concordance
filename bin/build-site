@@ -1,0 +1,280 @@
+#!/usr/bin/env perl
+use strict;
+use warnings;
+
+=head1 NAME
+
+build-site - generate the GitHub Pages site from the YAML files
+
+=head1 SYNOPSIS
+
+	build-site [--root DIR] [--output DIR]
+
+=head1 DESCRIPTION
+
+Reads F<environment.yml> and F<files.yml> and writes a small static
+site: F<index.html>, F<environment.html>, and F<files.html>. The pages
+use Bootstrap 5 from the jsDelivr CDN.
+
+=head1 OPTIONS
+
+=over 4
+
+=item --root DIR
+
+Read the YAML files from DIR instead of the directory above this
+program's directory.
+
+=item --output DIR
+
+Write the pages to DIR, creating it if needed. The default is
+F<_site>.
+
+=item --help
+
+Show this documentation.
+
+=back
+
+=cut
+
+use File::Basename qw(dirname);
+use File::Path qw(make_path);
+use File::Spec;
+use FindBin;
+use Getopt::Long qw(GetOptions);
+use YAML::PP;
+
+my $root   = dirname($FindBin::RealBin);
+my $output = '_site';
+
+GetOptions(
+	'root=s'   => \$root,
+	'output=s' => \$output,
+	'help'     => sub { usage(0) },
+	) or usage(2);
+
+my $bootstrap = 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist';
+
+my $yaml  = YAML::PP->new( schema => ['Core'] );
+my $env   = $yaml->load_file( File::Spec->catfile( $root, 'environment.yml' ) );
+my $files = $yaml->load_file( File::Spec->catfile( $root, 'files.yml' ) );
+
+make_path($output);
+
+write_page( 'index.html', page(
+	title  => 'Perl concordance',
+	active => 'index.html',
+	body   => index_body( scalar @$env, scalar @$files ),
+	) );
+
+write_page( 'environment.html', page(
+	title  => 'Environment variables',
+	active => 'environment.html',
+	body   => entries_html( $env,
+		[ qw(language read_by set_by docs related notes) ] ),
+	) );
+
+write_page( 'files.html', page(
+	title  => 'Files',
+	active => 'files.html',
+	body   => entries_html( $files,
+		[ qw(origin vcs made_by read_by location related notes) ] ),
+	) );
+
+sub html {
+	my( $text ) = @_;
+	$text //= '';
+	$text =~ s/&/&amp;/g;
+	$text =~ s/</&lt;/g;
+	$text =~ s/>/&gt;/g;
+	$text =~ s/"/&quot;/g;
+	$text =~ s/'/&#39;/g;
+	return $text;
+	}
+
+sub frag {
+	my( $text ) = @_;
+	$text =~ s{([^A-Za-z0-9._~/-])}{ sprintf '%%%02X', ord $1 }ge;
+	return $text;
+	}
+
+sub page {
+	my( %args ) = @_;
+
+	my @nav = (
+		[ 'environment.html', 'Environment variables' ],
+		[ 'files.html',       'Files' ],
+		);
+
+	my $links = join "\n", map {
+		my( $href, $label ) = @$_;
+		my $active = $href eq $args{active}
+			? ' active" aria-current="page' : '';
+		qq(\t\t\t\t<li class="nav-item"><a class="nav-link$active" href="$href">$label</a></li>);
+		} @nav;
+
+	my $title = html( $args{title} );
+
+	return <<"HTML";
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>$title</title>
+	<link rel="stylesheet" href="$bootstrap/css/bootstrap.min.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-md bg-body-tertiary mb-4">
+	<div class="container">
+		<a class="navbar-brand" href="index.html">Perl concordance</a>
+		<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
+			<span class="navbar-toggler-icon"></span>
+		</button>
+		<div class="collapse navbar-collapse" id="nav">
+			<ul class="navbar-nav">
+$links
+			</ul>
+		</div>
+	</div>
+</nav>
+<main class="container">
+<h1 class="mb-4">$title</h1>
+$args{body}
+</main>
+<script src="$bootstrap/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+HTML
+	}
+
+sub index_body {
+	my( $env_count, $files_count ) = @_;
+
+	return <<"HTML";
+<p class="lead">
+A concordance of the environment variables and file names that perl
+and the CPAN toolchain read, write, or leave behind.
+</p>
+<p>
+Each entry says what the name means, which tools use or make it, and
+where to read more. The data lives in YAML files in the repository;
+these pages are generated from them.
+</p>
+<div class="row g-4">
+	<div class="col-md-6">
+		<div class="card h-100">
+			<div class="card-body">
+				<h2 class="card-title h5"><a href="environment.html">Environment variables</a></h2>
+				<p class="card-text">$env_count variables that perl, CPAN tools, and shells read or set.</p>
+			</div>
+		</div>
+	</div>
+	<div class="col-md-6">
+		<div class="card h-100">
+			<div class="card-body">
+				<h2 class="card-title h5"><a href="files.html">Files</a></h2>
+				<p class="card-text">$files_count file and directory names found in Perl distributions and build trees.</p>
+			</div>
+		</div>
+	</div>
+</div>
+HTML
+	}
+
+sub entries_html {
+	my( $entries, $fields ) = @_;
+
+	my %known = map { $_->{name} => 1 } @$entries;
+
+	my @sections;
+	foreach my $e ( @$entries ) {
+		my $name = html( $e->{name} );
+
+		my @rows;
+		foreach my $field ( @$fields ) {
+			next unless defined $e->{$field};
+			my $value = field_html( $field, $e->{$field}, \%known );
+			next unless length $value;
+			push @rows,
+				qq(\t<dt class="col-sm-2">) . html($field) . qq(</dt>\n) .
+				qq(\t<dd class="col-sm-10">$value</dd>);
+			}
+
+		my $dl = @rows
+			? qq(<dl class="row">\n) . join( "\n", @rows ) . "\n</dl>\n"
+			: '';
+
+		push @sections,
+			qq(<section class="mb-4">\n) .
+			qq(<h2 class="h4" id="$name"><code>$name</code></h2>\n) .
+			qq(<p>) . html( $e->{summary} ) . qq(</p>\n) .
+			$dl .
+			qq(</section>);
+		}
+
+	return join "\n", @sections;
+	}
+
+sub field_html {
+	my( $field, $value, $known ) = @_;
+	my @values = ref $value eq 'ARRAY' ? @$value : ($value);
+
+	if( $field eq 'docs' ) {
+		return join ', ', map { link_html($_) } @values;
+		}
+	elsif( $field eq 'related' ) {
+		return join ', ', map {
+			$known->{$_}
+				? '<a href="#' . html( frag($_) ) . '">' . html($_) . '</a>'
+				: html($_)
+			} @values;
+		}
+	elsif( $field eq 'made_by' ) {
+		return join '<br>', grep { length } map { made_by_html($_) } @values;
+		}
+	else {
+		return join ', ', map { html($_) } @values;
+		}
+	}
+
+sub made_by_html {
+	my( $item ) = @_;
+	return html($item) unless ref $item eq 'HASH';
+
+	my @parts;
+	push @parts, html( $item->{tool} )               if defined $item->{tool};
+	push @parts, '<code>' . html( $item->{file} ) . '</code>'
+		if defined $item->{file};
+	push @parts, '<code>' . html( $item->{command} ) . '</code>'
+		if defined $item->{command};
+	push @parts, link_html( $item->{docs} )          if defined $item->{docs};
+
+	return join ' &middot; ', @parts;
+	}
+
+sub link_html {
+	my( $url ) = @_;
+	my $text = html($url);
+	return $url =~ m{\Ahttps?://}
+		? qq(<a href="$text">$text</a>)
+		: $text;
+	}
+
+sub write_page {
+	my( $name, $content ) = @_;
+	my $path = File::Spec->catfile( $output, $name );
+	open my $fh, '>:encoding(UTF-8)', $path or die "build-site: $path: $!\n";
+	print {$fh} $content;
+	close $fh or die "build-site: $path: $!\n";
+	}
+
+sub usage {
+	my( $exit ) = @_;
+	require Pod::Usage;
+	Pod::Usage::pod2usage(
+		-exitval => $exit,
+		-verbose => $exit ? 0 : 2,
+		);
+	}

@@ -1,0 +1,104 @@
+use strict;
+use warnings;
+
+use File::Spec;
+use File::Temp qw(tempdir);
+use Test::More;
+
+my $script = File::Spec->catfile( 'bin', 'build-site' );
+ok -e $script, "$script exists" or BAIL_OUT("no $script");
+
+my $tmp = tempdir( CLEANUP => 1 );
+my $out = File::Spec->catdir( $tmp, 'out' );
+
+write_file( "$tmp/environment.yml", <<'YAML' );
+- name: 'A<B&C'
+  language: [perl]
+  summary: Uses "quotes" & <tags>.
+  related: [PERL5LIB, NOPE]
+- name: PERL5LIB
+  language: [perl]
+  summary: Library path.
+  docs: https://perldoc.perl.org/perlrun
+YAML
+
+write_file( "$tmp/files.yml", <<'YAML' );
+- name: .#autoinstall.failed
+  origin: generated
+  vcs: ignored
+  summary: Failed prereqs.
+  made_by:
+    - tool: Module::AutoInstall
+      command: perl Makefile.PL
+  related: [blib/]
+- name: blib/
+  origin: generated
+  vcs: ignored
+  summary: Build library.
+  related: [.#autoinstall.failed]
+YAML
+
+is system( $^X, $script, '--root', $tmp, '--output', $out ), 0,
+	'build-site exits 0';
+
+my %page;
+foreach my $name ( qw(index.html environment.html files.html) ) {
+	my $path = File::Spec->catfile( $out, $name );
+	ok -e $path, "$name written" or next;
+	$page{$name} = read_file($path);
+	}
+
+subtest 'every page' => sub {
+	foreach my $name ( sort keys %page ) {
+		my $p = $page{$name};
+		like $p, qr/\A<!DOCTYPE html>/, "$name: doctype";
+		like $p, qr{cdn\.jsdelivr\.net/npm/bootstrap\@5}, "$name: Bootstrap 5";
+		like $p, qr{href="environment\.html"}, "$name: links environment";
+		like $p, qr{href="files\.html"}, "$name: links files";
+		like $p, qr{href="index\.html"}, "$name: links home";
+		}
+	};
+
+subtest 'environment.html' => sub {
+	my $p = $page{'environment.html'} // '';
+	like   $p, qr/A&lt;B&amp;C/, 'name escaped';
+	unlike $p, qr/A<B&C/, 'no raw name';
+	like   $p, qr/&quot;quotes&quot; &amp; &lt;tags&gt;/, 'summary escaped';
+	like   $p, qr/id="PERL5LIB"/, 'heading id';
+	like   $p, qr{<a href="#PERL5LIB">PERL5LIB</a>}, 'related link';
+	unlike $p, qr{href="#NOPE"}, 'no link to missing entry';
+	like   $p, qr/NOPE/, 'missing related name shown';
+	like   $p, qr{<a href="https://perldoc\.perl\.org/perlrun">},
+		'docs link';
+	};
+
+subtest 'files.html' => sub {
+	my $p = $page{'files.html'} // '';
+	like   $p, qr/id="\.#autoinstall\.failed"/, 'heading id is exact name';
+	like   $p, qr{href="#blib/"}, 'link to directory entry';
+	like   $p, qr{href="#\.%23autoinstall\.failed"}, 'fragment encodes #';
+	like   $p, qr/Module::AutoInstall/, 'made_by tool';
+	like   $p, qr/perl Makefile\.PL/, 'made_by command';
+	unlike $p, qr{<dt[^>]*>[^<]*</dt>\s*<dd[^>]*>\s*</dd>}, 'no empty fields';
+	};
+
+subtest 'index.html' => sub {
+	my $p = $page{'index.html'} // '';
+	like $p, qr/concordance/i, 'mentions the concordance';
+	};
+
+done_testing();
+
+sub write_file {
+	my( $path, $text ) = @_;
+	open my $fh, '>:encoding(UTF-8)', $path or die "$path: $!";
+	print {$fh} $text;
+	close $fh;
+	}
+
+sub read_file {
+	my( $path ) = @_;
+	open my $fh, '<:encoding(UTF-8)', $path or die "$path: $!";
+	local $/;
+	<$fh>;
+	}
