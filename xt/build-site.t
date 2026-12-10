@@ -19,6 +19,8 @@ write_file( "$tmp/environment.yml", <<'YAML' );
 - name: PERL5LIB
   language: [perl]
   summary: Library path.
+  read_by: [perl, DBI, cpanm, 'Test::HTTP::cookie-server']
+  set_by: [local::lib]
   docs: https://perldoc.perl.org/perlrun
 YAML
 
@@ -90,6 +92,13 @@ subtest 'environment.html' => sub {
 	unlike $p, qr{href="#letter-B"}, 'no jump link for an unused letter';
 	like   $p, qr{id="letter-A"}, 'anchor for A';
 	like   $p, qr{id="letter-P".*id="PERL5LIB"}s, 'P anchor before PERL5LIB';
+	like   $p, qr{<a href="https://metacpan\.org/pod/local::lib">local::lib</a>},
+		'module with :: links to MetaCPAN';
+	like   $p, qr{<a href="https://metacpan\.org/pod/DBI">DBI</a>},
+		'listed single-word module links to MetaCPAN';
+	unlike $p, qr{metacpan\.org/pod/(?:perl|cpanm)"}, 'tools are not linked';
+	unlike $p, qr{metacpan\.org/pod/Test::HTTP::cookie-server},
+		'names that are not valid package names are not linked';
 	};
 
 subtest 'files.html' => sub {
@@ -97,7 +106,8 @@ subtest 'files.html' => sub {
 	like   $p, qr/id="\.#autoinstall\.failed"/, 'heading id is exact name';
 	like   $p, qr{href="#blib/"}, 'link to directory entry';
 	like   $p, qr{href="#\.%23autoinstall\.failed"}, 'fragment encodes #';
-	like   $p, qr/Module::AutoInstall/, 'made_by tool';
+	like   $p, qr{<a href="https://metacpan\.org/pod/Module::AutoInstall">Module::AutoInstall</a>},
+		'made_by tool links to MetaCPAN';
 	like   $p, qr/perl Makefile\.PL/, 'made_by command';
 	unlike $p, qr{<dt[^>]*>[^<]*</dt>\s*<dd[^>]*>\s*</dd>}, 'no empty fields';
 	like   $p, qr{href="#letter-\.">\.</a>}, 'jump link for .';
