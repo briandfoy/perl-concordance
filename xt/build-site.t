@@ -85,6 +85,8 @@ subtest 'files.html' => sub {
 subtest 'index.html' => sub {
 	my $p = $page{'index.html'} // '';
 	like $p, qr/concordance/i, 'mentions the concordance';
+	like $p, qr{<a href="https://github\.com/briandfoy/perl-concordance">},
+		'links the repository';
 	};
 
 done_testing();

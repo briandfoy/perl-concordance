@@ -159,8 +159,9 @@ and the CPAN toolchain read, write, or leave behind.
 </p>
 <p>
 Each entry says what the name means, which tools use or make it, and
-where to read more. The data lives in YAML files in the repository;
-these pages are generated from them.
+where to read more. The data lives in YAML files in the
+<a href="https://github.com/briandfoy/perl-concordance">perl-concordance
+repository</a>; these pages are generated from them.
 </p>
 <div class="row g-4">
 	<div class="col-md-6">
