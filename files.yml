@@ -259,6 +259,19 @@
     ARCHNAME is perl's architecture name, such as darwin-2level. Carton
     reads the copy under local/ to write cpanfile.snapshot.
 
+- name: .module-starter/
+  origin: hand-written
+  vcs: ignored
+  location: [~/]
+  summary: >-
+    Module::Starter's directory for your personal defaults, holding its
+    config file.
+  read_by: [module-starter, Module::Starter]
+  related: [config]
+  notes: >-
+    The MODULE_STARTER_DIR environment variable names another directory.
+    It is never part of a repository.
+
 - name: .modulebuildrc
   origin: hand-written
   vcs: ignored
@@ -1465,6 +1478,22 @@
   notes: >-
     Optional. Use it to describe your testing setup to the authors who
     read your reports.
+
+- name: config
+  origin: hand-written
+  vcs: ignored
+  location: [~/.module-starter/]
+  summary: >-
+    Your defaults for module-starter, such as your name and email, the
+    builder, and plugins, so you don't have to give them each time.
+  read_by: [module-starter, Module::Starter]
+  related: [.module-starter/]
+  notes: >-
+    Each line is key: value, such as author: Jane Doe <jane@example.com>
+    or builder: ExtUtils::MakeMaker. The author, builder, ignores_type,
+    modules, and plugins keys take several values, separated by commas
+    or spaces. The name is common, so its location is what marks it as
+    Module::Starter's.
 
 - name: config.ini
   origin: either
