@@ -98,11 +98,11 @@ Example:
 ## Checking your change
 
 The tests in `xt/` check the YAML and the site generator. They need
-the CPAN modules listed in [`cpanmodules`](cpanmodules), and
+the CPAN modules listed in [`cpanfile`](cpanfile), and
 `yamllint`:
 
 ```bash
-xargs cpanm < cpanmodules
+cpanm --installdeps .
 ```
 
 ```bash

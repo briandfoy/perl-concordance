@@ -37,13 +37,13 @@ jobs:
           path: ~/perl5
           key: >-
             perl5-${{ runner.os }}-${{ steps.versions.outputs.perl }}-${{
-            hashFiles('cpanmodules') }}
+            hashFiles('cpanfile') }}
       - name: Install the CPAN modules
         if: steps.perl5-cache.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y cpanminus
-          xargs cpanm --notest --local-lib "$HOME/perl5" < cpanmodules
+          cpanm --notest --local-lib "$HOME/perl5" --installdeps .
       - name: Save the CPAN modules
         if: steps.perl5-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
