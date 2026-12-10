@@ -25,7 +25,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Find the perl version
         id: versions
         run: echo "perl=$(perl -e 'print $^V')" >> "$GITHUB_OUTPUT"
@@ -34,7 +34,7 @@ jobs:
       # right after a fresh install, even if the tests fail later.
       - name: Restore the CPAN modules
         id: perl5-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ~/perl5
           key: >-
@@ -51,7 +51,7 @@ jobs:
           cpanm --notest --local-lib "$HOME/perl5" --installdeps .
       - name: Save the CPAN modules
         if: steps.perl5-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: ~/perl5
           key: ${{ steps.perl5-cache.outputs.cache-primary-key }}
@@ -63,7 +63,7 @@ jobs:
       # SHA-256 that GitHub lists for the release asset.
       - name: Restore ryl
         id: ryl-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ~/ryl
           key: ryl-${{ runner.os }}-${{ env.RYL_VERSION }}
@@ -82,7 +82,7 @@ jobs:
           "$HOME/ryl/bin/ryl" --version
       - name: Save ryl
         if: steps.ryl-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: ~/ryl
           key: ${{ steps.ryl-cache.outputs.cache-primary-key }}
@@ -93,7 +93,7 @@ jobs:
         run: prove xt/
       - name: Build the site
         run: perl bin/build-site --output _site
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
@@ -109,4 +109,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
