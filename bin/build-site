@@ -240,9 +240,18 @@ sub entries_html {
 
 	my %known = map { $_->{name} => 1 } @$entries;
 
-	my @sections;
+	my( @sections, @letters, %seen );
 	foreach my $e ( @$entries ) {
 		my $name = html( $e->{name} );
+
+		# The first entry for each first character gets the anchor
+		# that the jump bar links to.
+		my $letter = uc substr $e->{name}, 0, 1;
+		my $anchor = '';
+		unless( $seen{$letter}++ ) {
+			push @letters, $letter;
+			$anchor = ' id="letter-' . html($letter) . '"';
+			}
 
 		my @rows;
 		foreach my $field ( @$fields ) {
@@ -259,14 +268,24 @@ sub entries_html {
 			: '';
 
 		push @sections,
-			qq(<section class="mb-4">\n) .
+			qq(<section class="mb-4"$anchor>\n) .
 			qq(<h2 class="h4" id="$name"><code>$name</code></h2>\n) .
 			qq(<p>) . html( $e->{summary} ) . qq(</p>\n) .
 			$dl .
 			qq(</section>);
 		}
 
-	return join "\n", @sections;
+	my $bar = join "\n", map {
+		my $text = html($_);
+		my $href = html( frag($_) );
+		qq(\t<li class="page-item"><a class="page-link" href="#letter-$href">$text</a></li>);
+		} @letters;
+
+	return
+		qq(<nav aria-label="Jump to" class="mb-4">\n) .
+		qq(<ul class="pagination pagination-sm flex-wrap">\n$bar\n</ul>\n) .
+		qq(</nav>\n) .
+		join "\n", @sections;
 	}
 
 sub field_html {

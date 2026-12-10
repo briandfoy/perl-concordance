@@ -84,6 +84,12 @@ subtest 'environment.html' => sub {
 	like   $p, qr/NOPE/, 'missing related name shown';
 	like   $p, qr{<a href="https://perldoc\.perl\.org/perlrun">},
 		'docs link';
+	like   $p, qr{<nav[^>]*aria-label="Jump to"}, 'jump bar';
+	like   $p, qr{href="#letter-A">A</a>}, 'jump link for A';
+	like   $p, qr{href="#letter-P">P</a>}, 'jump link for P';
+	unlike $p, qr{href="#letter-B"}, 'no jump link for an unused letter';
+	like   $p, qr{id="letter-A"}, 'anchor for A';
+	like   $p, qr{id="letter-P".*id="PERL5LIB"}s, 'P anchor before PERL5LIB';
 	};
 
 subtest 'files.html' => sub {
@@ -94,6 +100,16 @@ subtest 'files.html' => sub {
 	like   $p, qr/Module::AutoInstall/, 'made_by tool';
 	like   $p, qr/perl Makefile\.PL/, 'made_by command';
 	unlike $p, qr{<dt[^>]*>[^<]*</dt>\s*<dd[^>]*>\s*</dd>}, 'no empty fields';
+	like   $p, qr{href="#letter-\.">\.</a>}, 'jump link for .';
+	like   $p, qr{href="#letter-B">B</a>}, 'jump link for b, uppercased';
+	like   $p, qr{id="letter-B".*id="blib/"}s, 'B anchor before blib/';
+	my @bars = $p =~ /aria-label="Jump to"/g;
+	is scalar @bars, 1, 'one jump bar';
+	};
+
+subtest 'no jump bar on index.html' => sub {
+	unlike $page{'index.html'} // '', qr/aria-label="Jump to"/,
+		'index has no jump bar';
 	};
 
 subtest 'index.html' => sub {
