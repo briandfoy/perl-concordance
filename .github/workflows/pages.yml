@@ -1,12 +1,11 @@
 ---
-# Test and build the site from the YAML files, and publish it to
-# GitHub Pages. Pull requests are tested and built but not published.
+# Test and build the site from the YAML files on every push and pull
+# request, and publish it to GitHub Pages only from master.
 # Settings -> Pages -> Source must be "GitHub Actions".
 name: pages
 
 'on':
   push:
-    branches: [master]
   pull_request:
     paths-ignore: ['.github/**']
   workflow_dispatch:
@@ -87,7 +86,7 @@ jobs:
 
   deploy:
     needs: build
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     permissions:
       pages: write
