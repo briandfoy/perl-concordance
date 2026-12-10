@@ -56,6 +56,8 @@ subtest 'every page' => sub {
 		like $p, qr{href="environment\.html"}, "$name: links environment";
 		like $p, qr{href="files\.html"}, "$name: links files";
 		like $p, qr{href="index\.html"}, "$name: links home";
+		like $p, qr{<div class="gh-ribbon"><a href="https://github\.com/briandfoy/perl-concordance">Contribute on GitHub</a></div>},
+			"$name: GitHub ribbon";
 		}
 	};
 

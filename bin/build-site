@@ -55,6 +55,7 @@ GetOptions(
 	) or usage(2);
 
 my $bootstrap = 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist';
+my $repo      = 'https://github.com/briandfoy/perl-concordance';
 
 my $yaml  = YAML::PP->new( schema => ['Core'] );
 my $env   = $yaml->load_file( File::Spec->catfile( $root, 'environment.yml' ) );
@@ -124,8 +125,24 @@ sub page {
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>$title</title>
 	<link rel="stylesheet" href="$bootstrap/css/bootstrap.min.css">
+	<style>
+	.gh-ribbon {
+		position: absolute; top: 0; right: 0; z-index: 1030;
+		width: 150px; height: 150px; overflow: hidden; pointer-events: none;
+		}
+	.gh-ribbon a {
+		position: absolute; top: 38px; right: -50px; width: 220px;
+		transform: rotate(45deg); padding: 6px 0; pointer-events: auto;
+		background: #24292f; color: #fff; text-align: center;
+		font-size: .8rem; font-weight: 600; text-decoration: none;
+		box-shadow: 0 2px 4px rgba(0, 0, 0, .3);
+		}
+	.gh-ribbon a:hover { background: #0969da; }
+	\@media (max-width: 767.98px) { .gh-ribbon { display: none; } }
+	</style>
 </head>
 <body>
+<div class="gh-ribbon"><a href="$repo">Contribute on GitHub</a></div>
 <nav class="navbar navbar-expand-md bg-body-tertiary mb-4">
 	<div class="container">
 		<a class="navbar-brand" href="index.html">Perl concordance</a>
@@ -160,7 +177,7 @@ and the CPAN toolchain read, write, or leave behind.
 <p>
 Each entry says what the name means, which tools use or make it, and
 where to read more. The data lives in YAML files in the
-<a href="https://github.com/briandfoy/perl-concordance">perl-concordance
+<a href="$repo">perl-concordance
 repository</a>; these pages are generated from them.
 </p>
 <div class="row g-4">
