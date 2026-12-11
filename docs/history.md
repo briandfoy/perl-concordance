@@ -100,6 +100,15 @@ such as `files.html#META.json` goes straight to it.
   `master` and deploys it to GitHub Pages. `_site/` went into
   `.gitignore`.
 
+The site then moved to its own address, concordance.theperlreview.com:
+
+1. Set up the subdomain in DNS, then wait until `dig` can resolve it.
+2. Add it as the custom domain in the repository's GitHub Pages
+   settings. GitHub then checks that the name resolves.
+3. Wait a couple of hours for GitHub to issue the SSL certificate.
+4. If the certificate fails, remove the custom domain from the Pages
+   settings and add it again to start over.
+
 Then came small changes to the look, each with a test in
 `xt/build-site.t`:
 
