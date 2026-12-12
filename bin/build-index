@@ -2,6 +2,7 @@
 use strict;
 use warnings;
 use utf8;
+use feature 'state';
 
 =encoding utf8
 
@@ -42,6 +43,13 @@ C<< XZ<><> >> entries, a pragma, or a name with C<::> (evidence C<C>)
 
 =back
 
+Some C<< XZ<><> >> entries are plain English that points to a Perl
+feature, such as C<date> for C<localtime>. A term that is only an
+idea, not a function, variable, operator, keyword, pragma, or module,
+is left out when every word of it is in the English word list, unless
+perlglossary defines it, one of its words is Perl jargon (as in
+C<array reference>), or it is an all-caps name such as C<BEGIN>.
+
 The lexicon is always built from all the core docs, even when only
 some of them are indexed. Verbatim code blocks are not indexed.
 
@@ -72,6 +80,11 @@ this program's directory. Use C<-> for standard output.
 The most hits to keep for one term in one file. The rest are counted
 in C<more>. Default 3.
 
+=item --english FILE
+
+The English word list, one word a line. Default
+F</usr/share/dict/words>.
+
 =item --help
 
 Show this documentation.
@@ -93,12 +106,14 @@ use YAML::PP::Common qw(PRESERVE_ORDER);
 
 my( $perl, $version, $output );
 my $max_hits = 3;
+my $english  = '/usr/share/dict/words';
 
 GetOptions(
 	'perl=s'     => \$perl,
 	'version=s'  => \$version,
 	'output=s'   => \$output,
 	'max-hits=i' => \$max_hits,
+	'english=s'  => \$english,
 	'help'       => sub { usage(0) },
 	) or usage(2);
 
@@ -125,6 +140,7 @@ my %deny = map { $_ => 1 } qw(foo bar baz qux quux);
 my %keywords = map { $_ => 1 } qw(
 	if elsif else unless while until for foreach do last next redo
 	given when default return goto continue
+	try catch finally defer class field method ADJUST
 	);
 
 # Operators spelled as words, from perlop.
@@ -135,6 +151,8 @@ my %word_ops = map { $_ => 1 } qw(
 my %rank = ( X => 0, item => 1, glossary => 1, C => 2 );
 
 my $lex = build_lexicon( $pods, $lib );
+my %glossary = map { lc $_ => 1 } keys %{ $lex->{glossary} };
+my $dict = read_words($english);
 
 my( %manifest, %index );
 foreach my $name ( @names ) {
@@ -319,6 +337,41 @@ sub build_lexicon {
 	return \%lex;
 	}
 
+sub read_words {
+	my( $file ) = @_;
+	open my $fh, '<:encoding(UTF-8)', $file
+		or die "build-index: cannot read word list $file: $!\n";
+	my %words;
+	while( <$fh> ) {
+		s/\s+\z//;
+		$words{ lc $_ } = 1 if length;
+		}
+	return \%words;
+	}
+
+# True for a concept term that is only common English: every word of
+# it is in the English word list, it is not in perlglossary, none of
+# its words is Perl jargon, and it is not an all-caps Perl name such
+# as BEGIN or DATA.
+sub is_english {
+	my( $term ) = @_;
+	my @words = grep { length } split /[\s,]+/, $term;
+	return 0 unless @words;
+	return 0 if grep { ! /\A[A-Za-z]+\z/ or ! $dict->{ lc $_ } } @words;
+	return 0 if grep { /\A[A-Z]{2,}\z/ } @words;
+
+	my @forms = lc $term;
+	push @forms, lc "$2 $1" if $term =~ /\A(.+?),\s*(.+)\z/;
+	return 0 if grep { $glossary{$_} } @forms;
+
+	if( @words > 1 ) {
+		return 0 if grep {
+			$glossary{ lc $_ } or $lex->{function}{$_} or $keywords{$_}
+			} @words;
+		}
+	return 1;
+	}
+
 sub variables_in {
 	my( $text ) = @_;
 	return $text =~ /(
@@ -326,10 +379,18 @@ sub variables_in {
 		)/xg;
 	}
 
+# A lowercase module in the core library, or in its architecture
+# directory (such as darwin-2level) for XS pragmas like re.
 sub is_pragma {
 	my( $word ) = @_;
-	return $word =~ /\A[a-z][\w]*\z/
-		&& -f File::Spec->catfile( $lib, "$word.pm" );
+	state $dirs = do {
+		opendir my $dh, $lib or die "build-index: cannot read $lib: $!\n";
+		my @arch = grep { -f File::Spec->catfile( $lib, $_, 'Config.pm' ) }
+			grep { ! /\A\./ } readdir $dh;
+		[ $lib, map { File::Spec->catdir( $lib, $_ ) } @arch ];
+		};
+	return 0 unless $word =~ /\A[a-z][\w]*\z/;
+	return !! grep { -f File::Spec->catfile( $_, "$word.pm" ) } @$dirs;
 	}
 
 sub kind_of {
@@ -467,6 +528,8 @@ sub write_index {
 
 	my @terms;
 	foreach my $term ( sort { lc $a cmp lc $b or $a cmp $b } keys %index ) {
+		my $kind = kind_of($term);
+		next if $kind eq 'concept' and is_english($term);
 		my $files = $index{$term};
 		my %best;
 		my %hits;
@@ -492,7 +555,7 @@ sub write_index {
 
 		push @terms, $map->(
 			term  => $term,
-			kind  => kind_of($term),
+			kind  => $kind,
 			files => [ map {
 				my @hits = @{ $hits{$_} };
 				my $more = @hits > $max_hits ? @hits - $max_hits : undef;

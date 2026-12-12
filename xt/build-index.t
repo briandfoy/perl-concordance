@@ -22,6 +22,33 @@ my $pods = File::Spec->catdir( $lib, 'pods' );
 make_path($pods);
 
 write_file( "$lib/strict.pm", "1;\n" );
+make_path("$lib/fixture-arch");
+write_file( "$lib/fixture-arch/Config.pm", "1;\n" );
+write_file( "$lib/fixture-arch/re.pm", "1;\n" );
+
+my $words = File::Spec->catfile( $tmp, 'words' );
+write_file( $words, join "\n",
+	qw(array begin closure date reference the user), '' );
+
+write_file( "$pods/perlglossary.pod", <<'POD' );
+=head1 NAME
+
+perlglossary - fixture glossary
+
+=over 4
+
+=item array
+
+An ordered list of values.
+
+=item closure
+
+An anonymous subroutine that keeps its lexical variables.
+
+=back
+
+=cut
+POD
 
 write_file( "$pods/perlfunc.pod", <<'POD' );
 =head1 NAME
@@ -100,6 +127,13 @@ $long
 
 Load it with C<use strict>. Done.
 
+The regex pragma is C<use re>. Done.
+
+=head2 English
+X<date> X<user> X<closure> X<BEGIN> X<array reference> X<keys, hash>
+
+English words that the authors indexed.
+
 =head2 More keys
 
 Second C<keys>.
@@ -114,7 +148,8 @@ Fifth C<keys>.
 POD
 
 my $out = File::Spec->catfile( $tmp, 'index.yml' );
-my $rc = system $^X, $script, '--perl', $perl, '--output', $out;
+my $rc = system $^X, $script, '--perl', $perl, '--output', $out,
+	'--english', $words;
 is $rc, 0, 'build-index exits 0' or BAIL_OUT('build-index failed');
 
 my $index = YAML::PP->new( schema => ['Core'] )->load_file($out);
@@ -135,7 +170,7 @@ is $index->{perl_path}, $perl, 'perl path';
 subtest 'manifest' => sub {
 	my $manifest = $index->{manifest};
 	is_deeply [ sort keys %$manifest ],
-		[ map { "pods/$_.pod" } qw(perlfixture perlfunc perlvar) ],
+		[ map { "pods/$_.pod" } qw(perlfixture perlfunc perlglossary perlvar) ],
 		'every pod is in the manifest';
 	foreach my $file ( sort keys %$manifest ) {
 		my $sha = Digest::SHA->new(256)
@@ -162,11 +197,22 @@ subtest 'jargon found' => sub {
 		'the defining file comes first';
 	is $terms{'$_'}{kind}, 'variable', '$_ is a variable';
 	is $terms{strict}{kind}, 'pragma', 'use strict finds a pragma';
+	is $terms{re}{kind}, 'pragma', 'use re finds a pragma in the arch dir';
 	};
 
 subtest 'not jargon' => sub {
 	ok ! exists $terms{$_}, "$_ is not indexed"
 		for 'hash', '$x', 'foo', 'References', 'the', '(minimum)';
+	};
+
+subtest 'English X<> entries' => sub {
+	ok ! exists $terms{$_}, "$_ is plain English" for qw(date user);
+	ok exists $terms{closure}, 'closure is in perlglossary';
+	ok exists $terms{BEGIN}, 'BEGIN is an all-caps name';
+	ok exists $terms{'array reference'}, 'array reference has a jargon word';
+	ok exists $terms{'keys, hash'}, 'keys, hash has a function in it';
+	is_deeply [ map { $_->{evidence} } hits( 'closure', 'perlglossary' ) ],
+		['glossary'], 'perlglossary entries are glossary hits';
 	};
 
 subtest 'perlfunc entries' => sub {

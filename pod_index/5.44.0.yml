@@ -2519,21 +2519,6 @@ terms:
       evidence: X
       snippet: __SUB__ is only available in 5.16 or higher, and only with a use v5.16 or use feature "current_sub" declaration.
       at: 0
-- term: abort
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: die LIST
-      anchor: die-LIST
-      line: 1867
-      evidence: X
-      snippet: die raises an exception.
-    - section: exit EXPR
-      anchor: exit-EXPR
-      line: 2765
-      evidence: X
-      snippet: Evaluates EXPR and exits immediately with that value.
 - term: abs
   kind: function
   files:
@@ -2556,17 +2541,6 @@ terms:
       evidence: C
       snippet: abs, atan2, cos, exp, hex, int, log, oct, rand, sin, sqrt, srand
       at: 0
-- term: absolute
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: abs VALUE
-      anchor: abs-VALUE
-      line: 725
-      evidence: X
-      snippet: Returns the absolute value of its argument.
-      at: 12
 - term: accept
   kind: function
   files:
@@ -2594,16 +2568,23 @@ terms:
       line: 1545
       evidence: X
       snippet: Returns the cosine of EXPR (expressed in radians).
-- term: address
-  kind: concept
+- term: ADJUST
+  kind: keyword
   files:
   - file: pods/perlfunc.pod
     hits:
-    - section: Fetching network info
-      anchor: Fetching-network-info
-      line: 413
-      evidence: X
-      snippet: endprotoent, endservent, gethostbyaddr, gethostbyname, gethostent, getnetbyaddr, getnetbyname, getnetent, getprotobyname, getprotobynumber, getprotoent,…
+    - section: Non-function keywords
+      anchor: Non-function-keywords
+      line: 445
+      evidence: C
+      snippet: ADJUST, and, AUTOLOAD, BEGIN, catch, CHECK, cmp, CORE, __DATA__, default, defer, DESTROY, else, elseif, elsif, END, __END__, eq, finally, for, foreach, ge,…
+      at: 0
+    - section: field VARNAME
+      anchor: field-VARNAME
+      line: 2934
+      evidence: C
+      snippet: Methods and ADJUST blocks of the class will have access to this variable as if it was a lexical in scope at that point.
+      at: 12
 - term: alarm
   kind: function
   files:
@@ -2673,16 +2654,6 @@ terms:
       snippet: ADJUST, and, AUTOLOAD, BEGIN, catch, CHECK, cmp, CORE, __DATA__, default, defer, DESTROY, else, elseif, elsif, END, __END__, eq, finally, for, foreach, ge,…
       at: 8
 - term: antilog
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: exp EXPR
-      anchor: exp-EXPR
-      line: 2801
-      evidence: X
-      snippet: Returns e (the natural logarithm base) to the power of EXPR.
-- term: antilogarithm
   kind: concept
   files:
   - file: pods/perlfunc.pod
@@ -3022,16 +2993,6 @@ terms:
       evidence: C
       snippet: …a block is preceded by a compilation phase keyword such as BEGIN, END, INIT, CHECK, or UNITCHECK, then the block will run only during the corresponding phase…
       at: 60
-- term: bin
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: oct EXPR
-      anchor: oct-EXPR
-      line: 4765
-      evidence: X
-      snippet: Interprets EXPR as an octal string and returns the corresponding value.
 - term: binary
   kind: concept
   files:
@@ -3157,16 +3118,6 @@ terms:
       line: 2005
       evidence: X
       snippet: Not really a function.
-- term: bool
-  kind: concept
-  files:
-  - file: pods/perldata.pod
-    hits:
-    - section: Scalar values
-      anchor: Scalar-values
-      line: 323
-      evidence: X
-      snippet: A scalar value is interpreted as FALSE in the Boolean sense if it is undefined, the null string or the number 0 (or its string equivalent, "0"), and TRUE if it…
 - term: boolean
   kind: concept
   files:
@@ -3177,50 +3128,6 @@ terms:
       line: 323
       evidence: X
       snippet: A scalar value is interpreted as FALSE in the Boolean sense if it is undefined, the null string or the number 0 (or its string equivalent, "0"), and TRUE if it…
-- term: brace
-  kind: concept
-  files:
-  - file: pods/perlref.pod
-    hits:
-    - section: Curly Brackets
-      anchor: Curly-Brackets
-      line: 108
-      evidence: X
-      snippet: 'A reference to an anonymous hash can be created using curly brackets:'
-  - file: pods/perlsyn.pod
-    hits:
-    - section: Compound Statements
-      anchor: Compound-Statements
-      line: 231
-      evidence: X
-      snippet: In Perl, a sequence of statements that defines a scope is called a block.
-- term: bracket, curly
-  kind: concept
-  files:
-  - file: pods/perlref.pod
-    hits:
-    - section: Curly Brackets
-      anchor: Curly-Brackets
-      line: 108
-      evidence: X
-      snippet: 'A reference to an anonymous hash can be created using curly brackets:'
-  - file: pods/perlsyn.pod
-    hits:
-    - section: Compound Statements
-      anchor: Compound-Statements
-      line: 231
-      evidence: X
-      snippet: In Perl, a sequence of statements that defines a scope is called a block.
-- term: bracket, square
-  kind: concept
-  files:
-  - file: pods/perlref.pod
-    hits:
-    - section: Square Brackets
-      anchor: Square-Brackets
-      line: 81
-      evidence: X
-      snippet: 'A reference to an anonymous array can be created using square brackets:'
 - term: break
   kind: function
   files:
@@ -3412,7 +3319,7 @@ terms:
       evidence: X
       snippet: Returns the casefolded version of EXPR.
 - term: catch
-  kind: concept
+  kind: keyword
   files:
   - file: pods/perlsyn.pod
     hits:
@@ -3534,16 +3441,6 @@ terms:
       evidence: C
       snippet: …by a compilation phase keyword such as BEGIN, END, INIT, CHECK, or UNITCHECK, then the block will run only during the corresponding phase of execution.
       at: 58
-- term: child
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: fork
-      anchor: fork
-      line: 3070
-      evidence: X
-      snippet: Does a fork(2) system call to create a new process running the same program at the same point.
 - term: chmod
   kind: function
   files:
@@ -3958,16 +3855,6 @@ terms:
       snippet: If there is a continue BLOCK, it is always executed just before the conditional is about to be evaluated again.
       at: 14
     more: 6
-- term: control flow
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Keywords related to the control flow of your Perl program
-      anchor: Keywords-related-to-the-control-flow-of-your-Perl-program
-      line: 255
-      evidence: X
-      snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
 - term: CORE
   kind: concept
   files:
@@ -3979,17 +3866,6 @@ terms:
       evidence: C
       snippet: ADJUST, and, AUTOLOAD, BEGIN, catch, CHECK, cmp, CORE, __DATA__, default, defer, DESTROY, else, elseif, elsif, END, __END__, eq, finally, for, foreach, ge,…
       at: 49
-- term: core
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: dump LABEL
-      anchor: dump-LABEL
-      line: 2090
-      evidence: X
-      snippet: This function causes an immediate core dump.
-      at: 34
 - term: CORE::dump
   kind: module
   files:
@@ -4034,17 +3910,6 @@ terms:
       evidence: C
       snippet: abs, atan2, cos, exp, hex, int, log, oct, rand, sin, sqrt, srand
       at: 12
-- term: cosine
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: cos EXPR
-      anchor: cos-EXPR
-      line: 1545
-      evidence: X
-      snippet: Returns the cosine of EXPR (expressed in radians).
-      at: 12
 - term: crypt
   kind: function
   files:
@@ -4069,16 +3934,6 @@ terms:
       snippet: -X, binmode, chmod, chown, chroot, crypt, dbmclose, dbmopen, dump, endgrent, endhostent, endnetent, endprotoent, endpwent, endservent, exec, fcntl, flock,…
       at: 35
     more: 6
-- term: cryptography
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: crypt PLAINTEXT,SALT
-      anchor: crypt-PLAINTEXT-SALT
-      line: 1560
-      evidence: X
-      snippet: Creates a digest string exactly like the crypt(3) function in the C library (assuming that you actually have a version there that has not been extirpated as a…
 - term: ctime
   kind: concept
   files:
@@ -4094,23 +3949,6 @@ terms:
       line: 9086
       evidence: X
       snippet: Returns a 13-element list giving the status info for a file, either the file opened via FILEHANDLE or DIRHANDLE, or named by EXPR.
-- term: curly bracket
-  kind: concept
-  files:
-  - file: pods/perlref.pod
-    hits:
-    - section: Curly Brackets
-      anchor: Curly-Brackets
-      line: 108
-      evidence: X
-      snippet: 'A reference to an anonymous hash can be created using curly brackets:'
-  - file: pods/perlsyn.pod
-    hits:
-    - section: Compound Statements
-      anchor: Compound-Statements
-      line: 231
-      evidence: X
-      snippet: In Perl, a sequence of statements that defines a scope is called a block.
 - term: DATA
   kind: concept
   files:
@@ -4127,16 +3965,6 @@ terms:
       evidence: C
       snippet: The DATA file handle by default has whatever PerlIO layers were in place when Perl read the file to parse the source.
       at: 4
-- term: data
-  kind: concept
-  files:
-  - file: pods/perldata.pod
-    hits:
-    - section: Special Literals
-      anchor: Special-Literals
-      line: 746
-      evidence: X
-      snippet: The special literals __FILE__, __LINE__, and __PACKAGE__ represent the current filename, line number, and package name at that point in your program.
 - term: data structure
   kind: concept
   files:
@@ -4157,16 +3985,6 @@ terms:
       line: 7
       evidence: X
       snippet: 'Perl has three built-in data types: scalars, arrays of scalars, and associative arrays of scalars, known as "hashes".'
-- term: date
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Time-related functions
-      anchor: Time-related-functions
-      line: 433
-      evidence: X
-      snippet: gmtime, localtime, time, times
 - term: dbm
   kind: concept
   files:
@@ -4292,7 +4110,7 @@ terms:
       snippet: …is a function that falls through the current when or default block instead of iterating a dynamically enclosing foreach or exiting a lexically enclosing…
       at: 54
 - term: defer
-  kind: concept
+  kind: keyword
   files:
   - file: pods/perlsyn.pod
     hits:
@@ -4360,16 +4178,6 @@ terms:
       evidence: X
       snippet: You can use the defined() operator to determine whether a scalar value is defined (this has no meaning on arrays or hashes), and the undef() operator to…
       at: 16
-- term: del
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: unlink LIST
-      anchor: unlink-LIST
-      line: 10137
-      evidence: X
-      snippet: Deletes a list of files.
 - term: DELETE
   kind: concept
   files:
@@ -4613,17 +4421,6 @@ terms:
       evidence: C
       snippet: …like __DATA__ in the top level script (but not in files loaded with require or do) and leaves the remaining contents of the file accessible via main::DATA.
       at: 80
-- term: documentation
-  kind: concept
-  files:
-  - file: pods/perlsyn.pod
-    hits:
-    - section: 'PODs: Embedded Documentation'
-      anchor: PODs:-Embedded-Documentation
-      line: 1076
-      evidence: X
-      snippet: Perl has a mechanism for intermixing documentation with source code.
-      at: 37
 - term: DOS
   kind: concept
   files:
@@ -4658,23 +4455,6 @@ terms:
       snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
       at: 34
     more: 3
-- term: e
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: exp EXPR
-      anchor: exp-EXPR
-      line: 2801
-      evidence: X
-      snippet: Returns e (the natural logarithm base) to the power of EXPR.
-      at: 8
-    - section: log EXPR
-      anchor: log-EXPR
-      line: 4423
-      evidence: X
-      snippet: Returns the natural logarithm (base e) of EXPR.
-      at: 36
 - term: each
   kind: function
   files:
@@ -4788,7 +4568,7 @@ terms:
       snippet: For how many bytes a string encoded as UTF-8 would take up, use length(Encode::encode('UTF-8', EXPR)) (you'll have to use Encode first).
       at: 71
 - term: encoding
-  kind: concept
+  kind: pragma
   files:
   - file: pods/perlfunc.pod
     hits:
@@ -4797,16 +4577,6 @@ terms:
       line: 5349
       evidence: X
       snippet: Returns the code point of the first character of EXPR.
-- term: encrypt
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: crypt PLAINTEXT,SALT
-      anchor: crypt-PLAINTEXT-SALT
-      line: 1560
-      evidence: X
-      snippet: Creates a digest string exactly like the crypt(3) function in the C library (assuming that you actually have a version there that has not been extirpated as a…
 - term: END
   kind: concept
   files:
@@ -4852,16 +4622,6 @@ terms:
       evidence: C
       snippet: (This is in direct contrast to the code provided by an END phaser block, which is always enqueued by the compiler, regardless of whether execution ever reached…
       at: 55
-- term: end
-  kind: concept
-  files:
-  - file: pods/perldata.pod
-    hits:
-    - section: Special Literals
-      anchor: Special-Literals
-      line: 746
-      evidence: X
-      snippet: The special literals __FILE__, __LINE__, and __PACKAGE__ represent the current filename, line number, and package name at that point in your program.
 - term: end of file
   kind: concept
   files:
@@ -5076,17 +4836,6 @@ terms:
       line: 1238
       evidence: X
       snippet: This safer version of chop removes any trailing string that corresponds to the current value of $/ (also known as $INPUT_RECORD_SEPARATOR in the English…
-- term: epoch
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: time
-      anchor: time
-      line: 9948
-      evidence: X
-      snippet: Returns the number of non-leap seconds since whatever time the system considers to be the epoch, suitable for feeding to gmtime and localtime.
-      at: 90
 - term: eq
   kind: operator
   files:
@@ -5205,16 +4954,6 @@ terms:
       snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
       at: 46
     more: 5
-- term: evaluate
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: eval EXPR
-      anchor: eval-EXPR
-      line: 2326
-      evidence: X
-      snippet: eval in all its forms is used to execute a little Perl program, trapping any errors encountered so they don't crash the calling program.
 - term: exception
   kind: concept
   files:
@@ -5356,16 +5095,6 @@ terms:
       snippet: abs, atan2, cos, exp, hex, int, log, oct, rand, sin, sqrt, srand
       at: 17
     more: 1
-- term: expand
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: glob EXPR
-      anchor: glob-EXPR
-      line: 3591
-      evidence: X
-      snippet: In list context, returns a (possibly empty) list of filename expansions on the value of EXPR such as the Unix shell Bash would do.
 - term: experimental::all
   kind: module
   files:
@@ -5416,16 +5145,6 @@ terms:
       evidence: C
       snippet: Use of this finally block syntax is currently experimental and will emit a warning in the experimental::try category.
       at: 90
-- term: exponential
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: exp EXPR
-      anchor: exp-EXPR
-      line: 2801
-      evidence: X
-      snippet: Returns e (the natural logarithm base) to the power of EXPR.
 - term: expression
   kind: concept
   files:
@@ -5438,16 +5157,6 @@ terms:
       snippet: The only kind of simple statement is an expression evaluated for its side-effects.
       at: 40
 - term: 'false'
-  kind: concept
-  files:
-  - file: pods/perldata.pod
-    hits:
-    - section: Scalar values
-      anchor: Scalar-values
-      line: 323
-      evidence: X
-      snippet: A scalar value is interpreted as FALSE in the Boolean sense if it is undefined, the null string or the number 0 (or its string equivalent, "0"), and TRUE if it…
-- term: falsehood
   kind: concept
   files:
   - file: pods/perldata.pod
@@ -5772,7 +5481,7 @@ terms:
       snippet: If you are using ACLs, there is a pragma called filetest that may produce more accurate results than the bare stat mode bits.
       at: 48
 - term: finally
-  kind: concept
+  kind: keyword
   files:
   - file: pods/perlsyn.pod
     hits:
@@ -5793,7 +5502,7 @@ terms:
       evidence: C
       snippet: 'The finally block is equivalent to using a defer block and will be invoked in the same situations: not only when the try block completes successfully or throws…'
       at: 4
-    more: 2
+    more: 3
   - file: pods/perlfunc.pod
     hits:
     - section: Non-function keywords
@@ -5843,16 +5552,6 @@ terms:
       snippet: …endnetent, endprotoent, endpwent, endservent, exec, fcntl, flock, fork, getgrent, getgrgid, gethostbyname, gethostent, getlogin, getnetbyaddr, getnetbyname,…
       at: 60
     more: 6
-- term: floor
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: int EXPR
-      anchor: int-EXPR
-      line: 3860
-      evidence: X
-      snippet: Returns the integer portion of EXPR.
 - term: fold-case
   kind: concept
   files:
@@ -6885,17 +6584,6 @@ terms:
       snippet: …of the ordinary order of execution) immediately before code in the try or catch blocks transfers control elsewhere by using return, a loop control, or goto.
       at: 152
     more: 8
-- term: Greenwich
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: gmtime EXPR
-      anchor: gmtime-EXPR
-      line: 3672
-      evidence: X
-      snippet: Works just like localtime, but the returned values are localized for the standard Greenwich time zone.
-      at: 82
 - term: grep
   kind: function
   files:
@@ -7308,16 +6996,6 @@ terms:
       evidence: C
       snippet: …by a compilation phase keyword such as BEGIN, END, INIT, CHECK, or UNITCHECK, then the block will run only during the corresponding phase of execution.
       at: 52
-- term: input
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 191
-      evidence: X
-      snippet: binmode, close, closedir, dbmclose, dbmopen, die, eof, fileno, flock, format, getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir,…
 - term: INPUT_RECORD_SEPARATOR
   kind: concept
   files:
@@ -7404,16 +7082,6 @@ terms:
       line: 823
       evidence: X
       snippet: Arrays and slices are interpolated into double-quoted strings by joining the elements with the delimiter specified in the $" variable ($LIST_SEPARATOR if "use…
-- term: invert
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: reverse LIST
-      anchor: reverse-LIST
-      line: 7475
-      evidence: X
-      snippet: In list context, returns a list value consisting of the elements of LIST in the opposite order.
 - term: IO::Handle
   kind: module
   files:
@@ -7625,16 +7293,6 @@ terms:
       snippet: …create a random two character string whose characters come from the set [./0-9A-Za-z] (like join '', ('.', '/', 0..9, 'A'..'Z', 'a'..'z')[rand 64, rand 64]).
       at: 93
     more: 1
-- term: jump
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: goto LABEL
-      anchor: goto-LABEL
-      line: 3688
-      evidence: X
-      snippet: goto transfers execution to a specified point in the program.
 - term: key
   kind: concept
   files:
@@ -7800,16 +7458,6 @@ terms:
       evidence: C
       snippet: …operators that this applies to are the six numeric comparisons (<, >, <=, >=, ==, and !=), and the six string comparisons (lt, gt, le, ge, eq, and ne).
       at: 132
-- term: left
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: substr EXPR,OFFSET,LENGTH,REPLACEMENT
-      anchor: substr-EXPR-OFFSET-LENGTH-REPLACEMENT
-      line: 9342
-      evidence: X
-      snippet: Extracts a substring out of EXPR and returns it.
 - term: length
   kind: function
   files:
@@ -7834,22 +7482,6 @@ terms:
       snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
       at: 54
     more: 1
-- term: lexical
-  kind: concept
-  files:
-  - file: pods/perlref.pod
-    hits:
-    - section: Anonymous Subroutines
-      anchor: Anonymous-Subroutines
-      line: 151
-      evidence: X
-      snippet: 'A reference to an anonymous subroutine can be created by using sub without a subname:'
-    - section: Function Templates
-      anchor: Function-Templates
-      line: 635
-      evidence: X
-      snippet: As explained above, an anonymous function with access to the lexical variables visible when that function was compiled, creates a closure.
-      at: 61
 - term: lexical scope
   kind: concept
   files:
@@ -8107,16 +7739,6 @@ terms:
       snippet: defined, formline, lock, prototype, reset, scalar, undef
       at: 19
     more: 1
-- term: locking
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: flock FILEHANDLE,OPERATION
-      anchor: flock-FILEHANDLE-OPERATION
-      line: 2978
-      evidence: X
-      snippet: Calls flock(2), or an emulation of it, on FILEHANDLE.
 - term: log
   kind: function
   files:
@@ -8139,28 +7761,6 @@ terms:
       evidence: C
       snippet: abs, atan2, cos, exp, hex, int, log, oct, rand, sin, sqrt, srand
       at: 32
-- term: logarithm
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: log EXPR
-      anchor: log-EXPR
-      line: 4423
-      evidence: X
-      snippet: Returns the natural logarithm (base e) of EXPR.
-      at: 20
-- term: login
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: getlogin
-      anchor: getlogin
-      line: 3200
-      evidence: X
-      snippet: This implements the C library function of the same name, which on most systems returns the current login from /etc/utmp, if any.
-      at: 99
 - term: loop control
   kind: concept
   files:
@@ -8308,16 +7908,6 @@ terms:
       snippet: all, any, grep, join, map, qw//, reverse, sort, unpack
       at: 22
     more: 8
-- term: match, position
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: pos SCALAR
-      anchor: pos-SCALAR
-      line: 6335
-      evidence: X
-      snippet: Returns the offset of where the last m//g search left off for the variable in question ($_ is used when the variable is not specified).
 - term: Math::Complex
   kind: module
   files:
@@ -8382,16 +7972,6 @@ terms:
       line: 386
       evidence: X
       snippet: msgctl, msgget, msgrcv, msgsnd, semctl, semget, semop, shmctl, shmget, shmread, shmwrite
-- term: message
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: System V interprocess communication functions
-      anchor: System-V-interprocess-communication-functions
-      line: 386
-      evidence: X
-      snippet: msgctl, msgget, msgrcv, msgsnd, semctl, semget, semop, shmctl, shmget, shmread, shmwrite
 - term: metacharacter
   kind: concept
   files:
@@ -8426,16 +8006,6 @@ terms:
       snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
       at: 95
     more: 2
-- term: mid
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: substr EXPR,OFFSET,LENGTH,REPLACEMENT
-      anchor: substr-EXPR-OFFSET-LENGTH-REPLACEMENT
-      line: 9342
-      evidence: X
-      snippet: Extracts a substring out of EXPR and returns it.
 - term: mkdir
   kind: function
   files:
@@ -8501,22 +8071,6 @@ terms:
       evidence: X
       snippet: Declares the BLOCK or the rest of the compilation unit as being in the given namespace.
     more: 1
-- term: move
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: rename OLDNAME,NEWNAME
-      anchor: rename-OLDNAME-NEWNAME
-      line: 7013
-      evidence: X
-      snippet: Changes the name of a file; an existing file NEWNAME will be clobbered.
-    - section: rename OLDNAME,NEWNAME
-      anchor: rename-OLDNAME-NEWNAME
-      line: 7029
-      evidence: C
-      snippet: For a platform independent move function look at the File::Copy module.
-      at: 27
 - term: msgctl
   kind: function
   files:
@@ -8749,16 +8303,6 @@ terms:
       evidence: C
       snippet: …operators that this applies to are the six numeric comparisons (<, >, <=, >=, ==, and !=), and the six string comparisons (lt, gt, le, ge, eq, and ne).
       at: 148
-- term: negation
-  kind: concept
-  files:
-  - file: pods/perldata.pod
-    hits:
-    - section: Scalar values
-      anchor: Scalar-values
-      line: 323
-      evidence: X
-      snippet: A scalar value is interpreted as FALSE in the Boolean sense if it is undefined, the null string or the number 0 (or its string equivalent, "0"), and TRUE if it…
 - term: Net::hostent
   kind: module
   files:
@@ -8803,26 +8347,6 @@ terms:
       evidence: C
       snippet: '…are provided in standard modules: File::stat, Net::hostent, Net::netent, Net::protoent, Net::servent, Time::gmtime, Time::localtime, and User::grent.'
       at: 89
-- term: network
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Fetching network info
-      anchor: Fetching-network-info
-      line: 413
-      evidence: X
-      snippet: endprotoent, endservent, gethostbyaddr, gethostbyname, gethostent, getnetbyaddr, getnetbyname, getnetent, getprotobyname, getprotobynumber, getprotoent,…
-- term: new
-  kind: concept
-  files:
-  - file: pods/perlref.pod
-    hits:
-    - section: Constructors
-      anchor: Constructors
-      line: 209
-      evidence: X
-      snippet: References are often returned by special subroutines called constructors.
 - term: newline
   kind: concept
   files:
@@ -8878,21 +8402,6 @@ terms:
       snippet: 'For next or redo, just double the braces:'
       at: 4
     more: 11
-- term: nice
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: getpriority WHICH,WHO
-      anchor: getpriority-WHICH-WHO
-      line: 3261
-      evidence: X
-      snippet: Returns the current priority for a process, a process group, or a user.
-    - section: setpriority WHICH,WHO,PRIORITY
-      anchor: setpriority-WHICH-WHO-PRIORITY
-      line: 7907
-      evidence: X
-      snippet: Sets the current priority for a process, a process group, or a user.
 - term: no
   kind: function
   files:
@@ -8967,33 +8476,6 @@ terms:
       evidence: C
       snippet: …elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try, UNITCHECK, unless, until, when, while, x, xor
       at: 99
-- term: 'null'
-  kind: concept
-  files:
-  - file: pods/perldata.pod
-    hits:
-    - section: Scalar values
-      anchor: Scalar-values
-      line: 335
-      evidence: X
-      snippet: You can use the defined() operator to determine whether a scalar value is defined (this has no meaning on arrays or hashes), and the undef() operator to…
-- term: number
-  kind: concept
-  files:
-  - file: pods/perldata.pod
-    hits:
-    - section: Scalar values
-      anchor: Scalar-values
-      line: 301
-      evidence: X
-      snippet: All data in Perl is a scalar, an array of scalars, or a hash of scalars.
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Numeric functions
-      anchor: Numeric-functions
-      line: 151
-      evidence: X
-      snippet: abs, atan2, cos, exp, hex, int, log, oct, rand, sin, sqrt, srand
 - term: number, literal
   kind: concept
   files:
@@ -9302,16 +8784,6 @@ terms:
       evidence: C
       snippet: 'NOTE: The behaviour of a my, state, or our modified with a statement modifier conditional or loop construct (for example, my $x if ...) is undefined.'
       at: 39
-- term: output
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 191
-      evidence: X
-      snippet: binmode, close, closedir, dbmclose, dbmopen, die, eof, fileno, flock, format, getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir,…
 - term: owner
   kind: concept
   files:
@@ -9402,32 +8874,7 @@ terms:
       evidence: X
       snippet: Returns the process id of the parent process.
       at: 30
-- term: parse
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: eval EXPR
-      anchor: eval-EXPR
-      line: 2326
-      evidence: X
-      snippet: eval in all its forms is used to execute a little Perl program, trapping any errors encountered so they don't crash the calling program.
 - term: passwd
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Fetching user and group info
-      anchor: Fetching-user-and-group-info
-      line: 400
-      evidence: X
-      snippet: endgrent, endhostent, endnetent, endpwent, getgrent, getgrgid, getgrnam, getlogin, getpwent, getpwnam, getpwuid, setgrent, setpwent
-    - section: crypt PLAINTEXT,SALT
-      anchor: crypt-PLAINTEXT-SALT
-      line: 1560
-      evidence: X
-      snippet: Creates a digest string exactly like the crypt(3) function in the C library (assuming that you actually have a version there that has not been extirpated as a…
-- term: password
   kind: concept
   files:
   - file: pods/perlfunc.pod
@@ -9458,16 +8905,6 @@ terms:
       evidence: C
       snippet: See also the POSIX module's pause function.
       at: 28
-- term: peer
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: getpeername SOCKET
-      anchor: getpeername-SOCKET
-      line: 3216
-      evidence: X
-      snippet: Returns the packed sockaddr address of the other end of the SOCKET connection.
 - term: PERL_RAND_SEED
   kind: concept
   files:
@@ -9498,16 +8935,6 @@ terms:
       evidence: C
       snippet: …in a lexical scope, or the -C command-line option or PERL_UNICODE environment variable in the main program scope, falling back to the platform defaults…
       at: 54
-- term: permission
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: chmod LIST
-      anchor: chmod-LIST
-      line: 1201
-      evidence: X
-      snippet: Changes the permissions of a list of files.
 - term: pid
   kind: concept
   files:
@@ -9597,16 +9024,6 @@ terms:
       snippet: each, keys, pop, push, shift, splice, unshift, values
       at: 12
     more: 6
-- term: portability
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Portability
-      anchor: Portability
-      line: 488
-      evidence: X
-      snippet: Perl was born in Unix and can therefore access all common Unix system calls.
 - term: portable
   kind: concept
   files:
@@ -9712,17 +9129,6 @@ terms:
       evidence: C
       snippet: See also POSIX::setsid().
       at: 9
-- term: precision
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: precision, or maximum width
-      anchor: precision-or-maximum-width
-      line: 8809
-      evidence: X
-      snippet: You can specify a precision (for numeric conversions) or a maximum width (for string conversions) by specifying a . followed by a number.
-      at: 18
 - term: preprocessor
   kind: concept
   files:
@@ -9788,23 +9194,6 @@ terms:
       snippet: …dbmopen, die, eof, fileno, flock, format, getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir, select, syscall, sysread, sysseek,…
       at: 56
     more: 9
-- term: priority
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: getpriority WHICH,WHO
-      anchor: getpriority-WHICH-WHO
-      line: 3261
-      evidence: X
-      snippet: Returns the current priority for a process, a process group, or a user.
-      at: 20
-    - section: setpriority WHICH,WHO,PRIORITY
-      anchor: setpriority-WHICH-WHO-PRIORITY
-      line: 7907
-      evidence: X
-      snippet: Sets the current priority for a process, a process group, or a user.
-      at: 17
 - term: process
   kind: concept
   files:
@@ -10059,16 +9448,6 @@ terms:
       evidence: C
       snippet: The qx/EXPR/ operator is discussed in more detail in "qx/STRING/" in perlop.
       at: 54
-- term: raise
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: die LIST
-      anchor: die-LIST
-      line: 1867
-      evidence: X
-      snippet: die raises an exception.
 - term: rand
   kind: function
   files:
@@ -10092,17 +9471,6 @@ terms:
       snippet: abs, atan2, cos, exp, hex, int, log, oct, rand, sin, sqrt, srand
       at: 42
     more: 9
-- term: random
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: rand EXPR
-      anchor: rand-EXPR
-      line: 6642
-      evidence: X
-      snippet: Returns a random fractional number greater than or equal to 0 and less than the value of EXPR.
-      at: 10
 - term: randseed
   kind: concept
   files:
@@ -10124,7 +9492,7 @@ terms:
       evidence: X
       snippet: Deletes the directory specified by FILENAME if that directory is empty.
 - term: re
-  kind: concept
+  kind: pragma
   files:
   - file: pods/perlfunc.pod
     hits:
@@ -10560,16 +9928,6 @@ terms:
       line: 139
       evidence: X
       snippet: m//, pos, qr//, quotemeta, s///, split, study
-- term: remove
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: unlink LIST
-      anchor: unlink-LIST
-      line: 10137
-      evidence: X
-      snippet: Deletes a list of files.
 - term: ren
   kind: concept
   files:
@@ -10732,16 +10090,6 @@ terms:
       evidence: C
       snippet: …have to disambiguate braces at the beginning of a statement by putting a + or a return in front so that Perl realizes the opening brace isn't starting a BLOCK.
       at: 81
-- term: rev
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: reverse LIST
-      anchor: reverse-LIST
-      line: 7475
-      evidence: X
-      snippet: In list context, returns a list value consisting of the elements of LIST in the opposite order.
 - term: reverse
   kind: function
   files:
@@ -10787,16 +10135,6 @@ terms:
       evidence: C
       snippet: Opens a directory named EXPR for processing by readdir, telldir, seekdir, rewinddir, and closedir.
       at: 74
-- term: right
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: substr EXPR,OFFSET,LENGTH,REPLACEMENT
-      anchor: substr-EXPR-OFFSET-LENGTH-REPLACEMENT
-      line: 9342
-      evidence: X
-      snippet: Extracts a substring out of EXPR and returns it.
 - term: rindex
   kind: function
   files:
@@ -10886,16 +10224,6 @@ terms:
       evidence: C
       snippet: m//, pos, qr//, quotemeta, s///, split, study
       at: 27
-- term: salt
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: crypt PLAINTEXT,SALT
-      anchor: crypt-PLAINTEXT-SALT
-      line: 1560
-      evidence: X
-      snippet: Creates a digest string exactly like the crypt(3) function in the C library (assuming that you actually have a version there that has not been extirpated as a…
 - term: say
   kind: function
   files:
@@ -11029,17 +10357,6 @@ terms:
       line: 1658
       evidence: X
       snippet: '[This function has been largely superseded by the tie function.]'
-- term: seed
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: srand EXPR
-      anchor: srand-EXPR
-      line: 9022
-      evidence: X
-      snippet: Sets and returns the random number seed for the rand operator.
-      at: 35
 - term: seek
   kind: function
   files:
@@ -11165,16 +10482,6 @@ terms:
       evidence: C
       snippet: …msgsnd, open, pipe, readlink, rename, select, semctl, semget, semop, setgrent, sethostent, setnetent, setpgrp, setpriority, setprotoent, setpwent,…
       at: 55
-- term: semicolon
-  kind: concept
-  files:
-  - file: pods/perlsyn.pod
-    hits:
-    - section: Simple Statements
-      anchor: Simple-Statements
-      line: 106
-      evidence: X
-      snippet: The only kind of simple statement is an expression evaluated for its side-effects.
 - term: semop
   kind: function
   files:
@@ -11648,27 +10955,6 @@ terms:
       evidence: C
       snippet: abs, atan2, cos, exp, hex, int, log, oct, rand, sin, sqrt, srand
       at: 48
-- term: sine
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: sin EXPR
-      anchor: sin-EXPR
-      line: 8053
-      evidence: X
-      snippet: Returns the sine of EXPR (expressed in radians).
-      at: 12
-- term: size
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: length EXPR
-      anchor: length-EXPR
-      line: 4222
-      evidence: X
-      snippet: Returns the length in characters of the value of EXPR.
 - term: sleep
   kind: function
   files:
@@ -11704,16 +10990,6 @@ terms:
       evidence: X
       snippet: A slice accesses several elements of a list, an array, or a hash simultaneously using a list of subscripts.
       at: 2
-- term: sock
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Low-level socket functions
-      anchor: Low-level-socket-functions
-      line: 368
-      evidence: X
-      snippet: accept, bind, connect, getpeername, getsockname, getsockopt, listen, recv, send, setsockopt, shutdown, socket, socketpair
 - term: socket
   kind: function
   files:
@@ -11799,17 +11075,6 @@ terms:
       snippet: all, any, grep, join, map, qw//, reverse, sort, unpack
       at: 42
     more: 11
-- term: source
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: use VERSION
-      anchor: use-VERSION
-      line: 10419
-      evidence: C
-      snippet: If the specified Perl version is v5.41.0 or higher, use source::encoding 'ascii' is enabled lexically.
-      at: 56
 - term: source::encoding
   kind: module
   files:
@@ -11930,16 +11195,6 @@ terms:
       evidence: C
       snippet: abs, atan2, cos, exp, hex, int, log, oct, rand, sin, sqrt, srand
       at: 53
-- term: square bracket
-  kind: concept
-  files:
-  - file: pods/perlref.pod
-    hits:
-    - section: Square Brackets
-      anchor: Square-Brackets
-      line: 81
-      evidence: X
-      snippet: 'A reference to an anonymous array can be created using square brackets:'
 - term: square root
   kind: concept
   files:
@@ -12635,16 +11890,6 @@ terms:
       evidence: X
       snippet: Calls the system call specified as the first element of the list, passing the remaining elements as arguments to the system call.
       at: 10
-- term: System V
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: System V interprocess communication functions
-      anchor: System-V-interprocess-communication-functions
-      line: 386
-      evidence: X
-      snippet: msgctl, msgget, msgrcv, msgsnd, semctl, semget, semop, shmctl, shmget, shmread, shmwrite
 - term: syswrite
   kind: function
   files:
@@ -12668,26 +11913,6 @@ terms:
       snippet: …getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir, select, syscall, sysread, sysseek, syswrite, tell, telldir, truncate, warn, write
       at: 113
     more: 7
-- term: tan
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: atan2 Y,X
-      anchor: atan2-Y-X
-      line: 870
-      evidence: X
-      snippet: Returns the arctangent of Y/X in the range -PI to PI.
-- term: tangent
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: atan2 Y,X
-      anchor: atan2-Y-X
-      line: 870
-      evidence: X
-      snippet: Returns the arctangent of Y/X in the range -PI to PI.
 - term: tell
   kind: function
   files:
@@ -12745,16 +11970,6 @@ terms:
       evidence: C
       snippet: See also the Term::ReadKey module on CPAN.
       at: 13
-- term: terminate
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: exit EXPR
-      anchor: exit-EXPR
-      line: 2765
-      evidence: X
-      snippet: Evaluates EXPR and exits immediately with that value.
 - term: text
   kind: concept
   files:
@@ -12778,7 +11993,7 @@ terms:
       snippet: …in other packages than the current one by prefixing the identifier with the package name and a double colon, as in $SomePack::var or ThatPack::INPUT_HANDLE.
       at: 134
 - term: threads
-  kind: concept
+  kind: pragma
   files:
   - file: pods/perlfunc.pod
     hits:
@@ -12799,16 +12014,6 @@ terms:
       evidence: C
       snippet: If you are not under use threads::shared this does nothing.
       at: 25
-- term: throw
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: die LIST
-      anchor: die-LIST
-      line: 1867
-      evidence: X
-      snippet: die raises an exception.
 - term: tie
   kind: function
   files:
@@ -12956,16 +12161,6 @@ terms:
       evidence: C
       snippet: '…are provided in standard modules: File::stat, Net::hostent, Net::netent, Net::protoent, Net::servent, Time::gmtime, Time::localtime, and User::grent.'
       at: 117
-- term: timer
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: alarm SECONDS
-      anchor: alarm-SECONDS
-      line: 748
-      evidence: X
-      snippet: Arranges to have a SIGALRM delivered to this process after the specified number of wallclock seconds has elapsed.
 - term: times
   kind: function
   files:
@@ -12990,17 +12185,6 @@ terms:
       snippet: gmtime, localtime, time, times
       at: 25
     more: 2
-- term: top
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: write
-      anchor: write
-      line: 10983
-      evidence: C
-      snippet: By default, the top-of-page format is the name of the filehandle with _TOP appended, or top in the current package if the former does not exist.
-      at: 16
 - term: toupper
   kind: concept
   files:
@@ -13034,26 +12218,6 @@ terms:
       evidence: C
       snippet: Same as tr///.
       at: 8
-- term: trigonometric
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Numeric functions
-      anchor: Numeric-functions
-      line: 151
-      evidence: X
-      snippet: abs, atan2, cos, exp, hex, int, log, oct, rand, sin, sqrt, srand
-- term: trigonometry
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Numeric functions
-      anchor: Numeric-functions
-      line: 151
-      evidence: X
-      snippet: abs, atan2, cos, exp, hex, int, log, oct, rand, sin, sqrt, srand
 - term: triple-dot operator
   kind: concept
   files:
@@ -13106,18 +12270,8 @@ terms:
       snippet: truncate EXPR,LENGTH
       at: 0
     more: 2
-- term: truth
-  kind: concept
-  files:
-  - file: pods/perldata.pod
-    hits:
-    - section: Scalar values
-      anchor: Scalar-values
-      line: 323
-      evidence: X
-      snippet: A scalar value is interpreted as FALSE in the Boolean sense if it is undefined, the null string or the number 0 (or its string equivalent, "0"), and TRUE if it…
 - term: try
-  kind: concept
+  kind: keyword
   files:
   - file: pods/perlsyn.pod
     hits:
@@ -13139,7 +12293,7 @@ terms:
       evidence: C
       snippet: The try/catch syntax provides control flow relating to exception handling.
       at: 4
-    more: 7
+    more: 9
   - file: pods/perlfunc.pod
     hits:
     - section: eval EXPR
@@ -13331,42 +12485,6 @@ terms:
       evidence: C
       snippet: The next time you look at the value of the $foo->{bar} key, it will be undef.
       at: 71
-- term: undefine
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: undef EXPR
-      anchor: undef-EXPR
-      line: 10107
-      evidence: X
-      snippet: Undefines the value of EXPR, which must be an lvalue.
-- term: undefined
-  kind: concept
-  files:
-  - file: pods/perldata.pod
-    hits:
-    - section: Scalar values
-      anchor: Scalar-values
-      line: 335
-      evidence: X
-      snippet: …operator to determine whether a scalar value is defined (this has no meaning on arrays or hashes), and the undef() operator to produce an undefined value.
-      at: 139
-  - file: pods/perlfunc.pod
-    hits:
-    - section: defined EXPR
-      anchor: defined-EXPR
-      line: 1711
-      evidence: X
-      snippet: Returns a Boolean value telling whether EXPR has a value other than the undefined value undef.
-      at: 72
-  - file: pods/perlsyn.pod
-    hits:
-    - section: Declarations
-      anchor: Declarations
-      line: 31
-      evidence: X
-      snippet: The only things you need to declare in Perl are report formats and subroutines (and sometimes not even subroutines).
 - term: undump
   kind: concept
   files:
@@ -13418,16 +12536,6 @@ terms:
       line: 1003
       evidence: X
       snippet: Beginning in Perl 5.12, Perl accepts an ellipsis, "...", as a placeholder for code that you haven't implemented yet.
-- term: unimporting
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: no MODULE VERSION LIST
-      anchor: no-MODULE-VERSION-LIST
-      line: 4748
-      evidence: X
-      snippet: See the use function, of which no is the opposite.
 - term: uninitialized
   kind: concept
   files:
@@ -13751,21 +12859,6 @@ terms:
       snippet: In Perl 5.20 and 5.22, this syntax must be enabled with use feature 'postderef'.
       at: 56
     more: 2
-- term: user
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Fetching user and group info
-      anchor: Fetching-user-and-group-info
-      line: 400
-      evidence: X
-      snippet: endgrent, endhostent, endnetent, endpwent, getgrent, getgrgid, getgrnam, getlogin, getpwent, getpwnam, getpwuid, setgrent, setpwent
-    - section: chown LIST
-      anchor: chown-LIST
-      line: 1310
-      evidence: X
-      snippet: Changes the owner (and group) of a list of files.
 - term: User::grent
   kind: module
   files:
