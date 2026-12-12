@@ -1,0 +1,10 @@
+---
+# Terms that bin/build-index keeps even though every word of them is
+# in the English word list. Add a term here when the docs use it as
+# Perl jargon but perlglossary does not define it. Each entry needs a
+# term, exactly as the docs write it in X<>, and why it is jargon.
+
+- term: lexical
+  why: >-
+    Lexical variables and lexical scope. perlglossary defines only
+    "lexical scoping" and "lexical variable".

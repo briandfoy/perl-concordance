@@ -28,7 +28,13 @@ write_file( "$lib/fixture-arch/re.pm", "1;\n" );
 
 my $words = File::Spec->catfile( $tmp, 'words' );
 write_file( $words, join "\n",
-	qw(array begin closure date reference the user), '' );
+	qw(array begin closure date lexical reference the user), '' );
+
+my $allow = File::Spec->catfile( $tmp, 'allow.yml' );
+write_file( $allow, <<'YAML' );
+- term: lexical
+  why: Lexical variables.
+YAML
 
 write_file( "$pods/perlglossary.pod", <<'POD' );
 =head1 NAME
@@ -131,6 +137,7 @@ The regex pragma is C<use re>. Done.
 
 =head2 English
 X<date> X<user> X<closure> X<BEGIN> X<array reference> X<keys, hash>
+X<lexical>
 
 English words that the authors indexed.
 
@@ -149,7 +156,7 @@ POD
 
 my $out = File::Spec->catfile( $tmp, 'index.yml' );
 my $rc = system $^X, $script, '--perl', $perl, '--output', $out,
-	'--english', $words;
+	'--english', $words, '--allow', $allow;
 is $rc, 0, 'build-index exits 0' or BAIL_OUT('build-index failed');
 
 my $index = YAML::PP->new( schema => ['Core'] )->load_file($out);
@@ -211,6 +218,7 @@ subtest 'English X<> entries' => sub {
 	ok exists $terms{BEGIN}, 'BEGIN is an all-caps name';
 	ok exists $terms{'array reference'}, 'array reference has a jargon word';
 	ok exists $terms{'keys, hash'}, 'keys, hash has a function in it';
+	ok exists $terms{lexical}, 'lexical is in the allow list';
 	is_deeply [ map { $_->{evidence} } hits( 'closure', 'perlglossary' ) ],
 		['glossary'], 'perlglossary entries are glossary hits';
 	};
@@ -252,6 +260,20 @@ subtest 'term offsets' => sub {
 			is substr( $hit->{snippet}, $hit->{at}, length $t->{term} ),
 				$t->{term}, "at points to $t->{term}";
 			}
+		}
+	};
+
+subtest 'jargon-allow.yml' => sub {
+	my $list = YAML::PP->new( schema => ['Core'] )
+		->load_file('jargon-allow.yml');
+	is ref $list, 'ARRAY', 'a list' or return;
+	my %seen;
+	foreach my $e ( @$list ) {
+		ok ref $e eq 'HASH', 'entry is a mapping' or next;
+		is_deeply [ sort keys %$e ], [qw(term why)], 'term and why';
+		ok defined $e->{$_} && ! ref $e->{$_} && length $e->{$_},
+			"$_ is a string" for qw(term why);
+		ok ! $seen{ $e->{term} // '' }++, "$e->{term} is listed once";
 		}
 	};
 

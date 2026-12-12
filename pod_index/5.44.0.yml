@@ -7482,6 +7482,22 @@ terms:
       snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
       at: 54
     more: 1
+- term: lexical
+  kind: concept
+  files:
+  - file: pods/perlref.pod
+    hits:
+    - section: Anonymous Subroutines
+      anchor: Anonymous-Subroutines
+      line: 151
+      evidence: X
+      snippet: 'A reference to an anonymous subroutine can be created by using sub without a subname:'
+    - section: Function Templates
+      anchor: Function-Templates
+      line: 635
+      evidence: X
+      snippet: As explained above, an anonymous function with access to the lexical variables visible when that function was compiled, creates a closure.
+      at: 61
 - term: lexical scope
   kind: concept
   files:

@@ -49,6 +49,7 @@ idea, not a function, variable, operator, keyword, pragma, or module,
 is left out when every word of it is in the English word list, unless
 perlglossary defines it, one of its words is Perl jargon (as in
 C<array reference>), or it is an all-caps name such as C<BEGIN>.
+Terms in F<jargon-allow.yml> are always kept.
 
 The lexicon is always built from all the core docs, even when only
 some of them are indexed. Verbatim code blocks are not indexed.
@@ -85,6 +86,12 @@ in C<more>. Default 3.
 The English word list, one word a line. Default
 F</usr/share/dict/words>.
 
+=item --allow FILE
+
+A YAML list of entries, each with a C<term> to keep even though it
+is plain English, and C<why>. Default F<jargon-allow.yml> next to
+this program's directory.
+
 =item --help
 
 Show this documentation.
@@ -107,6 +114,8 @@ use YAML::PP::Common qw(PRESERVE_ORDER);
 my( $perl, $version, $output );
 my $max_hits = 3;
 my $english  = '/usr/share/dict/words';
+my $allow    = File::Spec->catfile(
+	dirname($FindBin::RealBin), 'jargon-allow.yml' );
 
 GetOptions(
 	'perl=s'     => \$perl,
@@ -114,6 +123,7 @@ GetOptions(
 	'output=s'   => \$output,
 	'max-hits=i' => \$max_hits,
 	'english=s'  => \$english,
+	'allow=s'    => \$allow,
 	'help'       => sub { usage(0) },
 	) or usage(2);
 
@@ -153,6 +163,8 @@ my %rank = ( X => 0, item => 1, glossary => 1, C => 2 );
 my $lex = build_lexicon( $pods, $lib );
 my %glossary = map { lc $_ => 1 } keys %{ $lex->{glossary} };
 my $dict = read_words($english);
+my %allowed = map { $_->{term} => 1 }
+	@{ YAML::PP->new( schema => ['Core'] )->load_file($allow) || [] };
 
 my( %manifest, %index );
 foreach my $name ( @names ) {
@@ -355,6 +367,7 @@ sub read_words {
 # as BEGIN or DATA.
 sub is_english {
 	my( $term ) = @_;
+	return 0 if $allowed{$term};
 	my @words = grep { length } split /[\s,]+/, $term;
 	return 0 unless @words;
 	return 0 if grep { ! /\A[A-Za-z]+\z/ or ! $dict->{ lc $_ } } @words;
