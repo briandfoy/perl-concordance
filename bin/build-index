@@ -1,0 +1,550 @@
+#!/usr/bin/env perl
+use strict;
+use warnings;
+use utf8;
+
+=encoding utf8
+
+=head1 NAME
+
+build-index - index the Perl jargon in a perl's core docs
+
+=head1 SYNOPSIS
+
+	build-index --perl /usr/local/perls/perl-5.44.0 [--output FILE] [POD ...]
+
+	build-index --perl /usr/local/perls/perl-5.44.0 \
+		perlfunc perldata perlsyn perlref
+
+=head1 DESCRIPTION
+
+Reads the core F<.pod> files of one perl, finds the Perl jargon in
+them, and writes a YAML index: a manifest of the files read, with the
+SHA-256 of each, and a list of terms. Each term lists the files it is
+found in, and for each file up to three hits with a section, an
+anchor, a line number, the evidence that found it, and a snippet of
+the sentence it is in.
+
+Common English is never indexed from plain prose. A term is indexed
+only when one of these supports it:
+
+=over 4
+
+=item * an C<< XZ<><> >> index entry in the file (evidence C<X>)
+
+=item * a function entry in F<perlfunc>, a variable entry in
+F<perlvar>, or a term entry in F<perlglossary> (evidence C<item> or
+C<glossary>)
+
+=item * text in C<< CZ<><> >> that the lexicon knows: a builtin
+from perlfunc, a variable from perlvar, a term from any core doc's
+C<< XZ<><> >> entries, a pragma, or a name with C<::> (evidence C<C>)
+
+=back
+
+The lexicon is always built from all the core docs, even when only
+some of them are indexed. Verbatim code blocks are not indexed.
+
+With no POD arguments, every F<.pod> file in F<lib/VERSION/pods>
+is indexed. A POD argument is a file name, with or without F<.pod>.
+
+=head1 OPTIONS
+
+=over 4
+
+=item --perl DIR
+
+The root of the perl installation, such as
+F</usr/local/perls/perl-5.44.0>. Required.
+
+=item --version VERSION
+
+The perl version. By default it comes from the end of the
+F<--perl> directory's name.
+
+=item --output FILE
+
+Write the YAML to FILE instead of F<pod_index/VERSION.yml> next to
+this program's directory. Use C<-> for standard output.
+
+=item --max-hits N
+
+The most hits to keep for one term in one file. The rest are counted
+in C<more>. Default 3.
+
+=item --help
+
+Show this documentation.
+
+=back
+
+=cut
+
+use Digest::SHA;
+use File::Basename qw(basename dirname);
+use File::Path qw(make_path);
+use File::Spec;
+use FindBin;
+use Getopt::Long qw(GetOptions);
+use Pod::Simple::SimpleTree;
+use Pod::Simple::XHTML;
+use YAML::PP;
+use YAML::PP::Common qw(PRESERVE_ORDER);
+
+my( $perl, $version, $output );
+my $max_hits = 3;
+
+GetOptions(
+	'perl=s'     => \$perl,
+	'version=s'  => \$version,
+	'output=s'   => \$output,
+	'max-hits=i' => \$max_hits,
+	'help'       => sub { usage(0) },
+	) or usage(2);
+
+usage(2) unless defined $perl;
+$perl =~ s{/+\z}{};
+$version //= ( basename($perl) =~ /(\d+\.\d+\.\d+)\z/ )[0];
+die "build-index: cannot tell the perl version; use --version\n"
+	unless defined $version;
+
+my $lib  = File::Spec->catdir( $perl, 'lib', $version );
+my $pods = File::Spec->catdir( $lib, 'pods' );
+die "build-index: no pods directory at $pods\n" unless -d $pods;
+
+my @names = @ARGV ? map { s/\.pod\z//r } @ARGV : all_pods($pods);
+
+$output //= File::Spec->catfile(
+	dirname($FindBin::RealBin), 'pod_index', "$version.yml" );
+
+# Words that are not jargon even when the docs put them in C<>.
+my %deny = map { $_ => 1 } qw(foo bar baz qux quux);
+
+# Control-flow keywords. perlsyn describes them, but not in a form
+# that can be read as a list.
+my %keywords = map { $_ => 1 } qw(
+	if elsif else unless while until for foreach do last next redo
+	given when default return goto continue
+	);
+
+# Operators spelled as words, from perlop.
+my %word_ops = map { $_ => 1 } qw(
+	lt gt le ge eq ne cmp and or not xor x isa
+	);
+
+my %rank = ( X => 0, item => 1, glossary => 1, C => 2 );
+
+my $lex = build_lexicon( $pods, $lib );
+
+my( %manifest, %index );
+foreach my $name ( @names ) {
+	my $path = File::Spec->catfile( $pods, "$name.pod" );
+	die "build-index: no $path\n" unless -f $path;
+	my $file = "pods/$name.pod";
+	$manifest{$file} =
+		Digest::SHA->new(256)->addfile( $path, 'b' )->hexdigest;
+	index_pod( $path, $file, $name, \%index );
+	}
+
+write_index();
+
+sub all_pods {
+	my( $dir ) = @_;
+	opendir my $dh, $dir or die "build-index: cannot read $dir: $!\n";
+	my @names = sort map { /\A(.+)\.pod\z/ ? $1 : () } readdir $dh;
+	closedir $dh;
+	return @names;
+	}
+
+sub parse_tree {
+	my( $path ) = @_;
+	my $parser = Pod::Simple::SimpleTree->new;
+	$parser->no_errata_section(1);
+	$parser->complain_stderr(0);
+	return $parser->parse_file($path)->root;
+	}
+
+# Calls $code->( $block, $type, $depth ) for each heading, paragraph,
+# and item, in document order, going into =over lists. $depth counts
+# the =over lists the block is in.
+sub each_block {
+	my( $node, $code, $depth ) = @_;
+	$depth //= 0;
+	foreach my $child ( @$node[ 2 .. $#$node ] ) {
+		next unless ref $child;
+		my $type = $child->[0];
+		if( $type =~ /\Aover-/ ) { each_block( $child, $code, $depth + 1 ) }
+		elsif( $type =~ /\A(?:head\d|Para|item-\w+)\z/ ) {
+			$code->( $child, $type, $depth );
+			}
+		}
+	}
+
+# Turns a block into plain text. C<> contents become placeholders,
+# recorded in $codes, so that sentence splitting can't break inside
+# code. X<> entries are removed and recorded in $xs with their place.
+sub flatten {
+	my( $node, $codes, $xs ) = @_;
+	my $text = '';
+	foreach my $child ( @$node[ 2 .. $#$node ] ) {
+		if( ! ref $child ) { $text .= $child; next }
+		my $type = $child->[0];
+		if( $type eq 'X' ) {
+			my $term = plain($child);
+			push @$xs, { term => $term, pos => length $text }
+				if length $term;
+			}
+		elsif( $type eq 'C' ) {
+			push @$codes, plain($child);
+			$text .= "\x{E000}$#$codes\x{E001}";
+			}
+		else { $text .= flatten( $child, $codes, $xs ) }
+		}
+	$text =~ tr/\n\t/  /;
+	return $text;
+	}
+
+# The text of a node with every code resolved and X<> removed.
+sub plain {
+	my( $node ) = @_;
+	my $text = '';
+	foreach my $child ( @$node[ 2 .. $#$node ] ) {
+		if( ! ref $child ) { $text .= $child }
+		elsif( $child->[0] ne 'X' ) { $text .= plain($child) }
+		}
+	$text =~ s/\s+/ /g;
+	$text =~ s/\A | \z//g;
+	return $text;
+	}
+
+sub restore {
+	my( $text, $codes ) = @_;
+	$text =~ s/\x{E000}(\d+)\x{E001}/$codes->[$1]/g;
+	$text =~ s/\s+/ /g;
+	$text =~ s/\A | \z//g;
+	return $text;
+	}
+
+# Returns [ start, end ] offsets of each sentence. A period after an
+# abbreviation such as "e.g." does not end a sentence, and neither
+# does one without whitespace after it, as in "5.44.0".
+sub sentences {
+	my( $text ) = @_;
+	my @spans;
+	my $start = 0;
+	while( $text =~ /[.!?]["')\]]*\s+/g ) {
+		my $end = pos $text;
+		my $before = substr $text, $start, $-[0] - $start + 1;
+		next if $before =~ /(?:\A|\s)(?:e\.g|i\.e|etc|vs|cf|viz)\.\z/i;
+		push @spans, [ $start, $end ];
+		$start = $end;
+		}
+	push @spans, [ $start, length $text ] if $start < length $text;
+	return @spans;
+	}
+
+sub sentence_at {
+	my( $text, $pos ) = @_;
+	my @spans = sentences($text);
+	foreach my $span ( @spans ) {
+		return substr $text, $span->[0], $span->[1] - $span->[0]
+			if $pos < $span->[1];
+		}
+	return @spans ? substr( $text, $spans[-1][0] ) : $text;
+	}
+
+sub first_sentence {
+	my( $text ) = @_;
+	my( $span ) = sentences($text);
+	return $span ? substr( $text, $span->[0], $span->[1] - $span->[0] ) : '';
+	}
+
+# Where the term is in the text, as a whole word, or -1. With $nocase,
+# case is ignored.
+sub find_term {
+	my( $text, $term, $nocase ) = @_;
+	my $re = quotemeta $term;
+	$re = "(?<!\\w)$re" if $term =~ /\A\w/;
+	$re = "$re(?!\\w)"  if $term =~ /\w\z/;
+	$re = "(?i:$re)"    if $nocase;
+	return $text =~ /$re/ ? $-[0] : -1;
+	}
+
+# Cuts a snippet to about 160 characters, keeping the term in view.
+sub trim_snippet {
+	my( $snippet, $term ) = @_;
+	my $max = 160;
+	return $snippet if length $snippet <= $max;
+	my $at = find_term( $snippet, $term, 1 );
+	$at = 0 if $at < 0;
+	my $start = $at - 60;
+	$start = 0 if $start < 0;
+	$start = length($snippet) - $max if $start > length($snippet) - $max;
+	my $cut = substr $snippet, $start, $max;
+	if( $start > 0 ) { $cut =~ s/\A\S*\s+//; $cut = "…$cut" }
+	if( $start + $max < length $snippet ) {
+		$cut =~ s/\s+\S*\z//;
+		$cut .= '…';
+		}
+	return $cut;
+	}
+
+sub build_lexicon {
+	my( $pods, $lib ) = @_;
+	my %lex = ( x => {}, function => {}, variable => {}, glossary => {} );
+	foreach my $name ( all_pods($pods) ) {
+		my $root = parse_tree( File::Spec->catfile( $pods, "$name.pod" ) );
+		my $section = '';
+		each_block( $root, sub {
+			my( $block, $type, $depth ) = @_;
+			my( @codes, @xs );
+			my $text = flatten( $block, \@codes, \@xs );
+			$lex{x}{ $_->{term} } = 1 for @xs;
+			$section = restore( $text, \@codes ) if $type =~ /\Ahead/;
+			return unless $type eq 'item-text';
+			my $item = restore( $text, \@codes );
+			if( $name eq 'perlfunc' and $depth == 1
+					and $section eq 'Alphabetical Listing of Perl Functions' ) {
+				my( $word ) = split ' ', $item;
+				$lex{function}{$word} = 1 if defined $word;
+				}
+			elsif( $name eq 'perlvar' ) {
+				$lex{variable}{$_} = 1 for variables_in($item);
+				}
+			elsif( $name eq 'perlglossary' ) {
+				$lex{glossary}{$item} = 1 if length $item;
+				}
+			} );
+		}
+	return \%lex;
+	}
+
+sub variables_in {
+	my( $text ) = @_;
+	return $text =~ /(
+		[\$\@\%] (?: \{\^\w+\} | \^\w | \w+(?:::\w+)* | [^\w\s\{] )
+		)/xg;
+	}
+
+sub is_pragma {
+	my( $word ) = @_;
+	return $word =~ /\A[a-z][\w]*\z/
+		&& -f File::Spec->catfile( $lib, "$word.pm" );
+	}
+
+sub kind_of {
+	my( $term ) = @_;
+	return 'variable' if $term =~ /\A[\$\@\%]./;
+	return 'function' if $lex->{function}{$term};
+	return 'keyword'  if $keywords{$term};
+	return 'operator' if $word_ops{$term};
+	return 'module'   if $term =~ /\A\w+(?:::\w+)+\z/;
+	return 'pragma'   if is_pragma($term);
+	return 'operator' if $term =~ /\A[^\w\s]+\z/;
+	return 'concept';
+	}
+
+# The jargon terms in the contents of one C<>.
+sub code_terms {
+	my( $code ) = @_;
+	( my $t = $code ) =~ s/\A\s+|\s+\z//g;
+	return () unless length $t;
+
+	if( $t !~ /\s/ ) {
+		( my $bare = $t ) =~ s/(?<=\w)\(\)\z//;
+		return () if $deny{$bare};
+		# Single letters (pack and sprintf formats), numbers, and
+		# quotes are examples, not jargon.
+		return () if $bare =~ /\A(?:[A-Za-z]|[\d.]+|['"]+)\z/;
+		return $bare if $lex->{function}{$bare} or $lex->{variable}{$bare}
+			or $keywords{$bare} or $lex->{x}{$t}
+			or $bare =~ /\A\w+(?:::\w+)+\z/;
+		return $bare if is_pragma($bare) && $lex->{x}{$bare};
+		return ();
+		}
+
+	my %found;
+	$found{$_} = 1 for grep { $lex->{variable}{$_} } variables_in($t);
+	$found{$1} = 1 while $t =~ /(?<![\$\@\%&*\w:])(\w+(?:::\w+)+)/g;
+	$found{$1} = 1 while $t =~ /\b(?:use|no)\s+([a-z]\w*)/g;
+	while( $t =~ /(?<![\$\@\%&*\w:>-])([a-z_]\w*)\b(?!\s*=>|::)/g ) {
+		$found{$1} = 1 if $lex->{function}{$1} or $keywords{$1};
+		}
+	delete @found{ keys %deny };
+	return sort keys %found;
+	}
+
+sub index_pod {
+	my( $path, $file, $name, $index ) = @_;
+	my $root = parse_tree($path);
+	my( $section, @pending ) = ('');
+	my $in_functions = 0;
+
+	my $add = sub {
+		my( $term, $hit ) = @_;
+		$hit->{snippet} = trim_snippet( $hit->{snippet}, $term );
+		push @{ $index->{$term}{$file} }, $hit;
+		};
+
+	each_block( $root, sub {
+		my( $block, $type, $depth ) = @_;
+		my( @codes, @xs );
+		my $text = flatten( $block, \@codes, \@xs );
+		my $line = $block->[1]{start_line};
+		my $whole = restore( $text, \@codes );
+
+		# Bullet and numbered items read as ordinary paragraphs.
+		my $prose = $type eq 'Para' || $type =~ /\Aitem-(?:bullet|number)\z/;
+
+		if( $type =~ /\Ahead/ or $type eq 'item-text' ) {
+			$section = $whole if length $whole;
+			$in_functions = $whole eq 'Alphabetical Listing of Perl Functions'
+				if $type =~ /\Ahead/;
+			}
+		my %base = (
+			section => $section,
+			anchor  => Pod::Simple::XHTML->new->idify( $section, 1 ),
+			line    => $line,
+			);
+
+		if( $prose and length $whole ) {
+			my $snippet = restore( first_sentence($text), \@codes );
+			$add->( $_->[0], { %{ $_->[1] }, snippet => $snippet } )
+				for @pending;
+			@pending = ();
+			}
+
+		# X<> entries
+		foreach my $x ( @xs ) {
+			my %hit = ( %base, evidence => 'X' );
+			if( $prose and length $whole ) {
+				my $pos = $x->{pos} < length $text ? $x->{pos} : length($text) - 1;
+				$add->( $x->{term},
+					{ %hit, snippet => restore( sentence_at( $text, $pos ), \@codes ) } );
+				}
+			else { push @pending, [ $x->{term}, \%hit ] }
+			}
+
+		# perlfunc, perlvar, and perlglossary entries
+		if( $type eq 'item-text' and length $whole ) {
+			if( $name eq 'perlfunc' and $in_functions and $depth == 1 ) {
+				my( $word ) = split ' ', $whole;
+				$add->( $word, { %base, evidence => 'item', snippet => $whole } );
+				}
+			elsif( $name eq 'perlvar' ) {
+				$add->( $_, { %base, evidence => 'item', snippet => $whole } )
+					for variables_in($whole);
+				}
+			elsif( $name eq 'perlglossary' ) {
+				push @pending, [ $whole, { %base, evidence => 'glossary' } ];
+				}
+			}
+
+		# C<> contents
+		foreach my $i ( 0 .. $#codes ) {
+			my @terms = code_terms( $codes[$i] ) or next;
+			my $snippet = $whole;
+			if( $prose ) {
+				my $pos = index $text, "\x{E000}$i\x{E001}";
+				$snippet = restore( sentence_at( $text, $pos ), \@codes );
+				}
+			$add->( $_, { %base, evidence => 'C', snippet => $snippet } )
+				for @terms;
+			}
+		} );
+	}
+
+sub write_index {
+	my $yp = YAML::PP->new( schema => ['Core'], preserve => PRESERVE_ORDER );
+	my $map = sub {
+		my $h = $yp->preserved_mapping({});
+		my @pairs = @_;
+		while( my( $k, $v ) = splice @pairs, 0, 2 ) {
+			$h->{$k} = $v if defined $v;
+			}
+		return $h;
+		};
+
+	my @terms;
+	foreach my $term ( sort { lc $a cmp lc $b or $a cmp $b } keys %index ) {
+		my $files = $index{$term};
+		my %best;
+		my %hits;
+		foreach my $file ( keys %$files ) {
+			# One hit for each line, and one perlfunc or perlvar entry
+			my %seen;
+			my @hits = grep {
+				! $seen{ $_->{line} }++
+					and ( $_->{evidence} ne 'item' or ! $seen{item}++ )
+				}
+				sort {
+					$rank{ $a->{evidence} } <=> $rank{ $b->{evidence} }
+						or $a->{line} <=> $b->{line}
+					} @{ $files->{$file} };
+			$hits{$file} = \@hits;
+			$best{$file} = $rank{ $hits[0]{evidence} };
+			}
+		my @files = sort {
+			$best{$a} <=> $best{$b}
+				or @{ $hits{$b} } <=> @{ $hits{$a} }
+				or $a cmp $b
+			} keys %hits;
+
+		push @terms, $map->(
+			term  => $term,
+			kind  => kind_of($term),
+			files => [ map {
+				my @hits = @{ $hits{$_} };
+				my $more = @hits > $max_hits ? @hits - $max_hits : undef;
+				splice @hits, $max_hits if defined $more;
+				$map->(
+					file => $_,
+					hits => [ map {
+						my $at = find_term( $_->{snippet}, $term );
+						$map->(
+							section  => $_->{section},
+							anchor   => $_->{anchor},
+							line     => $_->{line},
+							evidence => $_->{evidence},
+							snippet  => $_->{snippet},
+							at       => $at < 0 ? undef : $at,
+							);
+						} @hits ],
+					more => $more,
+					);
+				} @files ],
+			);
+		}
+
+	my $doc = $map->(
+		perl_version => $version,
+		perl_path    => $perl,
+		manifest     => $map->( map {
+			$_ => $map->( sha256 => $manifest{$_} )
+			} sort keys %manifest ),
+		terms        => \@terms,
+		);
+
+	my $yaml = "# Generated by bin/build-index. Do not edit.\n"
+		. $yp->dump_string($doc);
+
+	if( $output eq '-' ) {
+		binmode STDOUT, ':encoding(UTF-8)';
+		print $yaml;
+		return;
+		}
+	make_path( dirname($output) );
+	open my $fh, '>:encoding(UTF-8)', $output
+		or die "build-index: cannot write $output: $!\n";
+	print {$fh} $yaml;
+	close $fh or die "build-index: cannot write $output: $!\n";
+	}
+
+sub usage {
+	my( $exit ) = @_;
+	require Pod::Usage;
+	Pod::Usage::pod2usage(
+		-exitval => $exit,
+		-verbose => $exit ? 0 : 2,
+		);
+	}
