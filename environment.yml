@@ -10083,12 +10083,13 @@
   docs: https://metacpan.org/pod/POE::Test::Loops
 
 - name: POSIXLY_CORRECT
-  language: [perl, bash]
+  language: [perl, bash, tar]
   summary: >-
     If this is in the environment when bash starts, the shell enters posix
     mode before it reads the startup files. If it is set while the shell
-    runs, bash enables posix mode.
-  read_by: [bash, Getopt::Long, Getopt::Long::Complete, shell-quote]
+    runs, bash enables posix mode. GNU tar adds its process ID to the
+    default names of pax extended and global headers.
+  read_by: [bash, Getopt::Long, Getopt::Long::Complete, shell-quote, tar]
   docs: https://www.gnu.org/software/bash/manual/bash.html
 
 - name: PPI_CUSTOM_FEATURE_INCLUDES
