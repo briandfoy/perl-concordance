@@ -4,12 +4,20 @@ perl_version: 5.44.0
 perl_path: /usr/local/perls/perl-5.44.0
 manifest:
   pods/perldata.pod:
+    page: perldata
+    title: Perl data types
     sha256: 364e0abda23ca504fb69c285168e7da837cdf87e80ee6afbee31904aa2579390
   pods/perlfunc.pod:
+    page: perlfunc
+    title: Perl builtin functions
     sha256: c01db73df807c9f133a25926ec6a47aa2d9ea077b3b9df1622a5ae017069d0a0
   pods/perlref.pod:
+    page: perlref
+    title: Perl references and nested data structures
     sha256: ce00db96115e18f681e006ad61c367732dd2ee2b3e9303937fca302b5bef2343
   pods/perlsyn.pod:
+    page: perlsyn
+    title: 'Perl syntax: declarations, statements, comments'
     sha256: 1c414249a6c83e10900c5c3eea131a9b08d4268fe6a72f44298ffe299e448335
 terms:
 - term: '!'

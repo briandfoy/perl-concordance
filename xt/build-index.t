@@ -111,6 +111,7 @@ my $long = 'This sentence goes on ' x 12 . 'until C<abs> appears near the end.';
 
 write_file( "$pods/perlfixture.pod", <<"POD" );
 =head1 NAME
+X<fixture>
 
 perlfixture - fixture prose
 
@@ -183,7 +184,13 @@ subtest 'manifest' => sub {
 		my $sha = Digest::SHA->new(256)
 			->addfile( File::Spec->catfile( $lib, $file ), 'b' )->hexdigest;
 		is $manifest->{$file}{sha256}, $sha, "$file sha256";
+		( my $page = $file ) =~ s{\Apods/|\.pod\z}{}g;
+		is $manifest->{$file}{page}, $page, "$file page";
 		}
+	is $manifest->{'pods/perlfunc.pod'}{title}, 'fixture functions',
+		'title from the NAME section';
+	is $manifest->{'pods/perlfixture.pod'}{title}, 'fixture prose',
+		'title after X<> entries in NAME';
 
 	my %used = map { $_->{file} => 1 }
 		map { @{ $_->{files} } } @{ $index->{terms} };

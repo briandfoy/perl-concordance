@@ -20,8 +20,9 @@ build-index - index the Perl jargon in a perl's core docs
 =head1 DESCRIPTION
 
 Reads the core F<.pod> files of one perl, finds the Perl jargon in
-them, and writes a YAML index: a manifest of the files read, with the
-SHA-256 of each, and a list of terms. Each term lists the files it is
+them, and writes a YAML index: a manifest of the files read, with
+each one's page name (as for C<perldoc>), title from its NAME
+section, and SHA-256, and a list of terms. Each term lists the files it is
 found in, and for each file up to three hits with a section, an
 anchor, a line number, the evidence that found it, and a snippet of
 the sentence it is in.
@@ -171,9 +172,11 @@ foreach my $name ( @names ) {
 	my $path = File::Spec->catfile( $pods, "$name.pod" );
 	die "build-index: no $path\n" unless -f $path;
 	my $file = "pods/$name.pod";
-	$manifest{$file} =
-		Digest::SHA->new(256)->addfile( $path, 'b' )->hexdigest;
-	index_pod( $path, $file, $name, \%index );
+	$manifest{$file} = {
+		page   => $name,
+		title  => index_pod( $path, $file, $name, \%index ),
+		sha256 => Digest::SHA->new(256)->addfile( $path, 'b' )->hexdigest,
+		};
 	}
 
 write_index();
@@ -448,10 +451,12 @@ sub code_terms {
 	return sort keys %found;
 	}
 
+# Indexes one pod into $index and returns its title, the NAME line
+# without the leading "perlref - ".
 sub index_pod {
 	my( $path, $file, $name, $index ) = @_;
 	my $root = parse_tree($path);
-	my( $section, @pending ) = ('');
+	my( $section, $title, @pending ) = ('');
 	my $in_functions = 0;
 
 	my $add = sub {
@@ -480,6 +485,11 @@ sub index_pod {
 			anchor  => Pod::Simple::XHTML->new->idify( $section, 1 ),
 			line    => $line,
 			);
+
+		if( $type eq 'Para' and $section eq 'NAME' and ! defined $title
+				and length $whole ) {
+			( $title = $whole ) =~ s/\A\S+\s+-+\s+//;
+			}
 
 		if( $prose and length $whole ) {
 			my $snippet = restore( first_sentence($text), \@codes );
@@ -526,6 +536,8 @@ sub index_pod {
 				for @terms;
 			}
 		} );
+
+	return $title;
 	}
 
 sub write_index {
@@ -596,7 +608,11 @@ sub write_index {
 		perl_version => $version,
 		perl_path    => $perl,
 		manifest     => $map->( map {
-			$_ => $map->( sha256 => $manifest{$_} )
+			$_ => $map->(
+				page   => $manifest{$_}{page},
+				title  => $manifest{$_}{title},
+				sha256 => $manifest{$_}{sha256},
+				)
 			} sort keys %manifest ),
 		terms        => \@terms,
 		);
