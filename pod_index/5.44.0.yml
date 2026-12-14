@@ -1538,13 +1538,13 @@ terms:
       evidence: item
       snippet: -X EXPR
       at: 0
-    - section: Functions for filehandles, files, or directories
-      anchor: Functions-for-filehandles-files-or-directories
-      line: 240
+    - section: -X
+      anchor: X
+      line: 641
       evidence: C
-      snippet: -X, chdir, chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink,…
-      at: 0
-    more: 4
+      snippet: …of the file permission operators -r, -R, -w, -W, -x, and -X is by default based solely on the mode of the file and the uids and gids of the user.
+      at: 58
+    more: 2
 - term: -x
   kind: concept
   files:
@@ -1678,7 +1678,7 @@ terms:
       anchor: Fetching-user-and-group-info
       line: 400
       evidence: X
-      snippet: endgrent, endhostent, endnetent, endpwent, getgrent, getgrgid, getgrnam, getlogin, getpwent, getpwnam, getpwuid, setgrent, setpwent
+      snippet: Fetching user and group info
 - term: /m
   kind: concept
   files:
@@ -2352,12 +2352,6 @@ terms:
       line: 6248
       evidence: X
       snippet: Invoked within a method, or similar location, such as a field initializer expression, this token returns the name of the class of the invoking instance.
-    - section: Keywords related to classes and object-orientation
-      anchor: Keywords-related-to-classes-and-object-orientation
-      line: 354
-      evidence: C
-      snippet: bless, class, __CLASS__, dbmclose, dbmopen, field, method, package, ref, tie, tied, untie, use
-      at: 14
 - term: __DATA__
   kind: concept
   files:
@@ -2374,14 +2368,6 @@ terms:
       evidence: C
       snippet: Firstly, if the __END__/__DATA__ token is in the scope of a use utf8 pragma then the DATA handle will be in UTF-8 mode.
       at: 24
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: ADJUST, and, AUTOLOAD, BEGIN, catch, CHECK, cmp, CORE, __DATA__, default, defer, DESTROY, else, elseif, elsif, END, __END__, eq, finally, for, foreach, ge,…
-      at: 55
 - term: __END__
   kind: concept
   files:
@@ -2398,14 +2384,6 @@ terms:
       evidence: C
       snippet: Firstly, if the __END__/__DATA__ token is in the scope of a use utf8 pragma then the DATA handle will be in UTF-8 mode.
       at: 16
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …default, defer, DESTROY, else, elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try,…
-      at: 52
 - term: __FILE__
   kind: function
   files:
@@ -2416,19 +2394,18 @@ terms:
       line: 2920
       evidence: X
       snippet: A special token that returns the name of the file in which it occurs.
-    - section: Keywords related to the control flow of your Perl program
-      anchor: Keywords-related-to-the-control-flow-of-your-Perl-program
-      line: 260
-      evidence: C
-      snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
-      at: 63
     - section: caller
       anchor: caller
       line: 1101
       evidence: C
       snippet: Like __FILE__ and __LINE__, the filename and line number returned here may be altered by the mechanism described at "Plain Old Comments (Not!)"
       at: 5
-    more: 1
+    - section: die LIST
+      anchor: die-LIST
+      line: 1917
+      evidence: C
+      snippet: The return value replaces the value in $@; i.e., as if $@ = eval { $@->PROPAGATE(__FILE__, __LINE__) }; were called.
+      at: 81
   - file: pods/perldata.pod
     hits:
     - section: Special Literals
@@ -2446,19 +2423,18 @@ terms:
       line: 4243
       evidence: X
       snippet: A special token that compiles to the current line number.
-    - section: Keywords related to the control flow of your Perl program
-      anchor: Keywords-related-to-the-control-flow-of-your-Perl-program
-      line: 260
-      evidence: C
-      snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
-      at: 85
     - section: caller
       anchor: caller
       line: 1101
       evidence: C
       snippet: Like __FILE__ and __LINE__, the filename and line number returned here may be altered by the mechanism described at "Plain Old Comments (Not!)"
       at: 18
-    more: 1
+    - section: die LIST
+      anchor: die-LIST
+      line: 1917
+      evidence: C
+      snippet: The return value replaces the value in $@; i.e., as if $@ = eval { $@->PROPAGATE(__FILE__, __LINE__) }; were called.
+      at: 91
   - file: pods/perldata.pod
     hits:
     - section: Special Literals
@@ -2476,19 +2452,18 @@ terms:
       line: 6241
       evidence: X
       snippet: A special token that returns the name of the package in which it occurs.
-    - section: Keywords related to the control flow of your Perl program
-      anchor: Keywords-related-to-the-control-flow-of-your-Perl-program
-      line: 260
-      evidence: C
-      snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
-      at: 109
     - section: 'my TYPE VARLIST : ATTRS'
       anchor: my-TYPE-VARLIST-:-ATTRS
       line: 4696
       evidence: C
       snippet: TYPE may be a bareword, a constant declared with use constant, or __PACKAGE__.
       at: 66
-    more: 1
+    - section: __CLASS__
+      anchor: CLASS__
+      line: 6267
+      evidence: C
+      snippet: In a basic class, this value will be the same as __PACKAGE__.
+      at: 49
   - file: pods/perldata.pod
     hits:
     - section: Special Literals
@@ -2508,17 +2483,17 @@ terms:
       snippet: A special token that returns a reference to the current subroutine, or undef outside of a subroutine.
     - section: Keywords related to the control flow of your Perl program
       anchor: Keywords-related-to-the-control-flow-of-your-Perl-program
-      line: 260
-      evidence: C
-      snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
-      at: 141
-    - section: Keywords related to the control flow of your Perl program
-      anchor: Keywords-related-to-the-control-flow-of-your-Perl-program
       line: 283
       evidence: C
       snippet: __SUB__ is only available with the "current_sub" feature or if prefixed with CORE::.
       at: 0
-    more: 2
+    - section: goto &NAME
+      anchor: goto-NAME
+      line: 3711
+      evidence: C
+      snippet: This is especially useful for implementing tail recursion via goto __SUB__.
+      at: 67
+    more: 1
   - file: pods/perldata.pod
     hits:
     - section: Special Literals
@@ -2543,12 +2518,6 @@ terms:
       evidence: item
       snippet: abs
       at: 0
-    - section: Numeric functions
-      anchor: Numeric-functions
-      line: 156
-      evidence: C
-      snippet: abs, atan2, cos, exp, hex, int, log, oct, rand, sin, sqrt, srand
-      at: 0
 - term: accept
   kind: function
   files:
@@ -2560,12 +2529,6 @@ terms:
       evidence: X
       snippet: Accepts an incoming socket connect, just as accept(2) does.
       at: 44
-    - section: Low-level socket functions
-      anchor: Low-level-socket-functions
-      line: 373
-      evidence: C
-      snippet: accept, bind, connect, getpeername, getsockname, getsockopt, listen, recv, send, setsockopt, shutdown, socket, socketpair
-      at: 0
 - term: acos
   kind: concept
   files:
@@ -2581,12 +2544,6 @@ terms:
   files:
   - file: pods/perlfunc.pod
     hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: ADJUST, and, AUTOLOAD, BEGIN, catch, CHECK, cmp, CORE, __DATA__, default, defer, DESTROY, else, elseif, elsif, END, __END__, eq, finally, for, foreach, ge,…
-      at: 0
     - section: field VARNAME
       anchor: field-VARNAME
       line: 2934
@@ -2609,13 +2566,13 @@ terms:
       evidence: item
       snippet: alarm
       at: 0
-    - section: Functions for processes and process groups
-      anchor: Functions-for-processes-and-process-groups
-      line: 330
+    - section: alarm
+      anchor: alarm
+      line: 779
       evidence: C
-      snippet: alarm, exec, fork, getpgrp, getppid, getpriority, kill, pipe, qx//, readpipe, setpgrp, setpriority, sleep, system, times, wait, waitpid
-      at: 0
-    more: 3
+      snippet: It is usually a mistake to intermix alarm and sleep calls, because sleep may be internally implemented on your system with alarm.
+      at: 36
+    more: 2
 - term: alias
   kind: concept
   files:
@@ -2638,29 +2595,12 @@ terms:
       evidence: item
       snippet: all BLOCK LIST
       at: 0
-    - section: Functions for list data
-      anchor: Functions-for-list-data
-      line: 176
-      evidence: C
-      snippet: all, any, grep, join, map, qw//, reverse, sort, unpack
-      at: 0
     - section: eval
       anchor: eval
       line: 2365
       evidence: C
       snippet: To do either of those, you have to use the $SIG{__WARN__} facility, or turn off warnings inside the BLOCK or EXPR using no warnings 'all'.
       at: 133
-- term: and
-  kind: operator
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: ADJUST, and, AUTOLOAD, BEGIN, catch, CHECK, cmp, CORE, __DATA__, default, defer, DESTROY, else, elseif, elsif, END, __END__, eq, finally, for, foreach, ge,…
-      at: 8
 - term: antilog
   kind: concept
   files:
@@ -2682,12 +2622,6 @@ terms:
       evidence: item
       snippet: any BLOCK LIST
       at: 0
-    - section: Functions for list data
-      anchor: Functions-for-list-data
-      line: 176
-      evidence: C
-      snippet: all, any, grep, join, map, qw//, reverse, sort, unpack
-      at: 5
   - file: pods/perlsyn.pod
     hits:
     - section: Differences from Raku
@@ -2760,7 +2694,7 @@ terms:
       anchor: Functions-for-real-ARRAYs
       line: 161
       evidence: X
-      snippet: each, keys, pop, push, shift, splice, unshift, values
+      snippet: Functions for real @ARRAYs
 - term: array reference
   kind: concept
   files:
@@ -2866,12 +2800,6 @@ terms:
       line: 870
       evidence: X
       snippet: Returns the arctangent of Y/X in the range -PI to PI.
-    - section: Numeric functions
-      anchor: Numeric-functions
-      line: 156
-      evidence: C
-      snippet: abs, atan2, cos, exp, hex, int, log, oct, rand, sin, sqrt, srand
-      at: 5
 - term: autoflush
   kind: concept
   files:
@@ -2901,12 +2829,6 @@ terms:
   files:
   - file: pods/perlfunc.pod
     hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: ADJUST, and, AUTOLOAD, BEGIN, catch, CHECK, cmp, CORE, __DATA__, default, defer, DESTROY, else, elseif, elsif, END, __END__, eq, finally, for, foreach, ge,…
-      at: 13
     - section: defined
       anchor: defined
       line: 1733
@@ -2919,7 +2841,13 @@ terms:
       evidence: C
       snippet: '…not exist may still be callable: its package may have an AUTOLOAD method that makes it spring into existence the first time that it is called; see perlsub.'
       at: 58
-    more: 2
+    - section: goto &NAME
+      anchor: goto-NAME
+      line: 3738
+      evidence: C
+      snippet: This is used by AUTOLOAD subroutines that wish to load another subroutine and then pretend that the other subroutine had been called in the first place (except…
+      at: 16
+    more: 1
 - term: autovivification
   kind: concept
   files:
@@ -2974,12 +2902,6 @@ terms:
   files:
   - file: pods/perlfunc.pod
     hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: ADJUST, and, AUTOLOAD, BEGIN, catch, CHECK, cmp, CORE, __DATA__, default, defer, DESTROY, else, elseif, elsif, END, __END__, eq, finally, for, foreach, ge,…
-      at: 23
     - section: String eval
       anchor: String-eval
       line: 2424
@@ -2992,7 +2914,12 @@ terms:
       evidence: C
       snippet: The BEGIN forces the require and import to happen at compile time.
       at: 4
-    more: 1
+    - section: wantarray
+      anchor: wantarray
+      line: 10910
+      evidence: C
+      snippet: wantarray's result is unspecified in the top level of a file, in a BEGIN, UNITCHECK, CHECK, INIT or END block, or in a DESTROY method.
+      at: 67
   - file: pods/perlsyn.pod
     hits:
     - section: Compound Statements
@@ -3028,12 +2955,6 @@ terms:
       evidence: X
       snippet: Binds a network address to a socket, just as bind(2) does.
       at: 45
-    - section: Low-level socket functions
-      anchor: Low-level-socket-functions
-      line: 373
-      evidence: C
-      snippet: accept, bind, connect, getpeername, getsockname, getsockopt, listen, recv, send, setsockopt, shutdown, socket, socketpair
-      at: 8
 - term: binmode
   kind: function
   files:
@@ -3050,13 +2971,13 @@ terms:
       evidence: item
       snippet: binmode FILEHANDLE
       at: 0
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
+    - section: binmode FILEHANDLE
+      anchor: binmode-FILEHANDLE
+      line: 912
       evidence: C
-      snippet: binmode, close, closedir, dbmclose, dbmopen, die, eof, fileno, flock, format, getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir,…
-      at: 0
-    more: 14
+      snippet: On some systems (in general, DOS- and Windows-based systems) binmode is necessary when you're not working with a text file.
+      at: 61
+    more: 12
 - term: bit
   kind: concept
   files:
@@ -3096,13 +3017,13 @@ terms:
       evidence: item
       snippet: bless REF
       at: 0
-    - section: Keywords related to classes and object-orientation
-      anchor: Keywords-related-to-classes-and-object-orientation
-      line: 354
+    - section: bless REF
+      anchor: bless-REF
+      line: 1012
       evidence: C
-      snippet: bless, class, __CLASS__, dbmclose, dbmopen, field, method, package, ref, tie, tied, untie, use
+      snippet: bless tells Perl to mark the item referred to by REF as an object in a package.
       at: 0
-    more: 5
+    more: 4
 - term: block
   kind: concept
   files:
@@ -3155,11 +3076,11 @@ terms:
       at: 0
     - section: Keywords related to the control flow of your Perl program
       anchor: Keywords-related-to-the-control-flow-of-your-Perl-program
-      line: 260
+      line: 272
       evidence: C
-      snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
+      snippet: 'break is available only if you enable the experimental "switch" feature or use the CORE:: prefix.'
       at: 0
-    more: 3
+    more: 2
   - file: pods/perlsyn.pod
     hits:
     - section: Statement Modifiers
@@ -3256,13 +3177,13 @@ terms:
       evidence: item
       snippet: caller
       at: 0
-    - section: Keywords related to the control flow of your Perl program
-      anchor: Keywords-related-to-the-control-flow-of-your-Perl-program
-      line: 260
+    - section: caller
+      anchor: caller
+      line: 1090
       evidence: C
-      snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
-      at: 7
-    more: 5
+      snippet: caller never returns XS subs and they are skipped.
+      at: 0
+    more: 3
   - file: pods/perlsyn.pod
     hits:
     - section: Try Catch Exception Handling
@@ -3357,12 +3278,6 @@ terms:
       line: 2326
       evidence: X
       snippet: eval in all its forms is used to execute a little Perl program, trapping any errors encountered so they don't crash the calling program.
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: ADJUST, and, AUTOLOAD, BEGIN, catch, CHECK, cmp, CORE, __DATA__, default, defer, DESTROY, else, elseif, elsif, END, __END__, eq, finally, for, foreach, ge,…
-      at: 30
     - section: finally
       anchor: finally
       line: 11156
@@ -3388,7 +3303,7 @@ terms:
       anchor: Functions-for-SCALARs-or-strings
       line: 112
       evidence: X
-      snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
+      snippet: Functions for SCALARs or strings
     - section: chr NUMBER
       anchor: chr-NUMBER
       line: 1354
@@ -3417,24 +3332,18 @@ terms:
       evidence: item
       snippet: chdir FILEHANDLE
       at: 0
-    - section: Functions for filehandles, files, or directories
-      anchor: Functions-for-filehandles-files-or-directories
-      line: 240
+    - section: chdir
+      anchor: chdir
+      line: 1189
       evidence: C
-      snippet: -X, chdir, chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink,…
-      at: 4
-    more: 3
+      snippet: If neither is set, chdir does nothing and fails.
+      at: 19
+    more: 2
 - term: CHECK
   kind: concept
   files:
   - file: pods/perlfunc.pod
     hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: ADJUST, and, AUTOLOAD, BEGIN, catch, CHECK, cmp, CORE, __DATA__, default, defer, DESTROY, else, elseif, elsif, END, __END__, eq, finally, for, foreach, ge,…
-      at: 37
     - section: wantarray
       anchor: wantarray
       line: 10910
@@ -3459,18 +3368,6 @@ terms:
       line: 1201
       evidence: X
       snippet: Changes the permissions of a list of files.
-    - section: Functions for filehandles, files, or directories
-      anchor: Functions-for-filehandles-files-or-directories
-      line: 240
-      evidence: C
-      snippet: -X, chdir, chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink,…
-      at: 11
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: -X, binmode, chmod, chown, chroot, crypt, dbmclose, dbmopen, dump, endgrent, endhostent, endnetent, endprotoent, endpwent, endservent, exec, fcntl, flock,…
-      at: 13
 - term: chomp
   kind: function
   files:
@@ -3487,13 +3384,13 @@ terms:
       evidence: item
       snippet: chomp
       at: 0
-    - section: Functions for SCALARs or strings
-      anchor: Functions-for-SCALARs-or-strings
-      line: 117
+    - section: chomp
+      anchor: chomp
+      line: 1247
       evidence: C
-      snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
-      at: 0
-    more: 3
+      snippet: When in slurp mode ($/ = undef) or fixed-length record mode ($/ is a reference to an integer or the like; see perlvar), chomp won't remove anything.
+      at: 120
+    more: 2
 - term: chomp(
   kind: function
   files:
@@ -3521,13 +3418,13 @@ terms:
       evidence: item
       snippet: chop
       at: 0
-    - section: Functions for SCALARs or strings
-      anchor: Functions-for-SCALARs-or-strings
-      line: 117
+    - section: chomp
+      anchor: chomp
+      line: 1247
       evidence: C
-      snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
-      at: 7
-    more: 3
+      snippet: This safer version of chop removes any trailing string that corresponds to the current value of $/ (also known as $INPUT_RECORD_SEPARATOR in the English…
+      at: 22
+    more: 2
 - term: chop(
   kind: function
   files:
@@ -3549,18 +3446,6 @@ terms:
       line: 1310
       evidence: X
       snippet: Changes the owner (and group) of a list of files.
-    - section: Functions for filehandles, files, or directories
-      anchor: Functions-for-filehandles-files-or-directories
-      line: 240
-      evidence: C
-      snippet: -X, chdir, chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink,…
-      at: 18
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: -X, binmode, chmod, chown, chroot, crypt, dbmclose, dbmopen, dump, endgrent, endhostent, endnetent, endprotoent, endpwent, endservent, exec, fcntl, flock,…
-      at: 20
 - term: chr
   kind: function
   files:
@@ -3577,13 +3462,12 @@ terms:
       evidence: item
       snippet: chr
       at: 0
-    - section: Functions for SCALARs or strings
-      anchor: Functions-for-SCALARs-or-strings
-      line: 117
+    - section: ord
+      anchor: ord
+      line: 5361
       evidence: C
-      snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
-      at: 13
-    more: 1
+      snippet: For the reverse, see chr.
+      at: 21
 - term: chroot
   kind: function
   files:
@@ -3600,13 +3484,13 @@ terms:
       evidence: item
       snippet: chroot
       at: 0
-    - section: Functions for filehandles, files, or directories
-      anchor: Functions-for-filehandles-files-or-directories
-      line: 240
+    - section: chroot
+      anchor: chroot
+      line: 1385
       evidence: C
-      snippet: -X, chdir, chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink,…
-      at: 25
-    more: 3
+      snippet: If FILENAME is omitted, does a chroot to $_.
+      at: 31
+    more: 1
 - term: circular reference
   kind: concept
   files:
@@ -3627,21 +3511,19 @@ terms:
       anchor: Keywords-related-to-classes-and-object-orientation
       line: 349
       evidence: X
-      snippet: bless, class, __CLASS__, dbmclose, dbmopen, field, method, package, ref, tie, tied, untie, use
-      at: 7
+      snippet: Keywords related to classes and object-orientation
     - section: class NAMESPACE
       anchor: class-NAMESPACE
       line: 1399
       evidence: item
       snippet: class NAMESPACE
       at: 0
-    - section: Keywords related to scoping
-      anchor: Keywords-related-to-scoping
-      line: 298
+    - section: 'method NAME : ATTRS BLOCK'
+      anchor: method-NAME-:-ATTRS-BLOCK
+      line: 4557
       evidence: C
-      snippet: caller, class, field, import, local, my, our, package, state, use
-      at: 8
-    more: 2
+      snippet: This is only valid inside a class declaration.
+      at: 28
 - term: close
   kind: function
   files:
@@ -3658,13 +3540,13 @@ terms:
       evidence: item
       snippet: close
       at: 0
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
+    - section: close
+      anchor: close
+      line: 1434
       evidence: C
-      snippet: binmode, close, closedir, dbmclose, dbmopen, die, eof, fileno, flock, format, getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir,…
-      at: 9
-    more: 4
+      snippet: However, an explicit close on an input file resets the line counter ($.), while the implicit close done by open does not.
+      at: 21
+    more: 3
   - file: pods/perldata.pod
     hits:
     - section: Special Literals
@@ -3683,12 +3565,6 @@ terms:
       line: 1481
       evidence: X
       snippet: Closes a directory opened by opendir and returns the success of that system call.
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
-      evidence: C
-      snippet: binmode, close, closedir, dbmclose, dbmopen, die, eof, fileno, flock, format, getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir,…
-      at: 16
     - section: opendir DIRHANDLE,EXPR
       anchor: opendir-DIRHANDLE-EXPR
       line: 5335
@@ -3714,20 +3590,6 @@ terms:
 - term: cmp
   kind: operator
   files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: ADJUST, and, AUTOLOAD, BEGIN, catch, CHECK, cmp, CORE, __DATA__, default, defer, DESTROY, else, elseif, elsif, END, __END__, eq, finally, for, foreach, ge,…
-      at: 44
-    - section: sort LIST
-      anchor: sort-LIST
-      line: 8175
-      evidence: C
-      snippet: (The <=> and cmp operators are extremely useful in such routines.)
-      at: 13
   - file: pods/perldata.pod
     hits:
     - section: Version Strings
@@ -3736,6 +3598,14 @@ terms:
       evidence: C
       snippet: …comparing version "numbers" using the string comparison operators, cmp, gt, lt etc. If there are two or more dots in the literal, the leading v may be omitted.
       at: 68
+  - file: pods/perlfunc.pod
+    hits:
+    - section: sort LIST
+      anchor: sort-LIST
+      line: 8175
+      evidence: C
+      snippet: (The <=> and cmp operators are extremely useful in such routines.)
+      at: 13
 - term: comment
   kind: concept
   files:
@@ -3763,12 +3633,6 @@ terms:
       evidence: X
       snippet: Attempts to connect to a remote socket, just like connect(2).
       at: 12
-    - section: Low-level socket functions
-      anchor: Low-level-socket-functions
-      line: 373
-      evidence: C
-      snippet: accept, bind, connect, getpeername, getsockname, getsockopt, listen, recv, send, setsockopt, shutdown, socket, socketpair
-      at: 14
 - term: constant
   kind: pragma
   files:
@@ -3843,7 +3707,7 @@ terms:
       evidence: item
       snippet: continue
       at: 0
-    more: 14
+    more: 13
   - file: pods/perlsyn.pod
     hits:
     - section: Compound Statements
@@ -3863,17 +3727,6 @@ terms:
       snippet: If there is a continue BLOCK, it is always executed just before the conditional is about to be evaluated again.
       at: 14
     more: 6
-- term: CORE
-  kind: concept
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: ADJUST, and, AUTOLOAD, BEGIN, catch, CHECK, cmp, CORE, __DATA__, default, defer, DESTROY, else, elseif, elsif, END, __END__, eq, finally, for, foreach, ge,…
-      at: 49
 - term: CORE::dump
   kind: module
   files:
@@ -3912,12 +3765,6 @@ terms:
       evidence: item
       snippet: cos
       at: 0
-    - section: Numeric functions
-      anchor: Numeric-functions
-      line: 156
-      evidence: C
-      snippet: abs, atan2, cos, exp, hex, int, log, oct, rand, sin, sqrt, srand
-      at: 12
 - term: crypt
   kind: function
   files:
@@ -3929,19 +3776,19 @@ terms:
       evidence: X
       snippet: Creates a digest string exactly like the crypt(3) function in the C library (assuming that you actually have a version there that has not been extirpated as a…
       at: 41
-    - section: Functions for SCALARs or strings
-      anchor: Functions-for-SCALARs-or-strings
-      line: 117
+    - section: crypt PLAINTEXT,SALT
+      anchor: crypt-PLAINTEXT-SALT
+      line: 1570
       evidence: C
-      snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
-      at: 18
-    - section: Portability
-      anchor: Portability
-      line: 497
+      snippet: crypt is a one-way hash function.
+      at: 0
+    - section: crypt PLAINTEXT,SALT
+      anchor: crypt-PLAINTEXT-SALT
+      line: 1578
       evidence: C
-      snippet: -X, binmode, chmod, chown, chroot, crypt, dbmclose, dbmopen, dump, endgrent, endhostent, endnetent, endprotoent, endpwent, endservent, exec, fcntl, flock,…
-      at: 35
-    more: 6
+      snippet: The user types in a password that is crypt'd with the same salt as the stored digest.
+      at: 37
+    more: 4
 - term: ctime
   kind: concept
   files:
@@ -4002,7 +3849,7 @@ terms:
       anchor: Input-and-output-functions
       line: 191
       evidence: X
-      snippet: binmode, close, closedir, dbmclose, dbmopen, die, eof, fileno, flock, format, getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir,…
+      snippet: Input and output functions
     - section: dbmopen HASH,DBNAME,MASK
       anchor: dbmopen-HASH-DBNAME-MASK
       line: 1658
@@ -4018,19 +3865,6 @@ terms:
       line: 1646
       evidence: X
       snippet: '[This function has been largely superseded by the untie function.]'
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
-      evidence: C
-      snippet: binmode, close, closedir, dbmclose, dbmopen, die, eof, fileno, flock, format, getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir,…
-      at: 26
-    - section: Keywords related to classes and object-orientation
-      anchor: Keywords-related-to-classes-and-object-orientation
-      line: 354
-      evidence: C
-      snippet: bless, class, __CLASS__, dbmclose, dbmopen, field, method, package, ref, tie, tied, untie, use
-      at: 25
-    more: 1
 - term: dbmopen
   kind: function
   files:
@@ -4041,19 +3875,19 @@ terms:
       line: 1658
       evidence: X
       snippet: '[This function has been largely superseded by the tie function.]'
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
+    - section: dbmopen HASH,DBNAME,MASK
+      anchor: dbmopen-HASH-DBNAME-MASK
+      line: 1666
       evidence: C
-      snippet: binmode, close, closedir, dbmclose, dbmopen, die, eof, fileno, flock, format, getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir,…
-      at: 36
-    - section: Keywords related to classes and object-orientation
-      anchor: Keywords-related-to-classes-and-object-orientation
-      line: 354
+      snippet: If your system supports only the older DBM functions, you may make only one dbmopen call in your program.
+      at: 76
+    - section: dbmopen HASH,DBNAME,MASK
+      anchor: dbmopen-HASH-DBNAME-MASK
+      line: 1702
       evidence: C
-      snippet: bless, class, __CLASS__, dbmclose, dbmopen, field, method, package, ref, tie, tied, untie, use
-      at: 35
-    more: 4
+      snippet: 'You can control which DBM library you use by loading that library before you call dbmopen:'
+      at: 82
+    more: 1
 - term: declaration
   kind: concept
   files:
@@ -4105,12 +3939,6 @@ terms:
       evidence: C
       snippet: The "switch" feature also enables the default, given and when statements, which are documented in "Switch Statements" in perlsyn.
       at: 38
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …and, AUTOLOAD, BEGIN, catch, CHECK, cmp, CORE, __DATA__, default, defer, DESTROY, else, elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given,…
-      at: 58
     - section: continue
       anchor: continue
       line: 1537
@@ -4143,12 +3971,6 @@ terms:
     more: 8
   - file: pods/perlfunc.pod
     hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …BEGIN, catch, CHECK, cmp, CORE, __DATA__, default, defer, DESTROY, else, elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if,…
-      at: 52
     - section: defer
       anchor: defer
       line: 11167
@@ -4171,13 +3993,13 @@ terms:
       evidence: item
       snippet: defined
       at: 0
-    - section: Miscellaneous functions
-      anchor: Miscellaneous-functions
-      line: 320
+    - section: defined
+      anchor: defined
+      line: 1740
       evidence: C
-      snippet: defined, formline, lock, prototype, reset, scalar, undef
-      at: 0
-    more: 4
+      snippet: Use of defined on aggregates (hashes and arrays) is no longer supported.
+      at: 7
+    more: 3
   - file: pods/perldata.pod
     hits:
     - section: Scalar values
@@ -4213,13 +4035,13 @@ terms:
       line: 10137
       evidence: X
       snippet: Deletes a list of files.
-    - section: Functions for real %HASHes
-      anchor: Functions-for-real-HASHes
-      line: 187
+    - section: delete EXPR
+      anchor: delete-EXPR
+      line: 1785
       evidence: C
-      snippet: delete, each, exists, keys, values
-      at: 0
-    more: 8
+      snippet: …expression that specifies an element or slice of a hash, delete deletes the specified elements from that hash so that exists on that element no longer…
+      at: 58
+    more: 7
   - file: pods/perldata.pod
     hits:
     - section: Index/Value Array Slices
@@ -4253,12 +4075,6 @@ terms:
   files:
   - file: pods/perlfunc.pod
     hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …BEGIN, catch, CHECK, cmp, CORE, __DATA__, default, defer, DESTROY, else, elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT,…
-      at: 59
     - section: die LIST
       anchor: die-LIST
       line: 1972
@@ -4271,7 +4087,12 @@ terms:
       evidence: C
       snippet: Note that exec will not call your END blocks, nor will it invoke DESTROY methods on your objects.
       at: 65
-    more: 1
+    - section: wantarray
+      anchor: wantarray
+      line: 10910
+      evidence: C
+      snippet: wantarray's result is unspecified in the top level of a file, in a BEGIN, UNITCHECK, CHECK, INIT or END block, or in a DESTROY method.
+      at: 119
 - term: Devel::TraceUse
   kind: module
   files:
@@ -4294,19 +4115,19 @@ terms:
       evidence: X
       snippet: die raises an exception.
       at: 0
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
+    - section: alarm
+      anchor: alarm
+      line: 783
       evidence: C
-      snippet: binmode, close, closedir, dbmclose, dbmopen, die, eof, fileno, flock, format, getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir,…
-      at: 45
-    - section: Keywords related to the control flow of your Perl program
-      anchor: Keywords-related-to-the-control-flow-of-your-Perl-program
-      line: 260
+      snippet: If you want to use alarm to time out a system call you need to use an eval/die pair.
+      at: 75
+    - section: chdir
+      anchor: chdir
+      line: 1189
       evidence: C
-      snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
-      at: 25
-    more: 18
+      snippet: See the example under die.
+      at: 22
+    more: 16
   - file: pods/perlsyn.pod
     hits:
     - section: Try Catch Exception Handling
@@ -4347,7 +4168,7 @@ terms:
       anchor: Functions-for-filehandles-files-or-directories
       line: 235
       evidence: X
-      snippet: -X, chdir, chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink,…
+      snippet: Functions for filehandles, files, or directories
 - term: directory, change
   kind: concept
   files:
@@ -4393,13 +4214,13 @@ terms:
       line: 2021
       evidence: X
       snippet: 'Uses the value of EXPR as a filename and executes the contents of the file as a Perl script:'
-    - section: Keywords related to the control flow of your Perl program
-      anchor: Keywords-related-to-the-control-flow-of-your-Perl-program
-      line: 260
+    - section: do BLOCK
+      anchor: do-BLOCK
+      line: 2016
       evidence: C
-      snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
-      at: 30
-    more: 13
+      snippet: do BLOCK does not count as a loop, so the loop control statements next, last, or redo cannot be used to leave or restart the block.
+      at: 0
+    more: 11
   - file: pods/perlsyn.pod
     hits:
     - section: Simple Statements
@@ -4456,13 +4277,13 @@ terms:
       evidence: item
       snippet: dump EXPR
       at: 0
-    - section: Keywords related to the control flow of your Perl program
-      anchor: Keywords-related-to-the-control-flow-of-your-Perl-program
-      line: 260
+    - section: dump
+      anchor: dump
+      line: 2099
       evidence: C
-      snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
-      at: 34
-    more: 3
+      snippet: The dump EXPR form, available starting in Perl 5.18.0, allows a name to be computed at run time, being otherwise identical to dump LABEL.
+      at: 4
+    more: 1
 - term: each
   kind: function
   files:
@@ -4479,13 +4300,13 @@ terms:
       evidence: item
       snippet: each ARRAY
       at: 0
-    - section: Functions for real @ARRAYs
-      anchor: Functions-for-real-ARRAYs
-      line: 166
+    - section: chomp
+      anchor: chomp
+      line: 1266
       evidence: C
-      snippet: each, keys, pop, push, shift, splice, unshift, values
-      at: 0
-    more: 18
+      snippet: If VARIABLE is a hash, it chomps the hash's values, but not its keys, resetting the each iterator in the process.
+      at: 84
+    more: 16
   - file: pods/perlsyn.pod
     hits:
     - section: Compound Statements
@@ -4519,12 +4340,6 @@ terms:
   files:
   - file: pods/perlfunc.pod
     hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …CHECK, cmp, CORE, __DATA__, default, defer, DESTROY, else, elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt,…
-      at: 54
     - section: elseif
       anchor: elseif
       line: 11126
@@ -4544,12 +4359,6 @@ terms:
   files:
   - file: pods/perlfunc.pod
     hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …CORE, __DATA__, default, defer, DESTROY, else, elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or,…
-      at: 56
     - section: elseif
       anchor: elseif
       line: 11126
@@ -4597,12 +4406,6 @@ terms:
       snippet: The special literals __FILE__, __LINE__, and __PACKAGE__ represent the current filename, line number, and package name at that point in your program.
   - file: pods/perlfunc.pod
     hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …__DATA__, default, defer, DESTROY, else, elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try,…
-      at: 57
     - section: die LIST
       anchor: die-LIST
       line: 1972
@@ -4615,7 +4418,13 @@ terms:
       evidence: C
       snippet: Note that exec will not call your END blocks, nor will it invoke DESTROY methods on your objects.
       at: 34
-    more: 2
+    - section: exit
+      anchor: exit
+      line: 2790
+      evidence: C
+      snippet: It calls any defined END routines first, but these END routines may not themselves abort the exit.
+      at: 21
+    more: 1
   - file: pods/perlsyn.pod
     hits:
     - section: Compound Statements
@@ -4682,13 +4491,6 @@ terms:
       evidence: item
       snippet: endgrent
       at: 0
-    - section: Fetching user and group info
-      anchor: Fetching-user-and-group-info
-      line: 405
-      evidence: C
-      snippet: endgrent, endhostent, endnetent, endpwent, getgrent, getgrgid, getgrnam, getlogin, getpwent, getpwnam, getpwuid, setgrent, setpwent
-      at: 0
-    more: 1
 - term: endhostent
   kind: function
   files:
@@ -4705,13 +4507,6 @@ terms:
       evidence: item
       snippet: endhostent
       at: 0
-    - section: Fetching user and group info
-      anchor: Fetching-user-and-group-info
-      line: 405
-      evidence: C
-      snippet: endgrent, endhostent, endnetent, endpwent, getgrent, getgrgid, getgrnam, getlogin, getpwent, getpwnam, getpwuid, setgrent, setpwent
-      at: 10
-    more: 1
 - term: endnetent
   kind: function
   files:
@@ -4728,13 +4523,6 @@ terms:
       evidence: item
       snippet: endnetent
       at: 0
-    - section: Fetching user and group info
-      anchor: Fetching-user-and-group-info
-      line: 405
-      evidence: C
-      snippet: endgrent, endhostent, endnetent, endpwent, getgrent, getgrgid, getgrnam, getlogin, getpwent, getpwnam, getpwuid, setgrent, setpwent
-      at: 22
-    more: 1
 - term: endprotoent
   kind: function
   files:
@@ -4751,13 +4539,6 @@ terms:
       evidence: item
       snippet: endprotoent
       at: 0
-    - section: Fetching network info
-      anchor: Fetching-network-info
-      line: 418
-      evidence: C
-      snippet: endprotoent, endservent, gethostbyaddr, gethostbyname, gethostent, getnetbyaddr, getnetbyname, getnetent, getprotobyname, getprotobynumber, getprotoent,…
-      at: 0
-    more: 1
 - term: endpwent
   kind: function
   files:
@@ -4780,7 +4561,6 @@ terms:
       evidence: C
       snippet: These include such functions as time and endpwent.
       at: 41
-    more: 2
 - term: endservent
   kind: function
   files:
@@ -4797,13 +4577,6 @@ terms:
       evidence: item
       snippet: endservent
       at: 0
-    - section: Fetching network info
-      anchor: Fetching-network-info
-      line: 418
-      evidence: C
-      snippet: endprotoent, endservent, gethostbyaddr, gethostbyname, gethostent, getnetbyaddr, getnetbyname, getnetent, getprotobyname, getprotobynumber, getprotoent,…
-      at: 13
-    more: 1
 - term: eof
   kind: function
   files:
@@ -4820,13 +4593,13 @@ terms:
       evidence: item
       snippet: eof ()
       at: 0
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
+    - section: eof
+      anchor: eof
+      line: 2287
       evidence: C
-      snippet: binmode, close, closedir, dbmclose, dbmopen, die, eof, fileno, flock, format, getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir,…
-      at: 50
-    more: 8
+      snippet: An eof without an argument uses the last file read.
+      at: 3
+    more: 7
   - file: pods/perlsyn.pod
     hits:
     - section: For Loops
@@ -4849,12 +4622,6 @@ terms:
   files:
   - file: pods/perlfunc.pod
     hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …defer, DESTROY, else, elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try, UNITCHECK,…
-      at: 52
     - section: stat
       anchor: stat
       line: 9144
@@ -4896,13 +4663,13 @@ terms:
       evidence: item
       snippet: eval BLOCK
       at: 0
-    - section: Keywords related to the control flow of your Perl program
-      anchor: Keywords-related-to-the-control-flow-of-your-Perl-program
-      line: 260
+    - section: alarm
+      anchor: alarm
+      line: 783
       evidence: C
-      snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
-      at: 40
-    more: 35
+      snippet: If you want to use alarm to time out a system call you need to use an eval/die pair.
+      at: 70
+    more: 34
   - file: pods/perlsyn.pod
     hits:
     - section: Plain Old Comments (Not!)
@@ -4957,11 +4724,11 @@ terms:
       at: 0
     - section: Keywords related to the control flow of your Perl program
       anchor: Keywords-related-to-the-control-flow-of-your-Perl-program
-      line: 260
+      line: 283
       evidence: C
-      snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
-      at: 46
-    more: 5
+      snippet: evalbytes is only available with the "evalbytes" feature (see feature) or if prefixed with CORE::.
+      at: 0
+    more: 4
 - term: exception
   kind: concept
   files:
@@ -5000,13 +4767,13 @@ terms:
       evidence: item
       snippet: exec PROGRAM LIST
       at: 0
-    - section: Functions for processes and process groups
-      anchor: Functions-for-processes-and-process-groups
-      line: 330
+    - section: exec PROGRAM LIST
+      anchor: exec-PROGRAM-LIST
+      line: 2618
       evidence: C
-      snippet: alarm, exec, fork, getpgrp, getppid, getpriority, kill, pipe, qx//, readpipe, setpgrp, setpriority, sleep, system, times, wait, waitpid
-      at: 7
-    more: 11
+      snippet: The exec function executes a system command and never returns; use system instead of exec if you want it to return.
+      at: 4
+    more: 9
 - term: execute
   kind: concept
   files:
@@ -5044,19 +4811,19 @@ terms:
       line: 2698
       evidence: X
       snippet: Given an expression that specifies an element of a hash, returns true if the specified element in the hash has ever been initialized, even if the corresponding…
-    - section: Functions for real %HASHes
-      anchor: Functions-for-real-HASHes
-      line: 187
-      evidence: C
-      snippet: delete, each, exists, keys, values
-      at: 14
     - section: defined
       anchor: defined
       line: 1748
       evidence: C
       snippet: Use exists for the latter purpose.
       at: 4
-    more: 5
+    - section: defined
+      anchor: defined
+      line: 1777
+      evidence: C
+      snippet: See also undef, exists, ref.
+      at: 16
+    more: 4
 - term: exit
   kind: function
   files:
@@ -5073,13 +4840,13 @@ terms:
       evidence: item
       snippet: exit
       at: 0
-    - section: Keywords related to the control flow of your Perl program
-      anchor: Keywords-related-to-the-control-flow-of-your-Perl-program
-      line: 260
+    - section: die LIST
+      anchor: die-LIST
+      line: 1872
       evidence: C
-      snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
-      at: 57
-    more: 6
+      snippet: If you need to exit the process with a specific exit code, see exit.
+      at: 15
+    more: 5
 - term: exp
   kind: function
   files:
@@ -5096,13 +4863,12 @@ terms:
       evidence: item
       snippet: exp
       at: 0
-    - section: Numeric functions
-      anchor: Numeric-functions
-      line: 156
+    - section: log
+      anchor: log
+      line: 4441
       evidence: C
-      snippet: abs, atan2, cos, exp, hex, int, log, oct, rand, sin, sqrt, srand
-      at: 17
-    more: 1
+      snippet: See also exp for the inverse operation.
+      at: 9
 - term: experimental::all
   kind: module
   files:
@@ -5192,11 +4958,11 @@ terms:
       at: 0
     - section: Functions for SCALARs or strings
       anchor: Functions-for-SCALARs-or-strings
-      line: 117
+      line: 133
       evidence: C
-      snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
-      at: 25
-    more: 3
+      snippet: fc is available only if the "fc" feature is enabled or if it is prefixed with CORE::.
+      at: 0
+    more: 2
 - term: fcntl
   kind: function
   files:
@@ -5208,19 +4974,19 @@ terms:
       evidence: X
       snippet: Implements the fcntl(2) function.
       at: 15
-    - section: Functions for filehandles, files, or directories
-      anchor: Functions-for-filehandles-files-or-directories
-      line: 240
+    - section: fcntl FILEHANDLE,FUNCTION,SCALAR
+      anchor: fcntl-FILEHANDLE-FUNCTION-SCALAR
+      line: 2892
       evidence: C
-      snippet: -X, chdir, chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink,…
-      at: 33
-    - section: Portability
-      anchor: Portability
-      line: 497
+      snippet: You don't have to check for defined on the return from fcntl.
+      at: 55
+    - section: fcntl FILEHANDLE,FUNCTION,SCALAR
+      anchor: fcntl-FILEHANDLE-FUNCTION-SCALAR
+      line: 2901
       evidence: C
-      snippet: …endnetent, endprotoent, endpwent, endservent, exec, fcntl, flock, fork, getgrent, getgrgid, gethostbyname, gethostent, getlogin, getnetbyaddr,…
-      at: 53
-    more: 4
+      snippet: Note that fcntl raises an exception if used on a machine that doesn't implement fcntl(2).
+      at: 10
+    more: 2
 - term: feature
   kind: pragma
   files:
@@ -5315,18 +5081,6 @@ terms:
       evidence: X
       snippet: Declares a new field variable within the current class.
       at: 15
-    - section: Keywords related to scoping
-      anchor: Keywords-related-to-scoping
-      line: 298
-      evidence: C
-      snippet: caller, class, field, import, local, my, our, package, state, use
-      at: 15
-    - section: Keywords related to classes and object-orientation
-      anchor: Keywords-related-to-classes-and-object-orientation
-      line: 354
-      evidence: C
-      snippet: bless, class, __CLASS__, dbmclose, dbmopen, field, method, package, ref, tie, tied, untie, use
-      at: 44
 - term: file
   kind: concept
   files:
@@ -5343,7 +5097,7 @@ terms:
       anchor: Functions-for-filehandles-files-or-directories
       line: 235
       evidence: X
-      snippet: -X, chdir, chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink,…
+      snippet: Functions for filehandles, files, or directories
 - term: file, open
   kind: concept
   files:
@@ -5423,7 +5177,7 @@ terms:
       anchor: Functions-for-filehandles-files-or-directories
       line: 235
       evidence: X
-      snippet: -X, chdir, chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink,…
+      snippet: Functions for filehandles, files, or directories
 - term: filehandle, default
   kind: concept
   files:
@@ -5470,13 +5224,13 @@ terms:
       evidence: item
       snippet: fileno DIRHANDLE
       at: 0
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
+    - section: fileno DIRHANDLE
+      anchor: fileno-DIRHANDLE
+      line: 2971
       evidence: C
-      snippet: binmode, close, closedir, dbmclose, dbmopen, die, eof, fileno, flock, format, getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir,…
-      at: 55
-    more: 3
+      snippet: The behavior of fileno on a directory handle depends on the operating system.
+      at: 16
+    more: 2
 - term: filetest
   kind: pragma
   files:
@@ -5513,12 +5267,6 @@ terms:
     more: 3
   - file: pods/perlfunc.pod
     hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …defer, DESTROY, else, elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try, UNITCHECK, unless,…
-      at: 56
     - section: finally
       anchor: finally
       line: 11156
@@ -5547,19 +5295,19 @@ terms:
       evidence: X
       snippet: Calls flock(2), or an emulation of it, on FILEHANDLE.
       at: 6
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
+    - section: flock FILEHANDLE,OPERATION
+      anchor: flock-FILEHANDLE-OPERATION
+      line: 2983
       evidence: C
-      snippet: …close, closedir, dbmclose, dbmopen, die, eof, fileno, flock, format, getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir, select,…
-      at: 55
-    - section: Portability
-      anchor: Portability
-      line: 497
+      snippet: flock is Perl's portable file-locking interface, although it locks entire files only, not records.
+      at: 0
+    - section: flock FILEHANDLE,OPERATION
+      anchor: flock-FILEHANDLE-OPERATION
+      line: 2990
       evidence: C
-      snippet: …endnetent, endprotoent, endpwent, endservent, exec, fcntl, flock, fork, getgrent, getgrgid, gethostbyname, gethostent, getlogin, getnetbyaddr, getnetbyname,…
-      at: 60
-    more: 6
+      snippet: Two potentially non-obvious but traditional flock semantics are that it waits indefinitely until the lock is granted, and that its locks are merely advisory.
+      at: 44
+    more: 4
 - term: fold-case
   kind: concept
   files:
@@ -5625,12 +5373,6 @@ terms:
     more: 10
   - file: pods/perlfunc.pod
     hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …DESTROY, else, elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try, UNITCHECK, unless, until,…
-      at: 58
     - section: continue
       anchor: continue
       line: 1506
@@ -5643,7 +5385,13 @@ terms:
       evidence: C
       snippet: …of an each expression to a scalar is used as a while/for condition, then the condition actually tests for definedness of the expression's value, not for…
       at: 54
-    more: 3
+    - section: glob
+      anchor: glob
+      line: 3657
+      evidence: C
+      snippet: If a glob expression is used as the condition of a while or for loop, then it will be implicitly assigned to $_.
+      at: 60
+    more: 2
   - file: pods/perlref.pod
     hits:
     - section: Function Templates
@@ -5675,12 +5423,6 @@ terms:
     more: 19
   - file: pods/perlfunc.pod
     hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …else, elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try, UNITCHECK, unless, until, when,…
-      at: 54
     - section: caller
       anchor: caller
       line: 1143
@@ -5693,7 +5435,13 @@ terms:
       evidence: C
       snippet: …BLOCK attached to a BLOCK (typically in a while or foreach), it is always executed just before the conditional is about to be evaluated again, just…
       at: 52
-    more: 6
+    - section: continue
+      anchor: continue
+      line: 1537
+      evidence: C
+      snippet: …is a function that falls through the current when or default block instead of iterating a dynamically enclosing foreach or exiting a lexically enclosing given.
+      at: 113
+    more: 5
   - file: pods/perldata.pod
     hits:
     - section: Slices
@@ -5721,19 +5469,19 @@ terms:
       evidence: X
       snippet: Does a fork(2) system call to create a new process running the same program at the same point.
       at: 7
-    - section: Functions for processes and process groups
-      anchor: Functions-for-processes-and-process-groups
-      line: 330
+    - section: flock FILEHANDLE,OPERATION
+      anchor: flock-FILEHANDLE-OPERATION
+      line: 3060
       evidence: C
-      snippet: alarm, exec, fork, getpgrp, getppid, getpriority, kill, pipe, qx//, readpipe, setpgrp, setpriority, sleep, system, times, wait, waitpid
-      at: 13
-    - section: Portability
-      anchor: Portability
-      line: 497
+      snippet: …that support a real flock(2), locks are inherited across fork calls, whereas those that must resort to the more capricious fcntl(2) function lose their…
+      at: 58
+    - section: fork
+      anchor: fork
+      line: 3092
       evidence: C
-      snippet: …endprotoent, endpwent, endservent, exec, fcntl, flock, fork, getgrent, getgrgid, gethostbyname, gethostent, getlogin, getnetbyaddr, getnetbyname,…
-      at: 56
-    more: 8
+      snippet: If you fork without ever waiting on your children, you will accumulate zombies.
+      at: 7
+    more: 6
 - term: format
   kind: function
   files:
@@ -5745,12 +5493,6 @@ terms:
       evidence: X
       snippet: Declare a picture format for use by the write function.
       at: 18
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
-      evidence: C
-      snippet: …closedir, dbmclose, dbmopen, die, eof, fileno, flock, format, getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir, select,…
-      at: 55
     - section: formline PICTURE,LIST
       anchor: formline-PICTURE-LIST
       line: 3137
@@ -5766,19 +5508,18 @@ terms:
       line: 3132
       evidence: X
       snippet: This is an internal function used by formats, though you may call it, too.
-    - section: Miscellaneous functions
-      anchor: Miscellaneous-functions
-      line: 320
-      evidence: C
-      snippet: defined, formline, lock, prototype, reset, scalar, undef
-      at: 9
     - section: formline PICTURE,LIST
       anchor: formline-PICTURE-LIST
       line: 3137
       evidence: C
       snippet: Note that a format typically does one formline per line of form, but the formline function itself doesn't care how many newlines are embedded in the PICTURE.
       at: 38
-    more: 1
+    - section: formline PICTURE,LIST
+      anchor: formline-PICTURE-LIST
+      line: 3152
+      evidence: C
+      snippet: formline always returns true.
+      at: 0
 - term: fseek
   kind: concept
   files:
@@ -5818,14 +5559,6 @@ terms:
 - term: ge
   kind: operator
   files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try, UNITCHECK, unless, until, when, while, x,…
-      at: 57
   - file: pods/perlsyn.pod
     hits:
     - section: '4.'
@@ -5850,12 +5583,6 @@ terms:
       evidence: item
       snippet: getc
       at: 0
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
-      evidence: C
-      snippet: …dbmclose, dbmopen, die, eof, fileno, flock, format, getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir, select, syscall,…
-      at: 53
 - term: getchar
   kind: concept
   files:
@@ -5882,13 +5609,6 @@ terms:
       evidence: item
       snippet: getgrent
       at: 0
-    - section: Fetching user and group info
-      anchor: Fetching-user-and-group-info
-      line: 405
-      evidence: C
-      snippet: endgrent, endhostent, endnetent, endpwent, getgrent, getgrgid, getgrnam, getlogin, getpwent, getpwnam, getpwuid, setgrent, setpwent
-      at: 43
-    more: 1
 - term: getgrgid
   kind: function
   files:
@@ -5905,13 +5625,6 @@ terms:
       evidence: item
       snippet: getgrgid GID
       at: 0
-    - section: Fetching user and group info
-      anchor: Fetching-user-and-group-info
-      line: 405
-      evidence: C
-      snippet: endgrent, endhostent, endnetent, endpwent, getgrent, getgrgid, getgrnam, getlogin, getpwent, getpwnam, getpwuid, setgrent, setpwent
-      at: 53
-    more: 1
 - term: getgrnam
   kind: function
   files:
@@ -5928,12 +5641,6 @@ terms:
       evidence: item
       snippet: getgrnam NAME
       at: 0
-    - section: Fetching user and group info
-      anchor: Fetching-user-and-group-info
-      line: 405
-      evidence: C
-      snippet: endgrent, endhostent, endnetent, endpwent, getgrent, getgrgid, getgrnam, getlogin, getpwent, getpwnam, getpwuid, setgrent, setpwent
-      at: 63
 - term: gethostbyaddr
   kind: function
   files:
@@ -5950,12 +5657,6 @@ terms:
       evidence: item
       snippet: gethostbyaddr ADDR,ADDRTYPE
       at: 0
-    - section: Fetching network info
-      anchor: Fetching-network-info
-      line: 418
-      evidence: C
-      snippet: endprotoent, endservent, gethostbyaddr, gethostbyname, gethostent, getnetbyaddr, getnetbyname, getnetent, getprotobyname, getprotobynumber, getprotoent,…
-      at: 25
 - term: gethostbyname
   kind: function
   files:
@@ -5978,7 +5679,7 @@ terms:
       evidence: C
       snippet: For instance, splice has three scalar arguments followed by a list, whereas gethostbyname has four scalar arguments.
       at: 76
-    more: 3
+    more: 1
 - term: gethostent
   kind: function
   files:
@@ -5995,13 +5696,6 @@ terms:
       evidence: item
       snippet: gethostent
       at: 0
-    - section: Fetching network info
-      anchor: Fetching-network-info
-      line: 418
-      evidence: C
-      snippet: endprotoent, endservent, gethostbyaddr, gethostbyname, gethostent, getnetbyaddr, getnetbyname, getnetent, getprotobyname, getprotobynumber, getprotoent,…
-      at: 55
-    more: 1
 - term: getlogin
   kind: function
   files:
@@ -6012,19 +5706,12 @@ terms:
       line: 3200
       evidence: X
       snippet: This implements the C library function of the same name, which on most systems returns the current login from /etc/utmp, if any.
-    - section: Fetching user and group info
-      anchor: Fetching-user-and-group-info
-      line: 405
+    - section: getlogin
+      anchor: getlogin
+      line: 3211
       evidence: C
-      snippet: endgrent, endhostent, endnetent, endpwent, getgrent, getgrgid, getgrnam, getlogin, getpwent, getpwnam, getpwuid, setgrent, setpwent
-      at: 73
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: …fork, getgrent, getgrgid, gethostbyname, gethostent, getlogin, getnetbyaddr, getnetbyname, getnetent, getppid, getpgrp, getpriority, getprotobynumber,…
-      at: 54
-    more: 1
+      snippet: 'Do not consider getlogin for authentication: it is not as secure as getpwuid.'
+      at: 16
 - term: getnetbyaddr
   kind: function
   files:
@@ -6041,13 +5728,6 @@ terms:
       evidence: item
       snippet: getnetbyaddr ADDR,ADDRTYPE
       at: 0
-    - section: Fetching network info
-      anchor: Fetching-network-info
-      line: 418
-      evidence: C
-      snippet: …endservent, gethostbyaddr, gethostbyname, gethostent, getnetbyaddr, getnetbyname, getnetent, getprotobyname, getprotobynumber, getprotoent,…
-      at: 55
-    more: 1
 - term: getnetbyname
   kind: function
   files:
@@ -6064,13 +5744,6 @@ terms:
       evidence: item
       snippet: getnetbyname NAME
       at: 0
-    - section: Fetching network info
-      anchor: Fetching-network-info
-      line: 418
-      evidence: C
-      snippet: …gethostbyaddr, gethostbyname, gethostent, getnetbyaddr, getnetbyname, getnetent, getprotobyname, getprotobynumber, getprotoent, getservbyname,…
-      at: 57
-    more: 1
 - term: getnetent
   kind: function
   files:
@@ -6087,13 +5760,6 @@ terms:
       evidence: item
       snippet: getnetent
       at: 0
-    - section: Fetching network info
-      anchor: Fetching-network-info
-      line: 418
-      evidence: C
-      snippet: …gethostbyname, gethostent, getnetbyaddr, getnetbyname, getnetent, getprotobyname, getprotobynumber, getprotoent, getservbyname, getservbyport, getservent,…
-      at: 56
-    more: 1
 - term: getpeername
   kind: function
   files:
@@ -6104,12 +5770,6 @@ terms:
       line: 3216
       evidence: X
       snippet: Returns the packed sockaddr address of the other end of the SOCKET connection.
-    - section: Low-level socket functions
-      anchor: Low-level-socket-functions
-      line: 373
-      evidence: C
-      snippet: accept, bind, connect, getpeername, getsockname, getsockopt, listen, recv, send, setsockopt, shutdown, socket, socketpair
-      at: 23
 - term: getpgrp
   kind: function
   files:
@@ -6120,18 +5780,6 @@ terms:
       line: 3230
       evidence: X
       snippet: Returns the current process group for the specified PID.
-    - section: Functions for processes and process groups
-      anchor: Functions-for-processes-and-process-groups
-      line: 330
-      evidence: C
-      snippet: alarm, exec, fork, getpgrp, getppid, getpriority, kill, pipe, qx//, readpipe, setpgrp, setpriority, sleep, system, times, wait, waitpid
-      at: 19
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: …getlogin, getnetbyaddr, getnetbyname, getnetent, getppid, getpgrp, getpriority, getprotobynumber, getprotoent, getpwent, getpwnam, getpwuid, getservbyport,…
-      at: 59
 - term: getppid
   kind: function
   files:
@@ -6142,18 +5790,6 @@ terms:
       line: 3246
       evidence: X
       snippet: Returns the process id of the parent process.
-    - section: Functions for processes and process groups
-      anchor: Functions-for-processes-and-process-groups
-      line: 330
-      evidence: C
-      snippet: alarm, exec, fork, getpgrp, getppid, getpriority, kill, pipe, qx//, readpipe, setpgrp, setpriority, sleep, system, times, wait, waitpid
-      at: 28
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: …getlogin, getnetbyaddr, getnetbyname, getnetent, getppid, getpgrp, getpriority, getprotobynumber, getprotoent, getpwent, getpwnam, getpwuid,…
-      at: 50
 - term: getpriority
   kind: function
   files:
@@ -6164,18 +5800,6 @@ terms:
       line: 3261
       evidence: X
       snippet: Returns the current priority for a process, a process group, or a user.
-    - section: Functions for processes and process groups
-      anchor: Functions-for-processes-and-process-groups
-      line: 330
-      evidence: C
-      snippet: alarm, exec, fork, getpgrp, getppid, getpriority, kill, pipe, qx//, readpipe, setpgrp, setpriority, sleep, system, times, wait, waitpid
-      at: 37
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: …getnetbyaddr, getnetbyname, getnetent, getppid, getpgrp, getpriority, getprotobynumber, getprotoent, getpwent, getpwnam, getpwuid, getservbyport,…
-      at: 58
 - term: getprotobyname
   kind: function
   files:
@@ -6192,13 +5816,12 @@ terms:
       evidence: item
       snippet: getprotobyname NAME
       at: 0
-    - section: Fetching network info
-      anchor: Fetching-network-info
-      line: 418
+    - section: getsockopt SOCKET,LEVEL,OPTNAME
+      anchor: getsockopt-SOCKET-LEVEL-OPTNAME
+      line: 3558
       evidence: C
-      snippet: …gethostent, getnetbyaddr, getnetbyname, getnetent, getprotobyname, getprotobynumber, getprotoent, getservbyname, getservbyport, getservent,…
-      at: 52
-    more: 1
+      snippet: …to indicate that an option is to be interpreted by the TCP protocol, LEVEL should be set to the protocol number of TCP, which you can get using getprotobyname.
+      at: 145
 - term: getprotobynumber
   kind: function
   files:
@@ -6215,13 +5838,12 @@ terms:
       evidence: item
       snippet: getprotobynumber NUMBER
       at: 0
-    - section: Fetching network info
-      anchor: Fetching-network-info
-      line: 418
+    - section: endservent
+      anchor: endservent
+      line: 3498
       evidence: C
-      snippet: …getnetbyaddr, getnetbyname, getnetent, getprotobyname, getprotobynumber, getprotoent, getservbyname, getservbyport, getservent, sethostent, setnetent,…
-      at: 56
-    more: 2
+      snippet: 'The getprotobynumber function, even though it only takes one argument, has the precedence of a list operator, so beware:'
+      at: 4
 - term: getprotoent
   kind: function
   files:
@@ -6238,13 +5860,6 @@ terms:
       evidence: item
       snippet: getprotoent
       at: 0
-    - section: Fetching network info
-      anchor: Fetching-network-info
-      line: 418
-      evidence: C
-      snippet: …getnetbyname, getnetent, getprotobyname, getprotobynumber, getprotoent, getservbyname, getservbyport, getservent, sethostent, setnetent, setprotoent,…
-      at: 60
-    more: 1
 - term: getpwent
   kind: function
   files:
@@ -6261,13 +5876,12 @@ terms:
       evidence: item
       snippet: getpwent
       at: 0
-    - section: Fetching user and group info
-      anchor: Fetching-user-and-group-info
-      line: 405
+    - section: endservent
+      anchor: endservent
+      line: 3524
       evidence: C
-      snippet: endgrent, endhostent, endnetent, endpwent, getgrent, getgrgid, getgrnam, getlogin, getpwent, getpwnam, getpwuid, setgrent, setpwent
-      at: 83
-    more: 2
+      snippet: In particular, functions like getpwent() iterate per-process and not per-thread, so if two threads are simultaneously iterating, neither will get all the…
+      at: 30
 - term: getpwnam
   kind: function
   files:
@@ -6278,19 +5892,12 @@ terms:
       line: 3275
       evidence: X
       snippet: These routines are the same as their counterparts in the system C library.
-    - section: Fetching user and group info
-      anchor: Fetching-user-and-group-info
-      line: 405
+    - section: endservent
+      anchor: endservent
+      line: 3529
       evidence: C
-      snippet: endgrent, endhostent, endnetent, endpwent, getgrent, getgrgid, getgrnam, getlogin, getpwent, getpwnam, getpwuid, setgrent, setpwent
-      at: 93
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: …getpriority, getprotobynumber, getprotoent, getpwent, getpwnam, getpwuid, getservbyport, getservent, getsockopt, glob, ioctl, kill, link, lstat, msgctl,…
-      at: 55
-    more: 1
+      snippet: Some systems have thread-safe versions of some of the functions, such as getpwnam_r() instead of getpwnam().
+      at: 97
 - term: getpwuid
   kind: function
   files:
@@ -6307,13 +5914,13 @@ terms:
       evidence: item
       snippet: getpwuid UID
       at: 0
-    - section: Fetching user and group info
-      anchor: Fetching-user-and-group-info
-      line: 405
+    - section: getlogin
+      anchor: getlogin
+      line: 3205
       evidence: C
-      snippet: endgrent, endhostent, endnetent, endpwent, getgrent, getgrgid, getgrnam, getlogin, getpwent, getpwnam, getpwuid, setgrent, setpwent
-      at: 103
-    more: 3
+      snippet: If it returns the empty string, use getpwuid.
+      at: 36
+    more: 1
 - term: gets
   kind: concept
   files:
@@ -6340,12 +5947,6 @@ terms:
       evidence: item
       snippet: getservbyname NAME,PROTO
       at: 0
-    - section: Fetching network info
-      anchor: Fetching-network-info
-      line: 418
-      evidence: C
-      snippet: …getnetent, getprotobyname, getprotobynumber, getprotoent, getservbyname, getservbyport, getservent, sethostent, setnetent, setprotoent, setservent
-      at: 59
 - term: getservbyport
   kind: function
   files:
@@ -6362,13 +5963,6 @@ terms:
       evidence: item
       snippet: getservbyport PORT,PROTO
       at: 0
-    - section: Fetching network info
-      anchor: Fetching-network-info
-      line: 418
-      evidence: C
-      snippet: …getnetent, getprotobyname, getprotobynumber, getprotoent, getservbyname, getservbyport, getservent, sethostent, setnetent, setprotoent, setservent
-      at: 74
-    more: 1
 - term: getservent
   kind: function
   files:
@@ -6385,13 +5979,6 @@ terms:
       evidence: item
       snippet: getservent
       at: 0
-    - section: Fetching network info
-      anchor: Fetching-network-info
-      line: 418
-      evidence: C
-      snippet: …getnetent, getprotobyname, getprotobynumber, getprotoent, getservbyname, getservbyport, getservent, sethostent, setnetent, setprotoent, setservent
-      at: 89
-    more: 1
 - term: getsockname
   kind: function
   files:
@@ -6402,12 +5989,6 @@ terms:
       line: 3537
       evidence: X
       snippet: Returns the packed sockaddr address of this end of the SOCKET connection, in case you don't know the address because you have several different IPs that the…
-    - section: Low-level socket functions
-      anchor: Low-level-socket-functions
-      line: 373
-      evidence: C
-      snippet: accept, bind, connect, getpeername, getsockname, getsockopt, listen, recv, send, setsockopt, shutdown, socket, socketpair
-      at: 36
 - term: getsockopt
   kind: function
   files:
@@ -6418,18 +5999,6 @@ terms:
       line: 3553
       evidence: X
       snippet: Queries the option named OPTNAME associated with SOCKET at a given LEVEL.
-    - section: Low-level socket functions
-      anchor: Low-level-socket-functions
-      line: 373
-      evidence: C
-      snippet: accept, bind, connect, getpeername, getsockname, getsockopt, listen, recv, send, setsockopt, shutdown, socket, socketpair
-      at: 49
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: …getpwent, getpwnam, getpwuid, getservbyport, getservent, getsockopt, glob, ioctl, kill, link, lstat, msgctl, msgget, msgrcv, msgsnd, open, pipe, readlink,…
-      at: 58
 - term: gid
   kind: concept
   files:
@@ -6439,7 +6008,7 @@ terms:
       anchor: Fetching-user-and-group-info
       line: 400
       evidence: X
-      snippet: endgrent, endhostent, endnetent, endpwent, getgrent, getgrgid, getgrnam, getlogin, getpwent, getpwnam, getpwuid, setgrent, setpwent
+      snippet: Fetching user and group info
 - term: given
   kind: keyword
   files:
@@ -6470,19 +6039,19 @@ terms:
       evidence: C
       snippet: The "switch" feature also enables the default, given and when statements, which are documented in "Switch Statements" in perlsyn.
       at: 47
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try, UNITCHECK, unless, until, when, while, x, xor
-      at: 61
     - section: break
       anchor: break
       line: 1074
       evidence: C
       snippet: Break out of a given block.
       at: 15
-    more: 2
+    - section: continue
+      anchor: continue
+      line: 1537
+      evidence: C
+      snippet: …is a function that falls through the current when or default block instead of iterating a dynamically enclosing foreach or exiting a lexically enclosing given.
+      at: 154
+    more: 1
 - term: glob
   kind: function
   files:
@@ -6499,13 +6068,13 @@ terms:
       evidence: item
       snippet: glob
       at: 0
-    - section: Functions for filehandles, files, or directories
-      anchor: Functions-for-filehandles-files-or-directories
-      line: 240
+    - section: glob
+      anchor: glob
+      line: 3613
       evidence: C
-      snippet: -X, chdir, chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink,…
-      at: 40
-    more: 5
+      snippet: While this syntax is supported, it is recommended that you use glob instead as it is more readable and searchable.
+      at: 63
+    more: 3
   - file: pods/perlsyn.pod
     hits:
     - section: Compound Statements
@@ -6540,13 +6109,13 @@ terms:
       evidence: item
       snippet: gmtime
       at: 0
-    - section: Time-related functions
-      anchor: Time-related-functions
-      line: 438
+    - section: localtime
+      anchor: localtime
+      line: 4390
       evidence: C
-      snippet: gmtime, localtime, time, times
-      at: 0
-    more: 3
+      snippet: The Time::gmtime and Time::localtime modules provide a convenient, by-name access mechanism to the gmtime and localtime functions, respectively.
+      at: 10
+    more: 2
 - term: goto
   kind: function
   files:
@@ -6564,13 +6133,13 @@ terms:
       evidence: item
       snippet: goto EXPR
       at: 0
-    - section: Keywords related to the control flow of your Perl program
-      anchor: Keywords-related-to-the-control-flow-of-your-Perl-program
-      line: 260
+    - section: dump
+      anchor: dump
+      line: 2099
       evidence: C
-      snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
-      at: 73
-    more: 10
+      snippet: When the new binary is executed it will begin by executing a goto LABEL (with all the restrictions that goto suffers).
+      at: 61
+    more: 9
   - file: pods/perlsyn.pod
     hits:
     - section: Goto
@@ -6609,13 +6178,13 @@ terms:
       evidence: item
       snippet: grep EXPR,LIST
       at: 0
-    - section: Functions for list data
-      anchor: Functions-for-list-data
-      line: 176
+    - section: all BLOCK LIST
+      anchor: all-BLOCK-LIST
+      line: 822
       evidence: C
-      snippet: all, any, grep, join, map, qw//, reverse, sort, unpack
-      at: 10
-    more: 9
+      snippet: When used as a condition, this is similar to using grep to count that every value satisfies the condition, except for this short-circuit behaviour.
+      at: 51
+    more: 8
 - term: group
   kind: concept
   files:
@@ -6625,7 +6194,8 @@ terms:
       anchor: Fetching-user-and-group-info
       line: 400
       evidence: X
-      snippet: endgrent, endhostent, endnetent, endpwent, getgrent, getgrgid, getgrnam, getlogin, getpwent, getpwnam, getpwuid, setgrent, setpwent
+      snippet: Fetching user and group info
+      at: 18
     - section: chown LIST
       anchor: chown-LIST
       line: 1310
@@ -6650,14 +6220,6 @@ terms:
       evidence: C
       snippet: …comparing version "numbers" using the string comparison operators, cmp, gt, lt etc. If there are two or more dots in the literal, the leading v may be omitted.
       at: 73
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try, UNITCHECK, unless, until, when, while, x, xor
-      at: 68
   - file: pods/perlsyn.pod
     hits:
     - section: '4.'
@@ -6686,7 +6248,7 @@ terms:
       anchor: Functions-for-real-HASHes
       line: 182
       evidence: X
-      snippet: delete, each, exists, keys, values
+      snippet: Functions for real %HASHes
     - section: crypt PLAINTEXT,SALT
       anchor: crypt-PLAINTEXT-SALT
       line: 1560
@@ -6802,7 +6364,6 @@ terms:
       evidence: item
       snippet: hex
       at: 0
-    more: 2
   - file: pods/perldata.pod
     hits:
     - section: String literals
@@ -6835,7 +6396,7 @@ terms:
       anchor: Fetching-network-info
       line: 413
       evidence: X
-      snippet: endprotoent, endservent, gethostbyaddr, gethostbyname, gethostent, getnetbyaddr, getnetbyname, getnetent, getprotobyname, getprotobynumber, getprotoent,…
+      snippet: Fetching network info
 - term: hostname
   kind: concept
   files:
@@ -6845,7 +6406,7 @@ terms:
       anchor: Fetching-network-info
       line: 413
       evidence: X
-      snippet: endprotoent, endservent, gethostbyaddr, gethostbyname, gethostent, getnetbyaddr, getnetbyname, getnetent, getprotobyname, getprotobynumber, getprotoent,…
+      snippet: Fetching network info
 - term: I/O
   kind: concept
   files:
@@ -6855,7 +6416,7 @@ terms:
       anchor: Input-and-output-functions
       line: 191
       evidence: X
-      snippet: binmode, close, closedir, dbmclose, dbmopen, die, eof, fileno, flock, format, getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir,…
+      snippet: Input and output functions
 - term: identifier
   kind: concept
   files:
@@ -6910,12 +6471,6 @@ terms:
     more: 6
   - file: pods/perlfunc.pod
     hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try, UNITCHECK, unless, until, when, while, x, xor
-      at: 72
     - section: elseif
       anchor: elseif
       line: 11126
@@ -6938,13 +6493,13 @@ terms:
       line: 10278
       evidence: X
       snippet: Imports some semantics into the current package from the named module, generally by aliasing certain subroutine or variable names into your package.
-    - section: Keywords related to scoping
-      anchor: Keywords-related-to-scoping
-      line: 298
+    - section: import LIST
+      anchor: import-LIST
+      line: 3822
       evidence: C
-      snippet: caller, class, field, import, local, my, our, package, state, use
-      at: 22
-    more: 7
+      snippet: There is no builtin import function.
+      at: 20
+    more: 5
 - term: index
   kind: function
   files:
@@ -6962,13 +6517,13 @@ terms:
       evidence: item
       snippet: index STR,SUBSTR
       at: 0
-    - section: Functions for SCALARs or strings
-      anchor: Functions-for-SCALARs-or-strings
-      line: 117
+    - section: index STR,SUBSTR
+      anchor: index-STR-SUBSTR
+      line: 3836
       evidence: C
-      snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
-      at: 34
-    more: 2
+      snippet: If the substring is not found, index returns -1.
+      at: 31
+    more: 1
 - term: indexOf
   kind: concept
   files:
@@ -6984,12 +6539,6 @@ terms:
   files:
   - file: pods/perlfunc.pod
     hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try, UNITCHECK, unless, until, when, while, x, xor
-      at: 76
     - section: wantarray
       anchor: wantarray
       line: 10910
@@ -7041,13 +6590,12 @@ terms:
       evidence: item
       snippet: int
       at: 0
-    - section: Numeric functions
-      anchor: Numeric-functions
-      line: 156
+    - section: int
+      anchor: int
+      line: 3867
       evidence: C
-      snippet: abs, atan2, cos, exp, hex, int, log, oct, rand, sin, sqrt, srand
-      at: 27
-    more: 1
+      snippet: Usually, the sprintf, printf, or the POSIX::floor and POSIX::ceil functions will serve you better than will int.
+      at: 108
 - term: integer
   kind: pragma
   files:
@@ -7136,19 +6684,19 @@ terms:
       evidence: X
       snippet: Implements the ioctl(2) function.
       at: 15
-    - section: Functions for filehandles, files, or directories
-      anchor: Functions-for-filehandles-files-or-directories
-      line: 240
+    - section: fcntl FILEHANDLE,FUNCTION,SCALAR
+      anchor: fcntl-FILEHANDLE-FUNCTION-SCALAR
+      line: 2884
       evidence: C
-      snippet: -X, chdir, chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink,…
-      at: 46
-    - section: Portability
-      anchor: Portability
-      line: 497
+      snippet: Argument processing and value returned work just like ioctl below.
+      at: 54
+    - section: fcntl FILEHANDLE,FUNCTION,SCALAR
+      anchor: fcntl-FILEHANDLE-FUNCTION-SCALAR
+      line: 2892
       evidence: C
-      snippet: …getpwuid, getservbyport, getservent, getsockopt, glob, ioctl, kill, link, lstat, msgctl, msgget, msgrcv, msgsnd, open, pipe, readlink, rename, select,…
-      at: 56
-    more: 6
+      snippet: Like ioctl, it maps a 0 return from the system call into "0 but true" in Perl.
+      at: 5
+    more: 4
 - term: IP
   kind: concept
   files:
@@ -7158,7 +6706,7 @@ terms:
       anchor: Fetching-network-info
       line: 413
       evidence: X
-      snippet: endprotoent, endservent, gethostbyaddr, gethostbyname, gethostent, getnetbyaddr, getnetbyname, getnetent, getprotobyname, getprotobynumber, getprotoent,…
+      snippet: Fetching network info
 - term: IPC
   kind: concept
   files:
@@ -7168,7 +6716,7 @@ terms:
       anchor: System-V-interprocess-communication-functions
       line: 386
       evidence: X
-      snippet: msgctl, msgget, msgrcv, msgsnd, semctl, semget, semop, shmctl, shmget, shmread, shmwrite
+      snippet: System V interprocess communication functions
 - term: IPC::Msg
   kind: module
   files:
@@ -7256,12 +6804,6 @@ terms:
   files:
   - file: pods/perlfunc.pod
     hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try, UNITCHECK, unless, until, when, while, x, xor
-      at: 82
     - section: ref
       anchor: ref
       line: 6974
@@ -7288,19 +6830,18 @@ terms:
       line: 3928
       evidence: X
       snippet: Joins the separate strings of LIST into a single string with fields separated by the value of EXPR, and returns that new string.
-    - section: Functions for list data
-      anchor: Functions-for-list-data
-      line: 176
-      evidence: C
-      snippet: all, any, grep, join, map, qw//, reverse, sort, unpack
-      at: 16
     - section: crypt PLAINTEXT,SALT
       anchor: crypt-PLAINTEXT-SALT
       line: 1604
       evidence: C
       snippet: …create a random two character string whose characters come from the set [./0-9A-Za-z] (like join '', ('.', '/', 0..9, 'A'..'Z', 'a'..'z')[rand 64, rand 64]).
       at: 93
-    more: 1
+    - section: join EXPR,LIST
+      anchor: join-EXPR-LIST
+      line: 3938
+      evidence: C
+      snippet: Beware that unlike split, join doesn't take a pattern as its first argument.
+      at: 26
 - term: key
   kind: concept
   files:
@@ -7328,13 +6869,13 @@ terms:
       evidence: item
       snippet: keys ARRAY
       at: 0
-    - section: Functions for real @ARRAYs
-      anchor: Functions-for-real-ARRAYs
-      line: 166
+    - section: dbmopen HASH,DBNAME,MASK
+      anchor: dbmopen-HASH-DBNAME-MASK
+      line: 1686
       evidence: C
-      snippet: each, keys, pop, push, shift, splice, unshift, values
-      at: 6
-    more: 17
+      snippet: Note that functions such as keys and values may return huge lists when used on large DBM files.
+      at: 28
+    more: 15
 - term: kill
   kind: function
   files:
@@ -7351,13 +6892,13 @@ terms:
       evidence: item
       snippet: kill SIGNAL, LIST
       at: 0
-    - section: Functions for processes and process groups
-      anchor: Functions-for-processes-and-process-groups
-      line: 330
+    - section: kill SIGNAL
+      anchor: kill-SIGNAL
+      line: 4060
       evidence: C
-      snippet: alarm, exec, fork, getpgrp, getppid, getpriority, kill, pipe, qx//, readpipe, setpgrp, setpriority, sleep, system, times, wait, waitpid
-      at: 50
-    more: 3
+      snippet: For example, kill '-KILL', $pgrp and kill -9, $pgrp will send SIGKILL to the entire process group specified.
+      at: 13
+    more: 1
 - term: last
   kind: function
   files:
@@ -7375,13 +6916,13 @@ terms:
       evidence: item
       snippet: last EXPR
       at: 0
-    - section: Keywords related to the control flow of your Perl program
-      anchor: Keywords-related-to-the-control-flow-of-your-Perl-program
-      line: 260
+    - section: continue
+      anchor: continue
+      line: 1516
       evidence: C
-      snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
-      at: 79
-    more: 12
+      snippet: last, next, or redo may appear within a continue block; last and redo behave as if they had been executed within the main block.
+      at: 0
+    more: 11
   - file: pods/perlsyn.pod
     hits:
     - section: Statement Modifiers
@@ -7418,13 +6959,13 @@ terms:
       evidence: item
       snippet: lc
       at: 0
-    - section: Functions for SCALARs or strings
-      anchor: Functions-for-SCALARs-or-strings
-      line: 117
+    - section: fc
+      anchor: fc
+      line: 2851
       evidence: C
-      snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
-      at: 41
-    more: 4
+      snippet: …such as within "use feature 'unicode_strings'", as lc does, with the single exception of fc of LATIN CAPITAL LETTER SHARP S (U+1E9E) within the scope…
+      at: 52
+    more: 3
 - term: lcfirst
   kind: function
   files:
@@ -7441,23 +6982,9 @@ terms:
       evidence: item
       snippet: lcfirst
       at: 0
-    - section: Functions for SCALARs or strings
-      anchor: Functions-for-SCALARs-or-strings
-      line: 117
-      evidence: C
-      snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
-      at: 45
 - term: le
   kind: operator
   files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try, UNITCHECK, unless, until, when, while, x, xor
-      at: 87
   - file: pods/perlsyn.pod
     hits:
     - section: '4.'
@@ -7483,13 +7010,12 @@ terms:
       evidence: item
       snippet: length
       at: 0
-    - section: Functions for SCALARs or strings
-      anchor: Functions-for-SCALARs-or-strings
-      line: 117
+    - section: length
+      anchor: length
+      line: 4237
       evidence: C
-      snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
-      at: 54
-    more: 1
+      snippet: Like all Perl character operations, length normally deals in logical characters, not physical bytes.
+      at: 36
 - term: lexical
   kind: concept
   files:
@@ -7548,8 +7074,7 @@ terms:
       anchor: Functions-for-filehandles-files-or-directories
       line: 235
       evidence: X
-      snippet: -X, chdir, chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink,…
-      at: 53
+      snippet: Functions for filehandles, files, or directories
     - section: link OLDFILE,NEWFILE
       anchor: link-OLDFILE-NEWFILE
       line: 4252
@@ -7560,7 +7085,6 @@ terms:
       line: 9425
       evidence: X
       snippet: Creates a new filename symbolically linked to the old filename.
-    more: 2
 - term: link, symbolic
   kind: concept
   files:
@@ -7588,7 +7112,8 @@ terms:
       anchor: Functions-for-list-data
       line: 171
       evidence: X
-      snippet: all, any, grep, join, map, qw//, reverse, sort, unpack
+      snippet: Functions for list data
+      at: 14
 - term: list context
   kind: concept
   files:
@@ -7610,12 +7135,6 @@ terms:
       evidence: X
       snippet: Does the same thing that the listen(2) system call does.
       at: 29
-    - section: Low-level socket functions
-      anchor: Low-level-socket-functions
-      line: 373
-      evidence: C
-      snippet: accept, bind, connect, getpeername, getsockname, getsockopt, listen, recv, send, setsockopt, shutdown, socket, socketpair
-      at: 61
 - term: ln
   kind: concept
   files:
@@ -7637,19 +7156,19 @@ terms:
       evidence: X
       snippet: You really probably want to be using my instead, because local isn't what most people think of as "local".
       at: 57
-    - section: Keywords related to scoping
-      anchor: Keywords-related-to-scoping
-      line: 298
-      evidence: C
-      snippet: caller, class, field, import, local, my, our, package, state, use
-      at: 30
     - section: delete EXPR
       anchor: delete-EXPR
       line: 1822
       evidence: C
       snippet: The delete local EXPR construct localizes the deletion to the current block at run time.
       at: 11
-    more: 9
+    - section: Block eval
+      anchor: Block-eval
+      line: 2553
+      evidence: C
+      snippet: 'You can use the local $SIG{__DIE__} construct for this purpose, as this example shows:'
+      at: 16
+    more: 8
   - file: pods/perlsyn.pod
     hits:
     - section: Foreach Loops
@@ -7733,13 +7252,13 @@ terms:
       evidence: item
       snippet: localtime
       at: 0
-    - section: Time-related functions
-      anchor: Time-related-functions
-      line: 438
+    - section: gmtime
+      anchor: gmtime
+      line: 3679
       evidence: C
-      snippet: gmtime, localtime, time, times
-      at: 8
-    more: 5
+      snippet: Works just like localtime, but the returned values are localized for the standard Greenwich time zone.
+      at: 16
+    more: 4
 - term: lock
   kind: function
   files:
@@ -7756,13 +7275,12 @@ terms:
       evidence: X
       snippet: This function places an advisory lock on a shared variable or referenced object contained in THING until the lock goes out of scope.
       at: 33
-    - section: Miscellaneous functions
-      anchor: Miscellaneous-functions
-      line: 320
+    - section: lock THING
+      anchor: lock-THING
+      line: 4417
       evidence: C
-      snippet: defined, formline, lock, prototype, reset, scalar, undef
-      at: 19
-    more: 1
+      snippet: lock is a "weak keyword"; this means that if you've defined a function by this name (before any calls to it), that function will be called instead.
+      at: 0
 - term: log
   kind: function
   files:
@@ -7779,12 +7297,6 @@ terms:
       evidence: item
       snippet: log
       at: 0
-    - section: Numeric functions
-      anchor: Numeric-functions
-      line: 156
-      evidence: C
-      snippet: abs, atan2, cos, exp, hex, int, log, oct, rand, sin, sqrt, srand
-      at: 32
 - term: loop control
   kind: concept
   files:
@@ -7847,13 +7359,13 @@ terms:
       evidence: item
       snippet: lstat EXPR
       at: 0
-    - section: Functions for filehandles, files, or directories
-      anchor: Functions-for-filehandles-files-or-directories
-      line: 240
+    - section: -X
+      anchor: X
+      line: 569
       evidence: C
-      snippet: -X, chdir, chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink,…
-      at: 59
-    more: 5
+      snippet: …the -l test they all follow symbolic links because they use stat() and not lstat() (so dangling symlinks can't be examined and will therefore report failure).
+      at: 76
+    more: 3
 - term: lt
   kind: operator
   files:
@@ -7865,14 +7377,6 @@ terms:
       evidence: C
       snippet: …comparing version "numbers" using the string comparison operators, cmp, gt, lt etc. If there are two or more dots in the literal, the leading v may be omitted.
       at: 77
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try, UNITCHECK, unless, until, when, while, x, xor
-      at: 91
   - file: pods/perlsyn.pod
     hits:
     - section: '4.'
@@ -7891,12 +7395,6 @@ terms:
       line: 4465
       evidence: item
       snippet: m//
-      at: 0
-    - section: Regular expressions and pattern matching
-      anchor: Regular-expressions-and-pattern-matching
-      line: 144
-      evidence: C
-      snippet: m//, pos, qr//, quotemeta, s///, split, study
       at: 0
 - term: main::DATA
   kind: module
@@ -7925,13 +7423,13 @@ terms:
       evidence: item
       snippet: map EXPR,LIST
       at: 0
-    - section: Functions for list data
-      anchor: Functions-for-list-data
-      line: 176
+    - section: grep EXPR,LIST
+      anchor: grep-EXPR-LIST
+      line: 3777
       evidence: C
-      snippet: all, any, grep, join, map, qw//, reverse, sort, unpack
-      at: 22
-    more: 8
+      snippet: That is, modifying an element of a list returned by grep (for example, in a foreach, map or another grep) actually modifies the element in the original list.
+      at: 85
+    more: 7
 - term: Math::Complex
   kind: module
   files:
@@ -7995,7 +7493,7 @@ terms:
       anchor: System-V-interprocess-communication-functions
       line: 386
       evidence: X
-      snippet: msgctl, msgget, msgrcv, msgsnd, semctl, semget, semop, shmctl, shmget, shmread, shmwrite
+      snippet: System V interprocess communication functions
 - term: metacharacter
   kind: concept
   files:
@@ -8023,13 +7521,12 @@ terms:
       evidence: item
       snippet: 'method NAME : ATTRS BLOCK'
       at: 0
-    - section: Keywords related to the control flow of your Perl program
-      anchor: Keywords-related-to-the-control-flow-of-your-Perl-program
-      line: 260
+    - section: __CLASS__
+      anchor: CLASS__
+      line: 6253
       evidence: C
-      snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
-      at: 95
-    more: 2
+      snippet: Invoked within a method, or similar location, such as a field initializer expression, this token returns the name of the class of the invoking instance.
+      at: 17
 - term: mkdir
   kind: function
   files:
@@ -8046,13 +7543,13 @@ terms:
       evidence: item
       snippet: mkdir FILENAME
       at: 0
-    - section: Functions for filehandles, files, or directories
-      anchor: Functions-for-filehandles-files-or-directories
-      line: 240
+    - section: umask
+      anchor: umask
+      line: 10069
       evidence: C
-      snippet: …chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink, utime
-      at: 56
-    more: 2
+      snippet: The permission (or "mode") values you pass mkdir or sysopen are modified by your umask, so even if you tell sysopen to create a file with permissions 0777, if…
+      at: 43
+    more: 1
 - term: mode
   kind: concept
   files:
@@ -8083,7 +7580,7 @@ terms:
       anchor: Keywords-related-to-Perl-modules
       line: 340
       evidence: X
-      snippet: do, import, no, package, require, use
+      snippet: Keywords related to Perl modules
     - section: package NAMESPACE VERSION
       anchor: package-NAMESPACE-VERSION
       line: 6191
@@ -8106,18 +7603,6 @@ terms:
       evidence: X
       snippet: Calls the System V IPC function msgctl(2).
       at: 32
-    - section: System V interprocess communication functions
-      anchor: System-V-interprocess-communication-functions
-      line: 391
-      evidence: C
-      snippet: msgctl, msgget, msgrcv, msgsnd, semctl, semget, semop, shmctl, shmget, shmread, shmwrite
-      at: 0
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: …getservent, getsockopt, glob, ioctl, kill, link, lstat, msgctl, msgget, msgrcv, msgsnd, open, pipe, readlink, rename, select, semctl, semget, semop,…
-      at: 57
 - term: msgget
   kind: function
   files:
@@ -8129,18 +7614,6 @@ terms:
       evidence: X
       snippet: Calls the System V IPC function msgget(2).
       at: 32
-    - section: System V interprocess communication functions
-      anchor: System-V-interprocess-communication-functions
-      line: 391
-      evidence: C
-      snippet: msgctl, msgget, msgrcv, msgsnd, semctl, semget, semop, shmctl, shmget, shmread, shmwrite
-      at: 8
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: …getsockopt, glob, ioctl, kill, link, lstat, msgctl, msgget, msgrcv, msgsnd, open, pipe, readlink, rename, select, semctl, semget, semop, setgrent,…
-      at: 53
 - term: msgrcv
   kind: function
   files:
@@ -8152,18 +7625,6 @@ terms:
       evidence: X
       snippet: Calls the System V IPC function msgrcv to receive a message from message queue ID into variable VAR with a maximum message size of SIZE.
       at: 32
-    - section: System V interprocess communication functions
-      anchor: System-V-interprocess-communication-functions
-      line: 391
-      evidence: C
-      snippet: msgctl, msgget, msgrcv, msgsnd, semctl, semget, semop, shmctl, shmget, shmread, shmwrite
-      at: 16
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: …glob, ioctl, kill, link, lstat, msgctl, msgget, msgrcv, msgsnd, open, pipe, readlink, rename, select, semctl, semget, semop, setgrent, sethostent,…
-      at: 49
 - term: msgsnd
   kind: function
   files:
@@ -8175,18 +7636,6 @@ terms:
       evidence: X
       snippet: Calls the System V IPC function msgsnd to send the message MSG to the message queue ID.
       at: 32
-    - section: System V interprocess communication functions
-      anchor: System-V-interprocess-communication-functions
-      line: 391
-      evidence: C
-      snippet: msgctl, msgget, msgrcv, msgsnd, semctl, semget, semop, shmctl, shmget, shmread, shmwrite
-      at: 24
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: …glob, ioctl, kill, link, lstat, msgctl, msgget, msgrcv, msgsnd, open, pipe, readlink, rename, select, semctl, semget, semop, setgrent, sethostent,…
-      at: 57
 - term: mv
   kind: concept
   files:
@@ -8214,13 +7663,13 @@ terms:
       evidence: item
       snippet: my TYPE VARLIST
       at: 0
-    - section: Keywords related to scoping
-      anchor: Keywords-related-to-scoping
-      line: 298
+    - section: formline PICTURE,LIST
+      anchor: formline-PICTURE-LIST
+      line: 3157
       evidence: C
-      snippet: caller, class, field, import, local, my, our, package, state, use
-      at: 37
-    more: 17
+      snippet: …this instead of write to capture the output, you may find it easier to open a filehandle to a scalar (open my $fh, ">", \$output) and write to that instead.
+      at: 108
+    more: 16
   - file: pods/perlsyn.pod
     hits:
     - section: Statement Modifiers
@@ -8311,14 +7760,6 @@ terms:
 - term: ne
   kind: operator
   files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try, UNITCHECK, unless, until, when, while, x, xor
-      at: 95
   - file: pods/perlsyn.pod
     hits:
     - section: '4.'
@@ -8398,13 +7839,13 @@ terms:
       evidence: item
       snippet: next EXPR
       at: 0
-    - section: Keywords related to the control flow of your Perl program
-      anchor: Keywords-related-to-the-control-flow-of-your-Perl-program
-      line: 260
+    - section: -X
+      anchor: X
+      line: 672
       evidence: C
-      snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
-      at: 103
-    more: 14
+      snippet: Because you have to read a file to do the -T test, on most occasions you want to use a -f against the file first, as in next unless -f $file && -T $file.
+      at: 120
+    more: 13
   - file: pods/perlsyn.pod
     hits:
     - section: Statement Modifiers
@@ -8437,19 +7878,19 @@ terms:
       evidence: item
       snippet: no MODULE VERSION LIST
       at: 0
-    - section: Keywords related to Perl modules
-      anchor: Keywords-related-to-Perl-modules
-      line: 345
-      evidence: C
-      snippet: do, import, no, package, require, use
-      at: 12
     - section: eval
       anchor: eval
       line: 2365
       evidence: C
       snippet: To do either of those, you have to use the $SIG{__WARN__} facility, or turn off warnings inside the BLOCK or EXPR using no warnings 'all'.
       at: 120
-    more: 7
+    - section: Under the "unicode_eval" feature
+      anchor: Under-the-unicode_eval-feature
+      line: 2431
+      evidence: C
+      snippet: Any use utf8 or no utf8 declarations within the string thus have no effect.
+      at: 16
+    more: 6
   - file: pods/perlref.pod
     hits:
     - section: Assigning to References
@@ -8492,14 +7933,6 @@ terms:
       line: 323
       evidence: X
       snippet: A scalar value is interpreted as FALSE in the Boolean sense if it is undefined, the null string or the number 0 (or its string equivalent, "0"), and TRUE if it…
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try, UNITCHECK, unless, until, when, while, x, xor
-      at: 99
 - term: number, literal
   kind: concept
   files:
@@ -8519,7 +7952,7 @@ terms:
       anchor: Numeric-functions
       line: 151
       evidence: X
-      snippet: abs, atan2, cos, exp, hex, int, log, oct, rand, sin, sqrt, srand
+      snippet: Numeric functions
 - term: O_CREAT
   kind: concept
   files:
@@ -8605,7 +8038,8 @@ terms:
       anchor: Keywords-related-to-classes-and-object-orientation
       line: 349
       evidence: X
-      snippet: bless, class, __CLASS__, dbmclose, dbmopen, field, method, package, ref, tie, tied, untie, use
+      snippet: Keywords related to classes and object-orientation
+      at: 32
 - term: oct
   kind: function
   files:
@@ -8622,13 +8056,13 @@ terms:
       evidence: item
       snippet: oct
       at: 0
-    - section: Functions for SCALARs or strings
-      anchor: Functions-for-SCALARs-or-strings
-      line: 117
+    - section: chmod LIST
+      anchor: chmod-LIST
+      line: 1206
       evidence: C
-      snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
-      at: 62
-    more: 7
+      snippet: See also oct if all you have is a string.
+      at: 9
+    more: 5
   - file: pods/perldata.pod
     hits:
     - section: String literals
@@ -8664,13 +8098,13 @@ terms:
       evidence: item
       snippet: open FILEHANDLE,MODE,EXPR,LIST
       at: 0
-    - section: Functions for filehandles, files, or directories
-      anchor: Functions-for-filehandles-files-or-directories
-      line: 240
+    - section: binmode FILEHANDLE
+      anchor: binmode-FILEHANDLE
+      line: 953
       evidence: C
-      snippet: …chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink, utime
-      at: 63
-    more: 33
+      snippet: In general, binmode should be called after open but before any I/O is done on the filehandle.
+      at: 43
+    more: 31
   - file: pods/perldata.pod
     hits:
     - section: Typeglobs and Filehandles
@@ -8695,30 +8129,21 @@ terms:
       line: 5330
       evidence: X
       snippet: Opens a directory named EXPR for processing by readdir, telldir, seekdir, rewinddir, and closedir.
-    - section: Functions for filehandles, files, or directories
-      anchor: Functions-for-filehandles-files-or-directories
-      line: 240
-      evidence: C
-      snippet: …chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink, utime
-      at: 69
     - section: closedir DIRHANDLE
       anchor: closedir-DIRHANDLE
       line: 1486
       evidence: C
       snippet: Closes a directory opened by opendir and returns the success of that system call.
       at: 29
-    more: 1
+    - section: readdir DIRHANDLE
+      anchor: readdir-DIRHANDLE
+      line: 6755
+      evidence: C
+      snippet: Returns the next directory entry for a directory opened by opendir.
+      at: 59
 - term: or
   kind: operator
   files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try, UNITCHECK, unless, until, when, while, x, xor
-      at: 104
   - file: pods/perlsyn.pod
     hits:
     - section: Declarations
@@ -8743,13 +8168,12 @@ terms:
       evidence: item
       snippet: ord
       at: 0
-    - section: Functions for SCALARs or strings
-      anchor: Functions-for-SCALARs-or-strings
-      line: 117
+    - section: chr
+      anchor: chr
+      line: 1371
       evidence: C
-      snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
-      at: 67
-    more: 1
+      snippet: For the reverse, use ord.
+      at: 21
 - term: our
   kind: function
   files:
@@ -8767,13 +8191,13 @@ terms:
       evidence: item
       snippet: our TYPE VARLIST
       at: 0
-    - section: Keywords related to scoping
-      anchor: Keywords-related-to-scoping
-      line: 298
+    - section: local EXPR
+      anchor: local-EXPR
+      line: 4285
       evidence: C
-      snippet: caller, class, field, import, local, my, our, package, state, use
-      at: 41
-    more: 13
+      snippet: Like my, state, and our, local can operate on a variable anywhere it appears in an expression (aside from interpolation in strings).
+      at: 20
+    more: 12
   - file: pods/perlref.pod
     hits:
     - section: Assigning to References
@@ -8829,19 +8253,19 @@ terms:
       line: 5501
       evidence: X
       snippet: Takes a LIST of values and converts it into a string using the rules given by the TEMPLATE.
-    - section: Functions for SCALARs or strings
-      anchor: Functions-for-SCALARs-or-strings
-      line: 117
+    - section: ioctl FILEHANDLE,FUNCTION,SCALAR
+      anchor: ioctl-FILEHANDLE-FUNCTION-SCALAR
+      line: 3892
       evidence: C
-      snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
-      at: 72
-    - section: Functions for fixed-length data or records
-      anchor: Functions-for-fixed-length-data-or-records
-      line: 227
+      snippet: The pack and unpack functions may be needed to manipulate the values of structures used by ioctl.
+      at: 4
+    - section: msgsnd ID,MSG,FLAGS
+      anchor: msgsnd-ID-MSG-FLAGS
+      line: 4647
       evidence: C
-      snippet: pack, read, syscall, sysread, sysseek, syswrite, unpack, vec
-      at: 0
-    more: 19
+      snippet: This kind of packing can be achieved with pack("l! a*", $type, $message).
+      at: 42
+    more: 17
 - term: package
   kind: function
   files:
@@ -8851,8 +8275,7 @@ terms:
       anchor: Keywords-related-to-classes-and-object-orientation
       line: 349
       evidence: X
-      snippet: bless, class, __CLASS__, dbmclose, dbmopen, field, method, package, ref, tie, tied, untie, use
-      at: 59
+      snippet: Keywords related to classes and object-orientation
     - section: package NAMESPACE VERSION
       anchor: package-NAMESPACE-VERSION
       line: 6191
@@ -8863,7 +8286,7 @@ terms:
       line: 6196
       evidence: X
       snippet: Declares the BLOCK or the rest of the compilation unit as being in the given namespace.
-    more: 8
+    more: 5
   - file: pods/perldata.pod
     hits:
     - section: Special Literals
@@ -8907,7 +8330,7 @@ terms:
       anchor: Fetching-user-and-group-info
       line: 400
       evidence: X
-      snippet: endgrent, endhostent, endnetent, endpwent, getgrent, getgrgid, getgrnam, getlogin, getpwent, getpwnam, getpwuid, setgrent, setpwent
+      snippet: Fetching user and group info
     - section: crypt PLAINTEXT,SALT
       anchor: crypt-PLAINTEXT-SALT
       line: 1560
@@ -8968,7 +8391,7 @@ terms:
       anchor: Functions-for-processes-and-process-groups
       line: 325
       evidence: X
-      snippet: alarm, exec, fork, getpgrp, getppid, getpriority, kill, pipe, qx//, readpipe, setpgrp, setpriority, sleep, system, times, wait, waitpid
+      snippet: Functions for processes and process groups
     - section: getppid
       anchor: getppid
       line: 3246
@@ -8983,7 +8406,7 @@ terms:
       anchor: Functions-for-filehandles-files-or-directories
       line: 235
       evidence: X
-      snippet: -X, chdir, chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink,…
+      snippet: Functions for filehandles, files, or directories
     - section: open FILEHANDLE,MODE,EXPR
       anchor: open-FILEHANDLE-MODE-EXPR
       line: 4801
@@ -8994,7 +8417,7 @@ terms:
       line: 6279
       evidence: X
       snippet: Opens a pair of connected pipes like the corresponding system call.
-    more: 4
+    more: 2
 - term: plaintext
   kind: concept
   files:
@@ -9041,13 +8464,13 @@ terms:
       evidence: item
       snippet: pop
       at: 0
-    - section: Functions for real @ARRAYs
-      anchor: Functions-for-real-ARRAYs
-      line: 166
+    - section: caller
+      anchor: caller
+      line: 1160
       evidence: C
-      snippet: each, keys, pop, push, shift, splice, unshift, values
-      at: 12
-    more: 6
+      snippet: …the effects of shift @_ can normally be undone (but not pop @_ or other splicing, and not if a reference to @_ has been taken, and subject to the caveat…
+      at: 57
+    more: 5
 - term: portable
   kind: concept
   files:
@@ -9074,13 +8497,13 @@ terms:
       evidence: item
       snippet: pos
       at: 0
-    - section: Regular expressions and pattern matching
-      anchor: Regular-expressions-and-pattern-matching
-      line: 144
+    - section: pos
+      anchor: pos
+      line: 6351
       evidence: C
-      snippet: m//, pos, qr//, quotemeta, s///, split, study
-      at: 5
-    more: 3
+      snippet: pos directly accesses the location used by the regexp engine to store the offset, so assigning to pos will change that offset, and so will also influence the…
+      at: 0
+    more: 2
 - term: POSIX::ceil
   kind: module
   files:
@@ -9180,13 +8603,13 @@ terms:
       evidence: item
       snippet: print FILEHANDLE
       at: 0
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
+    - section: binmode FILEHANDLE
+      anchor: binmode-FILEHANDLE
+      line: 991
       evidence: C
-      snippet: …dbmclose, dbmopen, die, eof, fileno, flock, format, getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir, select, syscall, sysread,…
-      at: 59
-    more: 12
+      snippet: binmode is important not only for readline and print operations, but also when using read, seek, sysread, syswrite and tell (see perlport for more details).
+      at: 47
+    more: 11
   - file: pods/perlsyn.pod
     hits:
     - section: Try Catch Exception Handling
@@ -9211,13 +8634,13 @@ terms:
       evidence: item
       snippet: printf FILEHANDLE
       at: 0
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
+    - section: hex
+      anchor: hex
+      line: 3811
       evidence: C
-      snippet: …dbmopen, die, eof, fileno, flock, format, getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir, select, syscall, sysread, sysseek,…
-      at: 56
-    more: 9
+      snippet: To present something as hex, look into printf, sprintf, and unpack.
+      at: 39
+    more: 8
 - term: process
   kind: concept
   files:
@@ -9227,7 +8650,8 @@ terms:
       anchor: Functions-for-processes-and-process-groups
       line: 325
       evidence: X
-      snippet: alarm, exec, fork, getpgrp, getppid, getpriority, kill, pipe, qx//, readpipe, setpgrp, setpriority, sleep, system, times, wait, waitpid
+      snippet: Functions for processes and process groups
+      at: 28
 - term: process id
   kind: concept
   files:
@@ -9237,7 +8661,7 @@ terms:
       anchor: Functions-for-processes-and-process-groups
       line: 325
       evidence: X
-      snippet: alarm, exec, fork, getpgrp, getppid, getpriority, kill, pipe, qx//, readpipe, setpgrp, setpriority, sleep, system, times, wait, waitpid
+      snippet: Functions for processes and process groups
 - term: protocol
   kind: concept
   files:
@@ -9247,7 +8671,7 @@ terms:
       anchor: Fetching-network-info
       line: 413
       evidence: X
-      snippet: endprotoent, endservent, gethostbyaddr, gethostbyname, gethostent, getnetbyaddr, getnetbyname, getnetent, getprotobyname, getprotobynumber, getprotoent,…
+      snippet: Fetching network info
 - term: prototype
   kind: function
   files:
@@ -9265,13 +8689,12 @@ terms:
       evidence: item
       snippet: prototype
       at: 0
-    - section: Miscellaneous functions
-      anchor: Miscellaneous-functions
-      line: 320
+    - section: prototype
+      anchor: prototype
+      line: 6466
       evidence: C
-      snippet: defined, formline, lock, prototype, reset, scalar, undef
-      at: 25
-    more: 1
+      snippet: …builtin's arguments cannot be adequately expressed by a prototype (such as system), prototype returns undef, because the builtin does not really behave…
+      at: 57
 - term: pseudo hash
   kind: concept
   files:
@@ -9312,19 +8735,19 @@ terms:
       line: 6474
       evidence: X
       snippet: Adds one or more items to the end of an array.
-    - section: Functions for real @ARRAYs
-      anchor: Functions-for-real-ARRAYs
-      line: 166
-      evidence: C
-      snippet: each, keys, pop, push, shift, splice, unshift, values
-      at: 17
     - section: push ARRAY,LIST
       anchor: push-ARRAY-LIST
       line: 6487
       evidence: C
       snippet: Returns the number of elements in the array following the completed push.
       at: 68
-    more: 2
+    - section: push ARRAY,LIST
+      anchor: push-ARRAY-LIST
+      line: 6494
+      evidence: C
+      snippet: Starting with Perl 5.14, an experimental feature allowed push to take a scalar expression.
+      at: 57
+    more: 1
   - file: pods/perlsyn.pod
     hits:
     - section: Foreach Loops
@@ -9387,12 +8810,6 @@ terms:
   files:
   - file: pods/perlfunc.pod
     hits:
-    - section: Regular expressions and pattern matching
-      anchor: Regular-expressions-and-pattern-matching
-      line: 144
-      evidence: C
-      snippet: m//, pos, qr//, quotemeta, s///, split, study
-      at: 10
     - section: ref
       anchor: ref
       line: 6988
@@ -9426,13 +8843,12 @@ terms:
       evidence: item
       snippet: quotemeta
       at: 0
-    - section: Regular expressions and pattern matching
-      anchor: Regular-expressions-and-pattern-matching
-      line: 144
+    - section: quotemeta
+      anchor: quotemeta
+      line: 6568
       evidence: C
-      snippet: m//, pos, qr//, quotemeta, s///, split, study
-      at: 16
-    more: 1
+      snippet: Normally, when accepting literal string input from the user, quotemeta or \Q must be used.
+      at: 61
 - term: qw/STRING/
   kind: function
   files:
@@ -9488,13 +8904,13 @@ terms:
       evidence: item
       snippet: rand
       at: 0
-    - section: Numeric functions
-      anchor: Numeric-functions
-      line: 156
+    - section: crypt PLAINTEXT,SALT
+      anchor: crypt-PLAINTEXT-SALT
+      line: 1604
       evidence: C
-      snippet: abs, atan2, cos, exp, hex, int, log, oct, rand, sin, sqrt, srand
-      at: 42
-    more: 9
+      snippet: …create a random two character string whose characters come from the set [./0-9A-Za-z] (like join '', ('.', '/', 0..9, 'A'..'Z', 'a'..'z')[rand 64, rand 64]).
+      at: 139
+    more: 8
 - term: randseed
   kind: concept
   files:
@@ -9543,13 +8959,13 @@ terms:
       evidence: item
       snippet: read FILEHANDLE,SCALAR,LENGTH
       at: 0
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
+    - section: binmode FILEHANDLE
+      anchor: binmode-FILEHANDLE
+      line: 991
       evidence: C
-      snippet: …die, eof, fileno, flock, format, getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir, select, syscall, sysread, sysseek,…
-      at: 55
-    more: 6
+      snippet: binmode is important not only for readline and print operations, but also when using read, seek, sysread, syswrite and tell (see perlport for more details).
+      at: 85
+    more: 4
 - term: readdir
   kind: function
   files:
@@ -9560,19 +8976,19 @@ terms:
       line: 6750
       evidence: X
       snippet: Returns the next directory entry for a directory opened by opendir.
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
-      evidence: C
-      snippet: …eof, fileno, flock, format, getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir, select, syscall, sysread, sysseek, syswrite,…
-      at: 56
     - section: opendir DIRHANDLE,EXPR
       anchor: opendir-DIRHANDLE-EXPR
       line: 5335
       evidence: C
       snippet: Opens a directory named EXPR for processing by readdir, telldir, seekdir, rewinddir, and closedir.
       at: 47
-    more: 6
+    - section: opendir DIRHANDLE,EXPR
+      anchor: opendir-DIRHANDLE-EXPR
+      line: 5347
+      evidence: C
+      snippet: See the example at readdir.
+      at: 19
+    more: 5
   - file: pods/perlsyn.pod
     hits:
     - section: Compound Statements
@@ -9597,13 +9013,13 @@ terms:
       evidence: item
       snippet: readline EXPR
       at: 0
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
+    - section: binmode FILEHANDLE
+      anchor: binmode-FILEHANDLE
+      line: 991
       evidence: C
-      snippet: …fileno, flock, format, getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir, select, syscall, sysread, sysseek, syswrite, tell,…
-      at: 60
-    more: 8
+      snippet: binmode is important not only for readline and print operations, but also when using read, seek, sysread, syswrite and tell (see perlport for more details).
+      at: 34
+    more: 7
   - file: pods/perlsyn.pod
     hits:
     - section: Compound Statements
@@ -9634,13 +9050,6 @@ terms:
       evidence: item
       snippet: readlink
       at: 0
-    - section: Functions for filehandles, files, or directories
-      anchor: Functions-for-filehandles-files-or-directories
-      line: 240
-      evidence: C
-      snippet: …chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink, utime
-      at: 78
-    more: 1
 - term: readpipe
   kind: function
   files:
@@ -9657,12 +9066,6 @@ terms:
       evidence: item
       snippet: readpipe EXPR
       at: 0
-    - section: Functions for processes and process groups
-      anchor: Functions-for-processes-and-process-groups
-      line: 330
-      evidence: C
-      snippet: alarm, exec, fork, getpgrp, getppid, getpriority, kill, pipe, qx//, readpipe, setpgrp, setpriority, sleep, system, times, wait, waitpid
-      at: 68
 - term: recv
   kind: function
   files:
@@ -9673,12 +9076,6 @@ terms:
       line: 6884
       evidence: X
       snippet: Receives a message on a socket.
-    - section: Low-level socket functions
-      anchor: Low-level-socket-functions
-      line: 373
-      evidence: C
-      snippet: accept, bind, connect, getpeername, getsockname, getsockopt, listen, recv, send, setsockopt, shutdown, socket, socketpair
-      at: 69
     - section: recv SOCKET,SCALAR,LENGTH,FLAGS
       anchor: recv-SOCKET-SCALAR-LENGTH-FLAGS
       line: 6898
@@ -9702,13 +9099,13 @@ terms:
       evidence: item
       snippet: redo EXPR
       at: 0
-    - section: Keywords related to the control flow of your Perl program
-      anchor: Keywords-related-to-the-control-flow-of-your-Perl-program
-      line: 260
+    - section: continue
+      anchor: continue
+      line: 1516
       evidence: C
-      snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
-      at: 122
-    more: 10
+      snippet: last, next, or redo may appear within a continue block; last and redo behave as if they had been executed within the main block.
+      at: 15
+    more: 9
   - file: pods/perlsyn.pod
     hits:
     - section: Statement Modifiers
@@ -9745,13 +9142,13 @@ terms:
       evidence: item
       snippet: ref
       at: 0
-    - section: Keywords related to classes and object-orientation
-      anchor: Keywords-related-to-classes-and-object-orientation
-      line: 354
+    - section: bless REF
+      anchor: bless-REF
+      line: 1063
       evidence: C
-      snippet: bless, class, __CLASS__, dbmclose, dbmopen, field, method, package, ref, tie, tied, untie, use
-      at: 68
-    more: 6
+      snippet: …class name 0; this will cause code which (erroneously) checks the result of ref to see if a reference is blessed to fail, as "0", a false value, is returned.
+      at: 77
+    more: 5
 - term: reference
   kind: concept
   files:
@@ -9931,7 +9328,7 @@ terms:
       anchor: Regular-expressions-and-pattern-matching
       line: 139
       evidence: X
-      snippet: m//, pos, qr//, quotemeta, s///, split, study
+      snippet: Regular expressions and pattern matching
 - term: regexp
   kind: concept
   files:
@@ -9941,7 +9338,7 @@ terms:
       anchor: Regular-expressions-and-pattern-matching
       line: 139
       evidence: X
-      snippet: m//, pos, qr//, quotemeta, s///, split, study
+      snippet: Regular expressions and pattern matching
 - term: regular expression
   kind: concept
   files:
@@ -9951,7 +9348,7 @@ terms:
       anchor: Regular-expressions-and-pattern-matching
       line: 139
       evidence: X
-      snippet: m//, pos, qr//, quotemeta, s///, split, study
+      snippet: Regular expressions and pattern matching
 - term: ren
   kind: concept
   files:
@@ -9972,18 +9369,6 @@ terms:
       line: 7013
       evidence: X
       snippet: Changes the name of a file; an existing file NEWNAME will be clobbered.
-    - section: Functions for filehandles, files, or directories
-      anchor: Functions-for-filehandles-files-or-directories
-      line: 240
-      evidence: C
-      snippet: …chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink, utime
-      at: 88
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: …msgctl, msgget, msgrcv, msgsnd, open, pipe, readlink, rename, select, semctl, semget, semop, setgrent, sethostent, setnetent, setpgrp, setpriority,…
-      at: 55
 - term: renice
   kind: concept
   files:
@@ -10010,13 +9395,13 @@ terms:
       evidence: item
       snippet: require EXPR
       at: 0
-    - section: Keywords related to Perl modules
-      anchor: Keywords-related-to-Perl-modules
-      line: 345
+    - section: caller
+      anchor: caller
+      line: 1090
       evidence: C
-      snippet: do, import, no, package, require, use
-      at: 25
-    more: 18
+      snippet: …context, returns the caller's package name if there is a caller (that is, if we're in a subroutine or eval or require) and the undefined value otherwise.
+      at: 111
+    more: 17
   - file: pods/perldata.pod
     hits:
     - section: Version Strings
@@ -10056,12 +9441,6 @@ terms:
       evidence: item
       snippet: reset
       at: 0
-    - section: Miscellaneous functions
-      anchor: Miscellaneous-functions
-      line: 320
-      evidence: C
-      snippet: defined, formline, lock, prototype, reset, scalar, undef
-      at: 36
 - term: return
   kind: function
   files:
@@ -10078,13 +9457,13 @@ terms:
       evidence: item
       snippet: return
       at: 0
-    - section: Keywords related to the control flow of your Perl program
-      anchor: Keywords-related-to-the-control-flow-of-your-Perl-program
-      line: 260
+    - section: caller
+      anchor: caller
+      line: 1143
       evidence: C
-      snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
-      at: 128
-    more: 3
+      snippet: …of context, such as while or foreach loops or try blocks are not considered interesting to caller, as they do not alter the behaviour of the return expression.
+      at: 142
+    more: 2
   - file: pods/perlsyn.pod
     hits:
     - section: Try Catch Exception Handling
@@ -10124,19 +9503,19 @@ terms:
       line: 7475
       evidence: X
       snippet: In list context, returns a list value consisting of the elements of LIST in the opposite order.
-    - section: Functions for SCALARs or strings
-      anchor: Functions-for-SCALARs-or-strings
-      line: 117
+    - section: reverse LIST
+      anchor: reverse-LIST
+      line: 7489
       evidence: C
-      snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
-      at: 89
-    - section: Functions for list data
-      anchor: Functions-for-list-data
-      line: 176
+      snippet: Used without arguments in scalar context, reverse reverses $_.
+      at: 42
+    - section: reverse LIST
+      anchor: reverse-LIST
+      line: 7496
       evidence: C
-      snippet: all, any, grep, join, map, qw//, reverse, sort, unpack
-      at: 33
-    more: 3
+      snippet: Note that reversing an array to itself (as in @a = reverse @a) will preserve non-existent elements whenever possible; i.e., for non-magical arrays or for tied…
+      at: 51
+    more: 1
 - term: rewinddir
   kind: function
   files:
@@ -10147,12 +9526,6 @@ terms:
       line: 7508
       evidence: X
       snippet: Sets the current position to the beginning of the directory for the readdir routine on DIRHANDLE.
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
-      evidence: C
-      snippet: …format, getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir, select, syscall, sysread, sysseek, syswrite, tell, telldir,…
-      at: 55
     - section: opendir DIRHANDLE,EXPR
       anchor: opendir-DIRHANDLE-EXPR
       line: 5335
@@ -10175,12 +9548,6 @@ terms:
       evidence: item
       snippet: rindex STR,SUBSTR
       at: 0
-    - section: Functions for SCALARs or strings
-      anchor: Functions-for-SCALARs-or-strings
-      line: 117
-      evidence: C
-      snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
-      at: 98
 - term: rm
   kind: concept
   files:
@@ -10207,13 +9574,12 @@ terms:
       evidence: item
       snippet: rmdir
       at: 0
-    - section: Functions for filehandles, files, or directories
-      anchor: Functions-for-filehandles-files-or-directories
-      line: 240
+    - section: unlink
+      anchor: unlink
+      line: 10161
       evidence: C
-      snippet: …chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink, utime
-      at: 96
-    more: 1
+      snippet: Use rmdir instead.
+      at: 4
 - term: root
   kind: concept
   files:
@@ -10242,12 +9608,6 @@ terms:
       evidence: item
       snippet: s///
       at: 0
-    - section: Regular expressions and pattern matching
-      anchor: Regular-expressions-and-pattern-matching
-      line: 144
-      evidence: C
-      snippet: m//, pos, qr//, quotemeta, s///, split, study
-      at: 27
 - term: say
   kind: function
   files:
@@ -10266,11 +9626,11 @@ terms:
       at: 0
     - section: Input and output functions
       anchor: Input-and-output-functions
-      line: 196
+      line: 217
       evidence: C
-      snippet: …getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir, select, syscall, sysread, sysseek, syswrite, tell, telldir, truncate, warn,…
-      at: 58
-    more: 3
+      snippet: say is available only if the "say" feature is enabled or if it is prefixed with CORE::.
+      at: 0
+    more: 2
 - term: SCALAR
   kind: concept
   files:
@@ -10299,20 +9659,20 @@ terms:
       anchor: Functions-for-SCALARs-or-strings
       line: 112
       evidence: X
-      snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
+      snippet: Functions for SCALARs or strings
     - section: scalar EXPR
       anchor: scalar-EXPR
       line: 7575
       evidence: X
       snippet: Forces EXPR to be interpreted in scalar context and returns the value of EXPR.
       at: 33
-    - section: Miscellaneous functions
-      anchor: Miscellaneous-functions
-      line: 320
+    - section: length
+      anchor: length
+      line: 4233
       evidence: C
-      snippet: defined, formline, lock, prototype, reset, scalar, undef
-      at: 43
-    more: 2
+      snippet: For that, use scalar @array and scalar keys %hash, respectively.
+      at: 14
+    more: 1
   - file: pods/perldata.pod
     hits:
     - section: Variable names
@@ -10391,19 +9751,19 @@ terms:
       line: 7609
       evidence: X
       snippet: Sets FILEHANDLE's position, just like the fseek(3) call of C stdio.
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
-      evidence: C
-      snippet: …getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir, select, syscall, sysread, sysseek, syswrite, tell, telldir, truncate, warn, write
-      at: 63
     - section: binmode FILEHANDLE
       anchor: binmode-FILEHANDLE
       line: 991
       evidence: C
       snippet: binmode is important not only for readline and print operations, but also when using read, seek, sysread, syswrite and tell (see perlport for more details).
       at: 91
-    more: 10
+    - section: Using undef for temporary files
+      anchor: Using-undef-for-temporary-files
+      line: 4955
+      evidence: C
+      snippet: You will need to seek to do the reading.
+      at: 17
+    more: 9
 - term: seekdir
   kind: function
   files:
@@ -10414,19 +9774,19 @@ terms:
       line: 7665
       evidence: X
       snippet: Sets the current position for the readdir routine on DIRHANDLE.
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
-      evidence: C
-      snippet: …getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir, select, syscall, sysread, sysseek, syswrite, tell, telldir, truncate, warn, write
-      at: 69
     - section: opendir DIRHANDLE,EXPR
       anchor: opendir-DIRHANDLE-EXPR
       line: 5335
       evidence: C
       snippet: Opens a directory named EXPR for processing by readdir, telldir, seekdir, rewinddir, and closedir.
       at: 65
-    more: 2
+    - section: seekdir DIRHANDLE,POS
+      anchor: seekdir-DIRHANDLE-POS
+      line: 7670
+      evidence: C
+      snippet: seekdir also has the same caveats about possible directory compaction as the corresponding system library routine.
+      at: 0
+    more: 1
 - term: select
   kind: function
   files:
@@ -10449,7 +9809,7 @@ terms:
       evidence: item
       snippet: select
       at: 0
-    more: 15
+    more: 12
 - term: semaphore
   kind: concept
   files:
@@ -10459,7 +9819,7 @@ terms:
       anchor: System-V-interprocess-communication-functions
       line: 386
       evidence: X
-      snippet: msgctl, msgget, msgrcv, msgsnd, semctl, semget, semop, shmctl, shmget, shmread, shmwrite
+      snippet: System V interprocess communication functions
 - term: semctl
   kind: function
   files:
@@ -10471,18 +9831,6 @@ terms:
       evidence: X
       snippet: Calls the System V IPC function semctl(2).
       at: 32
-    - section: System V interprocess communication functions
-      anchor: System-V-interprocess-communication-functions
-      line: 391
-      evidence: C
-      snippet: msgctl, msgget, msgrcv, msgsnd, semctl, semget, semop, shmctl, shmget, shmread, shmwrite
-      at: 32
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: …msgrcv, msgsnd, open, pipe, readlink, rename, select, semctl, semget, semop, setgrent, sethostent, setnetent, setpgrp, setpriority, setprotoent,…
-      at: 55
 - term: semget
   kind: function
   files:
@@ -10494,18 +9842,6 @@ terms:
       evidence: X
       snippet: Calls the System V IPC function semget(2).
       at: 32
-    - section: System V interprocess communication functions
-      anchor: System-V-interprocess-communication-functions
-      line: 391
-      evidence: C
-      snippet: msgctl, msgget, msgrcv, msgsnd, semctl, semget, semop, shmctl, shmget, shmread, shmwrite
-      at: 40
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: …msgsnd, open, pipe, readlink, rename, select, semctl, semget, semop, setgrent, sethostent, setnetent, setpgrp, setpriority, setprotoent, setpwent,…
-      at: 55
 - term: semop
   kind: function
   files:
@@ -10517,18 +9853,6 @@ terms:
       evidence: X
       snippet: Calls the System V IPC function semop(2) for semaphore operations such as signalling and waiting.
       at: 32
-    - section: System V interprocess communication functions
-      anchor: System-V-interprocess-communication-functions
-      line: 391
-      evidence: C
-      snippet: msgctl, msgget, msgrcv, msgsnd, semctl, semget, semop, shmctl, shmget, shmread, shmwrite
-      at: 48
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: …open, pipe, readlink, rename, select, semctl, semget, semop, setgrent, sethostent, setnetent, setpgrp, setpriority, setprotoent, setpwent, setservent,…
-      at: 55
 - term: send
   kind: function
   files:
@@ -10545,13 +9869,12 @@ terms:
       evidence: item
       snippet: send SOCKET,MSG,FLAGS
       at: 0
-    - section: Low-level socket functions
-      anchor: Low-level-socket-functions
-      line: 373
+    - section: send SOCKET,MSG,FLAGS
+      anchor: send-SOCKET-MSG-FLAGS
+      line: 7888
       evidence: C
-      snippet: accept, bind, connect, getpeername, getsockname, getsockopt, listen, recv, send, setsockopt, shutdown, socket, socketpair
-      at: 75
-    more: 1
+      snippet: Note that if the socket has been marked as :utf8, send will throw an exception.
+      at: 50
 - term: service
   kind: concept
   files:
@@ -10561,7 +9884,7 @@ terms:
       anchor: Fetching-network-info
       line: 413
       evidence: X
-      snippet: endprotoent, endservent, gethostbyaddr, gethostbyname, gethostent, getnetbyaddr, getnetbyname, getnetent, getprotobyname, getprotobynumber, getprotoent,…
+      snippet: Fetching network info
 - term: setgrent
   kind: function
   files:
@@ -10578,13 +9901,6 @@ terms:
       evidence: item
       snippet: setgrent
       at: 0
-    - section: Fetching user and group info
-      anchor: Fetching-user-and-group-info
-      line: 405
-      evidence: C
-      snippet: endgrent, endhostent, endnetent, endpwent, getgrent, getgrgid, getgrnam, getlogin, getpwent, getpwnam, getpwuid, setgrent, setpwent
-      at: 113
-    more: 1
 - term: sethostent
   kind: function
   files:
@@ -10601,13 +9917,6 @@ terms:
       evidence: item
       snippet: sethostent STAYOPEN
       at: 0
-    - section: Fetching network info
-      anchor: Fetching-network-info
-      line: 418
-      evidence: C
-      snippet: …getnetent, getprotobyname, getprotobynumber, getprotoent, getservbyname, getservbyport, getservent, sethostent, setnetent, setprotoent, setservent
-      at: 101
-    more: 1
 - term: setnetent
   kind: function
   files:
@@ -10624,13 +9933,6 @@ terms:
       evidence: item
       snippet: setnetent STAYOPEN
       at: 0
-    - section: Fetching network info
-      anchor: Fetching-network-info
-      line: 418
-      evidence: C
-      snippet: …getnetent, getprotobyname, getprotobynumber, getprotoent, getservbyname, getservbyport, getservent, sethostent, setnetent, setprotoent, setservent
-      at: 113
-    more: 1
 - term: setpgrp
   kind: function
   files:
@@ -10641,19 +9943,12 @@ terms:
       line: 7892
       evidence: X
       snippet: Sets the current process group for the specified PID, 0 for the current process.
-    - section: Functions for processes and process groups
-      anchor: Functions-for-processes-and-process-groups
-      line: 330
+    - section: setpgrp PID,PGRP
+      anchor: setpgrp-PID-PGRP
+      line: 7897
       evidence: C
-      snippet: alarm, exec, fork, getpgrp, getppid, getpriority, kill, pipe, qx//, readpipe, setpgrp, setpriority, sleep, system, times, wait, waitpid
-      at: 78
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: …semctl, semget, semop, setgrent, sethostent, setnetent, setpgrp, setpriority, setprotoent, setpwent, setservent, setsockopt, shmctl, shmget, shmread,…
-      at: 57
-    more: 1
+      snippet: Note that the BSD 4.2 version of setpgrp does not accept any arguments, so only setpgrp(0,0) is portable.
+      at: 33
 - term: setpriority
   kind: function
   files:
@@ -10664,18 +9959,6 @@ terms:
       line: 7907
       evidence: X
       snippet: Sets the current priority for a process, a process group, or a user.
-    - section: Functions for processes and process groups
-      anchor: Functions-for-processes-and-process-groups
-      line: 330
-      evidence: C
-      snippet: alarm, exec, fork, getpgrp, getppid, getpriority, kill, pipe, qx//, readpipe, setpgrp, setpriority, sleep, system, times, wait, waitpid
-      at: 87
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: …semget, semop, setgrent, sethostent, setnetent, setpgrp, setpriority, setprotoent, setpwent, setservent, setsockopt, shmctl, shmget, shmread, shmwrite,…
-      at: 58
 - term: setprotoent
   kind: function
   files:
@@ -10692,13 +9975,6 @@ terms:
       evidence: item
       snippet: setprotoent STAYOPEN
       at: 0
-    - section: Fetching network info
-      anchor: Fetching-network-info
-      line: 418
-      evidence: C
-      snippet: …getnetent, getprotobyname, getprotobynumber, getprotoent, getservbyname, getservbyport, getservent, sethostent, setnetent, setprotoent, setservent
-      at: 124
-    more: 1
 - term: setpwent
   kind: function
   files:
@@ -10715,13 +9991,6 @@ terms:
       evidence: item
       snippet: setpwent
       at: 0
-    - section: Fetching user and group info
-      anchor: Fetching-user-and-group-info
-      line: 405
-      evidence: C
-      snippet: endgrent, endhostent, endnetent, endpwent, getgrent, getgrgid, getgrnam, getlogin, getpwent, getpwnam, getpwuid, setgrent, setpwent
-      at: 123
-    more: 1
 - term: setservent
   kind: function
   files:
@@ -10738,13 +10007,6 @@ terms:
       evidence: item
       snippet: setservent STAYOPEN
       at: 0
-    - section: Fetching network info
-      anchor: Fetching-network-info
-      line: 418
-      evidence: C
-      snippet: …getnetent, getprotobyname, getprotobynumber, getprotoent, getservbyname, getservbyport, getservent, sethostent, setnetent, setprotoent, setservent
-      at: 137
-    more: 1
 - term: setsockopt
   kind: function
   files:
@@ -10755,18 +10017,6 @@ terms:
       line: 7921
       evidence: X
       snippet: Sets the socket option requested.
-    - section: Low-level socket functions
-      anchor: Low-level-socket-functions
-      line: 373
-      evidence: C
-      snippet: accept, bind, connect, getpeername, getsockname, getsockopt, listen, recv, send, setsockopt, shutdown, socket, socketpair
-      at: 81
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: …setpgrp, setpriority, setprotoent, setpwent, setservent, setsockopt, shmctl, shmget, shmread, shmwrite, socket, socketpair, stat, symlink, syscall, sysopen,…
-      at: 58
 - term: shared memory
   kind: concept
   files:
@@ -10776,7 +10026,7 @@ terms:
       anchor: System-V-interprocess-communication-functions
       line: 386
       evidence: X
-      snippet: msgctl, msgget, msgrcv, msgsnd, semctl, semget, semop, shmctl, shmget, shmread, shmwrite
+      snippet: System V interprocess communication functions
 - term: shell
   kind: concept
   files:
@@ -10803,13 +10053,13 @@ terms:
       evidence: item
       snippet: shift
       at: 0
-    - section: Functions for real @ARRAYs
-      anchor: Functions-for-real-ARRAYs
-      line: 166
+    - section: caller
+      anchor: caller
+      line: 1160
       evidence: C
-      snippet: each, keys, pop, push, shift, splice, unshift, values
-      at: 23
-    more: 7
+      snippet: …of the current implementation is that the effects of shift @_ can normally be undone (but not pop @_ or other splicing, and not if a reference to @_ has…
+      at: 54
+    more: 6
 - term: shmctl
   kind: function
   files:
@@ -10821,18 +10071,6 @@ terms:
       evidence: X
       snippet: Calls the System V IPC function shmctl.
       at: 32
-    - section: System V interprocess communication functions
-      anchor: System-V-interprocess-communication-functions
-      line: 391
-      evidence: C
-      snippet: msgctl, msgget, msgrcv, msgsnd, semctl, semget, semop, shmctl, shmget, shmread, shmwrite
-      at: 55
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: …setprotoent, setpwent, setservent, setsockopt, shmctl, shmget, shmread, shmwrite, socket, socketpair, stat, symlink, syscall, sysopen, system,…
-      at: 48
 - term: shmget
   kind: function
   files:
@@ -10844,18 +10082,6 @@ terms:
       evidence: X
       snippet: Calls the System V IPC function shmget.
       at: 32
-    - section: System V interprocess communication functions
-      anchor: System-V-interprocess-communication-functions
-      line: 391
-      evidence: C
-      snippet: msgctl, msgget, msgrcv, msgsnd, semctl, semget, semop, shmctl, shmget, shmread, shmwrite
-      at: 63
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: …setprotoent, setpwent, setservent, setsockopt, shmctl, shmget, shmread, shmwrite, socket, socketpair, stat, symlink, syscall, sysopen, system, times,…
-      at: 56
 - term: shmread
   kind: function
   files:
@@ -10866,19 +10092,12 @@ terms:
       line: 8008
       evidence: X
       snippet: Reads or writes the System V shared memory segment ID starting at position POS for size SIZE by attaching to it, copying in/out, and detaching from it.
-    - section: System V interprocess communication functions
-      anchor: System-V-interprocess-communication-functions
-      line: 391
+    - section: shmwrite ID,STRING,POS,SIZE
+      anchor: shmwrite-ID-STRING-POS-SIZE
+      line: 8018
       evidence: C
-      snippet: msgctl, msgget, msgrcv, msgsnd, semctl, semget, semop, shmctl, shmget, shmread, shmwrite
-      at: 71
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: …setpwent, setservent, setsockopt, shmctl, shmget, shmread, shmwrite, socket, socketpair, stat, symlink, syscall, sysopen, system, times, truncate,…
-      at: 51
-    more: 1
+      snippet: shmread taints the variable.
+      at: 0
 - term: shmwrite
   kind: function
   files:
@@ -10895,13 +10114,6 @@ terms:
       evidence: item
       snippet: shmwrite ID,STRING,POS,SIZE
       at: 0
-    - section: System V interprocess communication functions
-      anchor: System-V-interprocess-communication-functions
-      line: 391
-      evidence: C
-      snippet: msgctl, msgget, msgrcv, msgsnd, semctl, semget, semop, shmctl, shmget, shmread, shmwrite
-      at: 80
-    more: 1
 - term: shutdown
   kind: function
   files:
@@ -10912,12 +10124,6 @@ terms:
       line: 8031
       evidence: X
       snippet: Shuts down a socket connection in the manner indicated by HOW, which has the same interpretation as in the syscall of the same name.
-    - section: Low-level socket functions
-      anchor: Low-level-socket-functions
-      line: 373
-      evidence: C
-      snippet: accept, bind, connect, getpeername, getsockname, getsockopt, listen, recv, send, setsockopt, shutdown, socket, socketpair
-      at: 93
 - term: SIGALRM
   kind: concept
   files:
@@ -10973,12 +10179,6 @@ terms:
       evidence: item
       snippet: sin
       at: 0
-    - section: Numeric functions
-      anchor: Numeric-functions
-      line: 156
-      evidence: C
-      snippet: abs, atan2, cos, exp, hex, int, log, oct, rand, sin, sqrt, srand
-      at: 48
 - term: sleep
   kind: function
   files:
@@ -10996,13 +10196,13 @@ terms:
       evidence: item
       snippet: sleep
       at: 0
-    - section: Functions for processes and process groups
-      anchor: Functions-for-processes-and-process-groups
-      line: 330
+    - section: alarm
+      anchor: alarm
+      line: 779
       evidence: C
-      snippet: alarm, exec, fork, getpgrp, getppid, getpriority, kill, pipe, qx//, readpipe, setpgrp, setpriority, sleep, system, times, wait, waitpid
-      at: 100
-    more: 4
+      snippet: It is usually a mistake to intermix alarm and sleep calls, because sleep may be internally implemented on your system with alarm.
+      at: 46
+    more: 3
 - term: slice
   kind: concept
   files:
@@ -11023,21 +10223,20 @@ terms:
       anchor: Low-level-socket-functions
       line: 368
       evidence: X
-      snippet: accept, bind, connect, getpeername, getsockname, getsockopt, listen, recv, send, setsockopt, shutdown, socket, socketpair
-      at: 103
+      snippet: Low-level socket functions
+      at: 10
     - section: socket SOCKET,DOMAIN,TYPE,PROTOCOL
       anchor: socket-SOCKET-DOMAIN-TYPE-PROTOCOL
       line: 8118
       evidence: X
       snippet: Opens a socket of the specified kind and attaches it to filehandle SOCKET.
       at: 8
-    - section: Low-level socket functions
-      anchor: Low-level-socket-functions
-      line: 373
+    - section: eval
+      anchor: eval
+      line: 2381
       evidence: C
-      snippet: accept, bind, connect, getpeername, getsockname, getsockopt, listen, recv, send, setsockopt, shutdown, socket, socketpair
-      at: 103
-    more: 2
+      snippet: Note that, because eval traps otherwise-fatal errors, it is useful for determining whether a particular feature (such as socket or symlink) is implemented.
+      at: 121
 - term: socketpair
   kind: function
   files:
@@ -11048,19 +10247,12 @@ terms:
       line: 8133
       evidence: X
       snippet: Creates an unnamed pair of sockets in the specified domain, of the specified type.
-    - section: Low-level socket functions
-      anchor: Low-level-socket-functions
-      line: 373
+    - section: socketpair SOCKET1,SOCKET2,DOMAIN,TYPE,PROTOCOL
+      anchor: socketpair-SOCKET1-SOCKET2-DOMAIN-TYPE-PROTOCOL
+      line: 8147
       evidence: C
-      snippet: accept, bind, connect, getpeername, getsockname, getsockopt, listen, recv, send, setsockopt, shutdown, socket, socketpair
-      at: 111
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: …setsockopt, shmctl, shmget, shmread, shmwrite, socket, socketpair, stat, symlink, syscall, sysopen, system, times, truncate, umask, unlink, utime, wait,…
-      at: 56
-    more: 1
+      snippet: 'Some systems define pipe in terms of socketpair, in which a call to pipe($rdr, $wtr) is essentially:'
+      at: 37
 - term: soft reference
   kind: concept
   files:
@@ -11092,13 +10284,13 @@ terms:
       evidence: item
       snippet: sort BLOCK LIST
       at: 0
-    - section: Functions for list data
-      anchor: Functions-for-list-data
-      line: 176
+    - section: each ARRAY
+      anchor: each-ARRAY
+      line: 2265
       evidence: C
-      snippet: all, any, grep, join, map, qw//, reverse, sort, unpack
-      at: 42
-    more: 11
+      snippet: See also keys, values, and sort.
+      at: 27
+    more: 10
 - term: source::encoding
   kind: module
   files:
@@ -11142,7 +10334,7 @@ terms:
       evidence: C
       snippet: For instance, splice has three scalar arguments followed by a list, whereas gethostbyname has four scalar arguments.
       at: 14
-    more: 5
+    more: 4
   - file: pods/perlsyn.pod
     hits:
     - section: Foreach Loops
@@ -11166,13 +10358,13 @@ terms:
       evidence: item
       snippet: split /PATTERN/,EXPR
       at: 0
-    - section: Regular expressions and pattern matching
-      anchor: Regular-expressions-and-pattern-matching
-      line: 144
+    - section: join EXPR,LIST
+      anchor: join-EXPR-LIST
+      line: 3938
       evidence: C
-      snippet: m//, pos, qr//, quotemeta, s///, split, study
-      at: 33
-    more: 4
+      snippet: Beware that unlike split, join doesn't take a pattern as its first argument.
+      at: 19
+    more: 3
 - term: sprintf
   kind: function
   files:
@@ -11184,19 +10376,19 @@ terms:
       evidence: X
       snippet: Returns a string formatted by the usual printf conventions of the C library function sprintf.
       at: 85
-    - section: Functions for SCALARs or strings
-      anchor: Functions-for-SCALARs-or-strings
-      line: 117
-      evidence: C
-      snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
-      at: 106
     - section: hex
       anchor: hex
       line: 3811
       evidence: C
       snippet: To present something as hex, look into printf, sprintf, and unpack.
       at: 47
-    more: 9
+    - section: int
+      anchor: int
+      line: 3867
+      evidence: C
+      snippet: Usually, the sprintf, printf, or the POSIX::floor and POSIX::ceil functions will serve you better than will int.
+      at: 13
+    more: 8
 - term: sqrt
   kind: function
   files:
@@ -11213,12 +10405,6 @@ terms:
       evidence: item
       snippet: sqrt
       at: 0
-    - section: Numeric functions
-      anchor: Numeric-functions
-      line: 156
-      evidence: C
-      snippet: abs, atan2, cos, exp, hex, int, log, oct, rand, sin, sqrt, srand
-      at: 53
 - term: square root
   kind: concept
   files:
@@ -11246,13 +10432,13 @@ terms:
       evidence: item
       snippet: srand
       at: 0
-    - section: Numeric functions
-      anchor: Numeric-functions
-      line: 156
+    - section: rand
+      anchor: rand
+      line: 6661
       evidence: C
-      snippet: abs, atan2, cos, exp, hex, int, log, oct, rand, sin, sqrt, srand
-      at: 59
-    more: 6
+      snippet: Calling rand automatically calls srand unless srand has already been called.
+      at: 33
+    more: 5
 - term: stack
   kind: concept
   files:
@@ -11299,13 +10485,13 @@ terms:
       evidence: item
       snippet: stat EXPR
       at: 0
-    - section: Functions for filehandles, files, or directories
-      anchor: Functions-for-filehandles-files-or-directories
-      line: 240
+    - section: -X
+      anchor: X
+      line: 569
       evidence: C
-      snippet: …chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink, utime
-      at: 111
-    more: 10
+      snippet: …the -l test they all follow symbolic links because they use stat() and not lstat() (so dangling symlinks can't be examined and will therefore report failure).
+      at: 61
+    more: 8
 - term: state
   kind: function
   files:
@@ -11325,11 +10511,11 @@ terms:
       at: 0
     - section: Keywords related to scoping
       anchor: Keywords-related-to-scoping
-      line: 298
+      line: 309
       evidence: C
-      snippet: caller, class, field, import, local, my, our, package, state, use
-      at: 55
-    more: 12
+      snippet: state is available only if the "state" feature is enabled or if it is prefixed with CORE::.
+      at: 0
+    more: 11
   - file: pods/perlref.pod
     hits:
     - section: Assigning to References
@@ -11479,7 +10665,7 @@ terms:
       anchor: Functions-for-SCALARs-or-strings
       line: 112
       evidence: X
-      snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
+      snippet: Functions for SCALARs or strings
 - term: string, literal
   kind: concept
   files:
@@ -11537,13 +10723,12 @@ terms:
       evidence: item
       snippet: study
       at: 0
-    - section: Regular expressions and pattern matching
-      anchor: Regular-expressions-and-pattern-matching
-      line: 144
+    - section: study
+      anchor: study
+      line: 9298
       evidence: C
-      snippet: m//, pos, qr//, quotemeta, s///, split, study
-      at: 40
-    more: 1
+      snippet: At this time, study does nothing.
+      at: 14
 - term: sub
   kind: function
   files:
@@ -11560,13 +10745,13 @@ terms:
       evidence: item
       snippet: sub NAME (PROTO) BLOCK
       at: 0
-    - section: Keywords related to the control flow of your Perl program
-      anchor: Keywords-related-to-the-control-flow-of-your-Perl-program
-      line: 260
+    - section: last
+      anchor: last
+      line: 4123
       evidence: C
-      snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
-      at: 136
-    more: 3
+      snippet: last cannot return a value from a block that typically returns a value, such as eval {}, sub {}, or do {}.
+      at: 89
+    more: 2
   - file: pods/perlref.pod
     hits:
     - section: Anonymous Subroutines
@@ -11687,13 +10872,13 @@ terms:
       evidence: item
       snippet: substr EXPR,OFFSET,LENGTH
       at: 0
-    - section: Functions for SCALARs or strings
-      anchor: Functions-for-SCALARs-or-strings
-      line: 117
+    - section: chop
+      anchor: chop
+      line: 1305
       evidence: C
-      snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
-      at: 115
-    more: 5
+      snippet: To return all but the last character, use substr($string, 0, -1).
+      at: 42
+    more: 4
 - term: substring
   kind: concept
   files:
@@ -11763,20 +10948,18 @@ terms:
       anchor: Functions-for-filehandles-files-or-directories
       line: 235
       evidence: X
-      snippet: …chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink, utime
-      at: 117
+      snippet: Functions for filehandles, files, or directories
     - section: symlink OLDFILE,NEWFILE
       anchor: symlink-OLDFILE-NEWFILE
       line: 9425
       evidence: X
       snippet: Creates a new filename symbolically linked to the old filename.
-    - section: Functions for filehandles, files, or directories
-      anchor: Functions-for-filehandles-files-or-directories
-      line: 240
+    - section: eval
+      anchor: eval
+      line: 2381
       evidence: C
-      snippet: …chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink, utime
-      at: 117
-    more: 2
+      snippet: Note that, because eval traps otherwise-fatal errors, it is useful for determining whether a particular feature (such as socket or symlink) is implemented.
+      at: 131
 - term: syntax
   kind: concept
   files:
@@ -11804,13 +10987,13 @@ terms:
       evidence: C
       snippet: Exceptions to this rule include wait, waitpid, and syscall.
       at: 51
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
+    - section: alarm
+      anchor: alarm
+      line: 769
       evidence: C
-      snippet: …getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir, select, syscall, sysread, sysseek, syswrite, tell, telldir, truncate, warn, write
-      at: 86
-    more: 7
+      snippet: …of select leaving the first three arguments undefined, or you might be able to use the syscall interface to access setitimer(2) if your system supports it.
+      at: 88
+    more: 4
 - term: sysopen
   kind: function
   files:
@@ -11827,13 +11010,13 @@ terms:
       evidence: item
       snippet: sysopen FILEHANDLE,FILENAME,MODE,PERMS
       at: 0
-    - section: Functions for filehandles, files, or directories
-      anchor: Functions-for-filehandles-files-or-directories
-      line: 240
+    - section: Invoking C-style open
+      anchor: Invoking-C-style-open
+      line: 5303
       evidence: C
-      snippet: …chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink, utime
-      at: 126
-    more: 8
+      snippet: If you want a "real" C open(2), then you should use the sysopen function, which involves no such magic (but uses different filemodes than Perl open, which…
+      at: 56
+    more: 6
 - term: sysread
   kind: function
   files:
@@ -11850,13 +11033,13 @@ terms:
       evidence: item
       snippet: sysread FILEHANDLE,SCALAR,LENGTH
       at: 0
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
+    - section: binmode FILEHANDLE
+      anchor: binmode-FILEHANDLE
+      line: 991
       evidence: C
-      snippet: …getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir, select, syscall, sysread, sysseek, syswrite, tell, telldir, truncate, warn, write
-      at: 95
-    more: 9
+      snippet: binmode is important not only for readline and print operations, but also when using read, seek, sysread, syswrite and tell (see perlport for more details).
+      at: 97
+    more: 7
 - term: sysseek
   kind: function
   files:
@@ -11867,19 +11050,19 @@ terms:
       line: 9624
       evidence: X
       snippet: Sets FILEHANDLE's system position in bytes using lseek(2).
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
+    - section: seek FILEHANDLE,POSITION,WHENCE
+      anchor: seek-FILEHANDLE-POSITION-WHENCE
+      line: 7624
       evidence: C
-      snippet: …getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir, select, syscall, sysread, sysseek, syswrite, tell, telldir, truncate, warn, write
-      at: 104
-    - section: Functions for fixed-length data or records
-      anchor: Functions-for-fixed-length-data-or-records
-      line: 227
+      snippet: …using the :encoding(UTF-8) I/O layer), the seek, tell, and sysseek family of functions use byte offsets, not character offsets, because seeking to a character…
+      at: 60
+    - section: seek FILEHANDLE,POSITION,WHENCE
+      anchor: seek-FILEHANDLE-POSITION-WHENCE
+      line: 7632
       evidence: C
-      snippet: pack, read, syscall, sysread, sysseek, syswrite, unpack, vec
-      at: 30
-    more: 9
+      snippet: Use sysseek instead.
+      at: 4
+    more: 7
 - term: system
   kind: function
   files:
@@ -11896,13 +11079,13 @@ terms:
       evidence: item
       snippet: system PROGRAM LIST
       at: 0
-    - section: Functions for processes and process groups
-      anchor: Functions-for-processes-and-process-groups
-      line: 330
+    - section: exec PROGRAM LIST
+      anchor: exec-PROGRAM-LIST
+      line: 2618
       evidence: C
-      snippet: alarm, exec, fork, getpgrp, getppid, getpriority, kill, pipe, qx//, readpipe, setpgrp, setpriority, sleep, system, times, wait, waitpid
-      at: 107
-    more: 13
+      snippet: The exec function executes a system command and never returns; use system instead of exec if you want it to return.
+      at: 29
+    more: 11
 - term: system call
   kind: concept
   files:
@@ -11930,13 +11113,13 @@ terms:
       evidence: item
       snippet: syswrite FILEHANDLE,SCALAR,LENGTH
       at: 0
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
+    - section: binmode FILEHANDLE
+      anchor: binmode-FILEHANDLE
+      line: 991
       evidence: C
-      snippet: …getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir, select, syscall, sysread, sysseek, syswrite, tell, telldir, truncate, warn, write
-      at: 113
-    more: 7
+      snippet: binmode is important not only for readline and print operations, but also when using read, seek, sysread, syswrite and tell (see perlport for more details).
+      at: 106
+    more: 5
 - term: tell
   kind: function
   files:
@@ -11953,13 +11136,13 @@ terms:
       evidence: item
       snippet: tell
       at: 0
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
+    - section: binmode FILEHANDLE
+      anchor: binmode-FILEHANDLE
+      line: 991
       evidence: C
-      snippet: …getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir, select, syscall, sysread, sysseek, syswrite, tell, telldir, truncate, warn, write
-      at: 123
-    more: 9
+      snippet: binmode is important not only for readline and print operations, but also when using read, seek, sysread, syswrite and tell (see perlport for more details).
+      at: 119
+    more: 8
 - term: telldir
   kind: function
   files:
@@ -11970,19 +11153,19 @@ terms:
       line: 9824
       evidence: X
       snippet: Returns the current position of the readdir routines on DIRHANDLE.
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
-      evidence: C
-      snippet: …getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir, select, syscall, sysread, sysseek, syswrite, tell, telldir, truncate, warn, write
-      at: 129
     - section: opendir DIRHANDLE,EXPR
       anchor: opendir-DIRHANDLE-EXPR
       line: 5335
       evidence: C
       snippet: Opens a directory named EXPR for processing by readdir, telldir, seekdir, rewinddir, and closedir.
       at: 56
-    more: 2
+    - section: seekdir DIRHANDLE,POS
+      anchor: seekdir-DIRHANDLE-POS
+      line: 7670
+      evidence: C
+      snippet: POS must be a value returned by telldir.
+      at: 32
+    more: 1
 - term: Term::ReadKey
   kind: module
   files:
@@ -12048,19 +11231,19 @@ terms:
       line: 9836
       evidence: X
       snippet: This function binds a variable to a package class that will provide the implementation for the variable.
-    - section: Keywords related to classes and object-orientation
-      anchor: Keywords-related-to-classes-and-object-orientation
-      line: 354
-      evidence: C
-      snippet: bless, class, __CLASS__, dbmclose, dbmopen, field, method, package, ref, tie, tied, untie, use
-      at: 73
     - section: dbmopen HASH,DBNAME,MASK
       anchor: dbmopen-HASH-DBNAME-MASK
       line: 1663
       evidence: C
       snippet: '[This function has been largely superseded by the tie function.]'
       at: 50
-    more: 3
+    - section: tie VARIABLE,CLASSNAME,LIST
+      anchor: tie-VARIABLE-CLASSNAME-LIST
+      line: 9841
+      evidence: C
+      snippet: The object returned by the constructor is also returned by the tie function, which would be useful if you want to access other methods in CLASSNAME.
+      at: 63
+    more: 2
 - term: TIEARRAY
   kind: concept
   files:
@@ -12082,19 +11265,18 @@ terms:
       line: 9937
       evidence: X
       snippet: Returns a reference to the object underlying VARIABLE (the same value that was originally returned by the tie call that bound the variable to a package.)
-    - section: Keywords related to classes and object-orientation
-      anchor: Keywords-related-to-classes-and-object-orientation
-      line: 354
-      evidence: C
-      snippet: bless, class, __CLASS__, dbmclose, dbmopen, field, method, package, ref, tie, tied, untie, use
-      at: 78
     - section: delete EXPR
       anchor: delete-EXPR
       line: 1815
       evidence: C
       snippet: Deleting from a tied hash or array may not necessarily return anything; it depends on the implementation of the tied package's DELETE method, which may do…
       at: 16
-    more: 1
+    - section: tie VARIABLE,CLASSNAME,LIST
+      anchor: tie-VARIABLE-CLASSNAME-LIST
+      line: 9935
+      evidence: C
+      snippet: For further details see perltie, tied.
+      at: 33
 - term: TIEHANDLE
   kind: concept
   files:
@@ -12137,8 +11319,7 @@ terms:
       anchor: Time-related-functions
       line: 433
       evidence: X
-      snippet: gmtime, localtime, time, times
-      at: 19
+      snippet: Time-related functions
     - section: time
       anchor: time
       line: 9948
@@ -12151,7 +11332,7 @@ terms:
       evidence: C
       snippet: These include such functions as time and endpwent.
       at: 32
-    more: 3
+    more: 2
 - term: Time::gmtime
   kind: module
   files:
@@ -12196,19 +11377,12 @@ terms:
       evidence: X
       snippet: Returns a four-element list giving the user and system times in seconds for this process and any exited children of this process.
       at: 55
-    - section: Functions for processes and process groups
-      anchor: Functions-for-processes-and-process-groups
-      line: 330
+    - section: times
+      anchor: times
+      line: 9980
       evidence: C
-      snippet: alarm, exec, fork, getpgrp, getppid, getpriority, kill, pipe, qx//, readpipe, setpgrp, setpriority, sleep, system, times, wait, waitpid
-      at: 115
-    - section: Time-related functions
-      anchor: Time-related-functions
-      line: 438
-      evidence: C
-      snippet: gmtime, localtime, time, times
-      at: 25
-    more: 2
+      snippet: In scalar context, times returns $user.
+      at: 19
 - term: toupper
   kind: concept
   files:
@@ -12230,12 +11404,6 @@ terms:
       evidence: item
       snippet: tr///
       at: 0
-    - section: Functions for SCALARs or strings
-      anchor: Functions-for-SCALARs-or-strings
-      line: 117
-      evidence: C
-      snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
-      at: 123
     - section: y///
       anchor: y
       line: 11010
@@ -12293,7 +11461,6 @@ terms:
       evidence: item
       snippet: truncate EXPR,LENGTH
       at: 0
-    more: 2
 - term: try
   kind: keyword
   files:
@@ -12325,19 +11492,18 @@ terms:
       line: 2326
       evidence: X
       snippet: eval in all its forms is used to execute a little Perl program, trapping any errors encountered so they don't crash the calling program.
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try, UNITCHECK, unless, until, when, while, x, xor
-      at: 108
     - section: caller
       anchor: caller
       line: 1143
       evidence: C
       snippet: Other forms of context, such as while or foreach loops or try blocks are not considered interesting to caller, as they do not alter the behaviour of the return…
       at: 58
-    more: 1
+    - section: finally
+      anchor: finally
+      line: 11156
+      evidence: C
+      snippet: These flow-control keywords related to the try feature are documented in "Try Catch Exception Handling" in perlsyn.
+      at: 43
 - term: type
   kind: concept
   files:
@@ -12375,12 +11541,6 @@ terms:
       evidence: item
       snippet: uc
       at: 0
-    - section: Functions for SCALARs or strings
-      anchor: Functions-for-SCALARs-or-strings
-      line: 117
-      evidence: C
-      snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
-      at: 130
 - term: ucfirst
   kind: function
   files:
@@ -12397,13 +11557,13 @@ terms:
       evidence: item
       snippet: ucfirst
       at: 0
-    - section: Functions for SCALARs or strings
-      anchor: Functions-for-SCALARs-or-strings
-      line: 117
+    - section: uc
+      anchor: uc
+      line: 10030
       evidence: C
-      snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
-      at: 134
-    more: 2
+      snippet: If you want titlecase mapping on initial letters see ucfirst instead.
+      at: 53
+    more: 1
 - term: uid
   kind: concept
   files:
@@ -12413,7 +11573,7 @@ terms:
       anchor: Fetching-user-and-group-info
       line: 400
       evidence: X
-      snippet: endgrent, endhostent, endnetent, endpwent, getgrent, getgrgid, getgrnam, getlogin, getpwent, getpwnam, getpwuid, setgrent, setpwent
+      snippet: Fetching user and group info
 - term: umask
   kind: function
   files:
@@ -12431,13 +11591,13 @@ terms:
       evidence: item
       snippet: umask
       at: 0
-    - section: Functions for filehandles, files, or directories
-      anchor: Functions-for-filehandles-files-or-directories
-      line: 240
+    - section: dbmopen HASH,DBNAME,MASK
+      anchor: dbmopen-HASH-DBNAME-MASK
+      line: 1666
       evidence: C
-      snippet: …chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink, utime
-      at: 135
-    more: 8
+      snippet: If the database does not exist, it is created with protection specified by MASK (as modified by the umask).
+      at: 100
+    more: 6
 - term: undef
   kind: function
   files:
@@ -12460,7 +11620,7 @@ terms:
       evidence: item
       snippet: undef
       at: 0
-    more: 51
+    more: 50
   - file: pods/perlsyn.pod
     hits:
     - section: Declarations
@@ -12575,12 +11735,6 @@ terms:
   files:
   - file: pods/perlfunc.pod
     hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try, UNITCHECK, unless, until, when, while, x, xor
-      at: 113
     - section: wantarray
       anchor: wantarray
       line: 10910
@@ -12641,12 +11795,6 @@ terms:
     more: 3
   - file: pods/perlfunc.pod
     hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try, UNITCHECK, unless, until, when, while, x, xor
-      at: 124
     - section: -X
       anchor: X
       line: 672
@@ -12669,13 +11817,13 @@ terms:
       evidence: item
       snippet: unlink
       at: 0
-    - section: Functions for filehandles, files, or directories
-      anchor: Functions-for-filehandles-files-or-directories
-      line: 240
+    - section: unlink
+      anchor: unlink
+      line: 10152
       evidence: C
-      snippet: …chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink, utime
-      at: 142
-    more: 4
+      snippet: On error, unlink will not tell you which files it could not remove.
+      at: 10
+    more: 2
 - term: unpack
   kind: function
   files:
@@ -12693,13 +11841,13 @@ terms:
       evidence: item
       snippet: unpack TEMPLATE
       at: 0
-    - section: Functions for list data
-      anchor: Functions-for-list-data
-      line: 176
+    - section: getsockopt SOCKET,LEVEL,OPTNAME
+      anchor: getsockopt-SOCKET-LEVEL-OPTNAME
+      line: 3568
       evidence: C
-      snippet: all, any, grep, join, map, qw//, reverse, sort, unpack
-      at: 48
-    more: 19
+      snippet: A common case is that the option is an integer, in which case the result is a packed integer, which you can decode using unpack with the i (or I) format.
+      at: 121
+    more: 17
 - term: unshift
   kind: function
   files:
@@ -12710,19 +11858,18 @@ terms:
       line: 10239
       evidence: X
       snippet: Add one or more elements to the beginning of an array.
-    - section: Functions for real @ARRAYs
-      anchor: Functions-for-real-ARRAYs
-      line: 166
-      evidence: C
-      snippet: each, keys, pop, push, shift, splice, unshift, values
-      at: 38
     - section: shift
       anchor: shift
       line: 7972
       evidence: C
       snippet: See also unshift, push, and pop.
       at: 9
-    more: 1
+    - section: unshift ARRAY,LIST
+      anchor: unshift-ARRAY-LIST
+      line: 10264
+      evidence: C
+      snippet: Starting with Perl 5.14, an experimental feature allowed unshift to take a scalar expression.
+      at: 57
 - term: untie
   kind: function
   files:
@@ -12733,12 +11880,6 @@ terms:
       line: 10269
       evidence: X
       snippet: Breaks the binding between a variable and a package.
-    - section: Keywords related to classes and object-orientation
-      anchor: Keywords-related-to-classes-and-object-orientation
-      line: 354
-      evidence: C
-      snippet: bless, class, __CLASS__, dbmclose, dbmopen, field, method, package, ref, tie, tied, untie, use
-      at: 84
     - section: dbmclose HASH
       anchor: dbmclose-HASH
       line: 1651
@@ -12769,12 +11910,6 @@ terms:
     more: 3
   - file: pods/perlfunc.pod
     hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try, UNITCHECK, unless, until, when, while, x, xor
-      at: 132
     - section: do BLOCK
       anchor: do-BLOCK
       line: 2010
@@ -12819,7 +11954,7 @@ terms:
       evidence: C
       snippet: If you run Perl with the use warnings pragma, it can warn you about this.
       at: 25
-    more: 63
+    more: 60
   - file: pods/perldata.pod
     hits:
     - section: Identifier parsing
@@ -12969,18 +12104,6 @@ terms:
       line: 10474
       evidence: X
       snippet: Changes the access and modification times on each file of a list of files.
-    - section: Functions for filehandles, files, or directories
-      anchor: Functions-for-filehandles-files-or-directories
-      line: 240
-      evidence: C
-      snippet: …chmod, chown, chroot, fcntl, glob, ioctl, link, lstat, mkdir, open, opendir, readlink, rename, rmdir, select, stat, symlink, sysopen, umask, unlink, utime
-      at: 150
-    - section: Portability
-      anchor: Portability
-      line: 497
-      evidence: C
-      snippet: …shmctl, shmget, shmread, shmwrite, socket, socketpair, stat, symlink, syscall, sysopen, system, times, truncate, umask, unlink, utime, wait, waitpid
-      at: 129
 - term: v-string
   kind: concept
   files:
@@ -13056,13 +12179,13 @@ terms:
       evidence: item
       snippet: values ARRAY
       at: 0
-    - section: Functions for real @ARRAYs
-      anchor: Functions-for-real-ARRAYs
-      line: 166
+    - section: dbmopen HASH,DBNAME,MASK
+      anchor: dbmopen-HASH-DBNAME-MASK
+      line: 1686
       evidence: C
-      snippet: each, keys, pop, push, shift, splice, unshift, values
-      at: 47
-    more: 14
+      snippet: Note that functions such as keys and values may return huge lists when used on large DBM files.
+      at: 37
+    more: 12
 - term: variable name
   kind: concept
   files:
@@ -13114,19 +12237,19 @@ terms:
       line: 10585
       evidence: X
       snippet: Treats the string in EXPR as a bit vector made up of elements of width BITS and returns the value of the element specified by OFFSET as an unsigned integer.
-    - section: Functions for fixed-length data or records
-      anchor: Functions-for-fixed-length-data-or-records
-      line: 227
-      evidence: C
-      snippet: pack, read, syscall, sysread, sysseek, syswrite, unpack, vec
-      at: 57
     - section: select RBITS,WBITS,EBITS,TIMEOUT
       anchor: select-RBITS-WBITS-EBITS-TIMEOUT
       line: 7744
       evidence: C
       snippet: 'This calls the select(2) syscall with the bit masks specified, which can be constructed using fileno and vec, along these lines:'
       at: 105
-    more: 3
+    - section: vec EXPR,OFFSET,BITS
+      anchor: vec-EXPR-OFFSET-BITS
+      line: 10612
+      evidence: C
+      snippet: vec may also be assigned to, in which case parentheses are needed to give the expression the correct precedence as in
+      at: 0
+    more: 2
 - term: VERSION
   kind: concept
   files:
@@ -13196,13 +12319,13 @@ terms:
       evidence: C
       snippet: Exceptions to this rule include wait, waitpid, and syscall.
       at: 32
-    - section: Functions for processes and process groups
-      anchor: Functions-for-processes-and-process-groups
-      line: 330
+    - section: system PROGRAM LIST
+      anchor: system-PROGRAM-LIST
+      line: 9697
       evidence: C
-      snippet: alarm, exec, fork, getpgrp, getppid, getpriority, kill, pipe, qx//, readpipe, setpgrp, setpriority, sleep, system, times, wait, waitpid
-      at: 122
-    more: 4
+      snippet: The return value is the exit status of the program as returned by the wait call.
+      at: 70
+    more: 2
 - term: waitpid
   kind: function
   files:
@@ -13219,13 +12342,12 @@ terms:
       evidence: C
       snippet: Exceptions to this rule include wait, waitpid, and syscall.
       at: 38
-    - section: Functions for processes and process groups
-      anchor: Functions-for-processes-and-process-groups
-      line: 330
+    - section: wait
+      anchor: wait
+      line: 10847
       evidence: C
-      snippet: alarm, exec, fork, getpgrp, getppid, getpriority, kill, pipe, qx//, readpipe, setpgrp, setpriority, sleep, system, times, wait, waitpid
-      at: 128
-    more: 2
+      snippet: Equivalent to waitpid(-1, 0).
+      at: 14
 - term: wantarray
   kind: function
   files:
@@ -13236,19 +12358,19 @@ terms:
       line: 10895
       evidence: X
       snippet: Returns true if the context of the currently executing subroutine or eval is looking for a list value.
-    - section: Keywords related to the control flow of your Perl program
-      anchor: Keywords-related-to-the-control-flow-of-your-Perl-program
-      line: 260
-      evidence: C
-      snippet: break, caller, continue, die, do, dump, eval, evalbytes, exit, __FILE__, goto, last, __LINE__, method, next, __PACKAGE__, redo, return, sub, __SUB__, wantarray
-      at: 150
     - section: eval
       anchor: eval
       line: 2358
       evidence: C
       snippet: See wantarray for more on how the evaluation context can be determined.
       at: 4
-    more: 2
+    - section: return
+      anchor: return
+      line: 7455
+      evidence: C
+      snippet: …be in list, scalar, or void context, depending on how the return value will be used, and the context may vary from one execution to the next (see wantarray).
+      at: 147
+    more: 1
 - term: warn
   kind: function
   files:
@@ -13259,19 +12381,19 @@ terms:
       line: 10916
       evidence: X
       snippet: Emits a warning, usually by printing it to STDERR.
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
-      evidence: C
-      snippet: …getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir, select, syscall, sysread, sysseek, syswrite, tell, telldir, truncate, warn, write
-      at: 148
     - section: die LIST
       anchor: die-LIST
       line: 2002
       evidence: C
       snippet: See also exit, warn, and the Carp module.
       at: 15
-    more: 4
+    - section: eval
+      anchor: eval
+      line: 2365
+      evidence: C
+      snippet: See warn, perlvar, and warnings.
+      at: 4
+    more: 3
   - file: pods/perlsyn.pod
     hits:
     - section: Try Catch Exception Handling
@@ -13396,12 +12518,6 @@ terms:
       evidence: C
       snippet: The "switch" feature also enables the default, given and when statements, which are documented in "Switch Statements" in perlsyn.
       at: 57
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try, UNITCHECK, unless, until, when, while, x, xor
-      at: 139
     - section: continue
       anchor: continue
       line: 1537
@@ -13432,12 +12548,6 @@ terms:
     more: 10
   - file: pods/perlfunc.pod
     hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try, UNITCHECK, unless, until, when, while, x, xor
-      at: 145
     - section: caller
       anchor: caller
       line: 1143
@@ -13450,7 +12560,13 @@ terms:
       evidence: C
       snippet: …is a continue BLOCK attached to a BLOCK (typically in a while or foreach), it is always executed just before the conditional is about to be evaluated…
       at: 57
-    more: 7
+    - section: do BLOCK
+      anchor: do-BLOCK
+      line: 2010
+      evidence: C
+      snippet: When modified by the while or until loop modifier, executes the BLOCK once before testing the loop condition.
+      at: 21
+    more: 6
 - term: wildcard
   kind: concept
   files:
@@ -13487,24 +12603,13 @@ terms:
       evidence: item
       snippet: write EXPR
       at: 0
-    - section: Input and output functions
-      anchor: Input-and-output-functions
-      line: 196
+    - section: format
+      anchor: format
+      line: 3117
       evidence: C
-      snippet: …getc, print, printf, read, readdir, readline, rewinddir, say, seek, seekdir, select, syscall, sysread, sysseek, syswrite, tell, telldir, truncate, warn, write
-      at: 154
-    more: 7
-- term: xor
-  kind: operator
-  files:
-  - file: pods/perlfunc.pod
-    hits:
-    - section: Non-function keywords
-      anchor: Non-function-keywords
-      line: 445
-      evidence: C
-      snippet: …elseif, elsif, END, __END__, eq, finally, for, foreach, ge, given, gt, if, INIT, isa, le, lt, ne, not, or, try, UNITCHECK, unless, until, when, while, x, xor
-      at: 155
+      snippet: Declare a picture format for use by the write function.
+      at: 40
+    more: 6
 - term: y///
   kind: function
   files:
@@ -13516,12 +12621,6 @@ terms:
       evidence: item
       snippet: y///
       at: 0
-    - section: Functions for SCALARs or strings
-      anchor: Functions-for-SCALARs-or-strings
-      line: 117
-      evidence: C
-      snippet: chomp, chop, chr, crypt, fc, hex, index, lc, lcfirst, length, oct, ord, pack, q//, qq//, reverse, rindex, sprintf, substr, tr///, uc, ucfirst, y///
-      at: 143
     - section: tr///
       anchor: tr
       line: 9990

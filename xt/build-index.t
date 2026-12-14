@@ -61,6 +61,18 @@ write_file( "$pods/perlfunc.pod", <<'POD' );
 
 perlfunc - fixture functions
 
+=head2 Perl Functions by Category
+
+=over 4
+
+=item Functions for fixtures
+X<fixture function>
+
+L<C<abs>|/abs VALUE>,
+L<C<keys>|/keys HASH>
+
+=back
+
 =head2 Alphabetical Listing of Perl Functions
 
 =over 4
@@ -233,6 +245,12 @@ subtest 'English X<> entries' => sub {
 subtest 'perlfunc entries' => sub {
 	my @items = grep { $_->{evidence} eq 'item' } hits( 'abs', 'perlfunc' );
 	is scalar @items, 1, 'one item hit for abs';
+	ok ! ( grep { $_->{section} eq 'Functions for fixtures' }
+		map { hits( $_, 'perlfunc' ) } qw(abs keys) ),
+		'a bare list of codes adds no hits';
+	is_deeply [ snippets( 'fixture function', 'perlfunc' ) ],
+		['Functions for fixtures'],
+		'an X<> before a bare list takes the section as its snippet';
 	};
 
 subtest 'sentences' => sub {

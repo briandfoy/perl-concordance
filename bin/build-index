@@ -491,8 +491,14 @@ sub index_pod {
 			( $title = $whole ) =~ s/\A\S+\s+-+\s+//;
 			}
 
+		# A bare list of codes, such as perlfunc's "Perl Functions by
+		# Category", has no sentence to use as a snippet
+		( my $rest = $text ) =~ s/\x{E000}\d+\x{E001}//g;
+		my $bare_list = $prose && @codes > 1 && $rest =~ /\A[\s,]*\z/;
+
 		if( $prose and length $whole ) {
-			my $snippet = restore( first_sentence($text), \@codes );
+			my $snippet = $bare_list ? $section
+				: restore( first_sentence($text), \@codes );
 			$add->( $_->[0], { %{ $_->[1] }, snippet => $snippet } )
 				for @pending;
 			@pending = ();
@@ -524,8 +530,8 @@ sub index_pod {
 				}
 			}
 
-		# C<> contents
-		foreach my $i ( 0 .. $#codes ) {
+		# C<> contents, but not from a bare list
+		foreach my $i ( $bare_list ? () : 0 .. $#codes ) {
 			my @terms = code_terms( $codes[$i] ) or next;
 			my $snippet = $whole;
 			if( $prose ) {
