@@ -16,6 +16,11 @@ Reads F<environment.yml> and F<files.yml> and writes a small static
 site: F<index.html>, F<environment.html>, and F<files.html>. The pages
 use Bootstrap 5 from the jsDelivr CDN.
 
+Each pod index that F<bin/build-index> made, such as
+F<pod_index/5.44.0.yml>, becomes a page such as
+F<pod-index-5.44.0.html>. The navigation bar and the home page link
+to the newest one.
+
 =head1 OPTIONS
 
 =over 4
@@ -43,6 +48,7 @@ use File::Path qw(make_path);
 use File::Spec;
 use FindBin;
 use Getopt::Long qw(GetOptions);
+use version;
 use YAML::PP;
 
 my $root   = dirname($FindBin::RealBin);
@@ -57,6 +63,7 @@ GetOptions(
 my $bootstrap = 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist';
 my $repo      = 'https://github.com/briandfoy/perl-concordance';
 my $metacpan  = 'https://metacpan.org/pod';
+my $perldoc   = 'https://perldoc.perl.org';
 
 # Names with :: are always modules. These single-word names in the
 # data are modules too; other single words are tools or commands.
@@ -71,13 +78,24 @@ my $yaml  = YAML::PP->new( schema => ['Core'] );
 my $env   = $yaml->load_file( File::Spec->catfile( $root, 'environment.yml' ) );
 my $files = $yaml->load_file( File::Spec->catfile( $root, 'files.yml' ) );
 
+# The pod indexes, newest perl first
+my @pod_indexes = pod_indexes( File::Spec->catdir( $root, 'pod_index' ) );
+
 make_path($output);
 
 write_page( 'index.html', page(
 	title  => 'Perl concordance',
 	active => 'index.html',
-	body   => index_body( scalar @$env, scalar @$files ),
+	body   => index_body( scalar @$env, scalar @$files, $pod_indexes[0] ),
 	) );
+
+foreach my $index ( @pod_indexes ) {
+	write_page( pod_index_page($index), page(
+		title  => "Perl $index->{perl_version} doc index",
+		active => pod_index_page($index),
+		body   => pod_index_body($index),
+		) );
+	}
 
 write_page( 'environment.html', page(
 	title  => 'Environment variables',
@@ -117,12 +135,17 @@ sub page {
 		[ 'environment.html', 'Environment variables' ],
 		[ 'files.html',       'Files' ],
 		);
+	push @nav, [ pod_index_page( $pod_indexes[0] ), 'Doc index' ]
+		if @pod_indexes;
+	# An older version's page marks the doc index as the active link
+	my $active = $args{active} =~ /\Apod-index-/ && @pod_indexes
+		? pod_index_page( $pod_indexes[0] ) : $args{active};
 
 	my $links = join "\n", map {
 		my( $href, $label ) = @$_;
-		my $active = $href eq $args{active}
+		my $class = $href eq $active
 			? ' active" aria-current="page' : '';
-		qq(\t\t\t\t<li class="nav-item"><a class="nav-link$active" href="$href">$label</a></li>);
+		qq(\t\t\t\t<li class="nav-item"><a class="nav-link$class" href="$href">$label</a></li>);
 		} @nav;
 
 	my $title = html( $args{title} );
@@ -213,7 +236,26 @@ HTML
 	}
 
 sub index_body {
-	my( $env_count, $files_count ) = @_;
+	my( $env_count, $files_count, $pod_index ) = @_;
+
+	my $cols = $pod_index ? 'col-md-4' : 'col-md-6';
+	my $pod_card = '';
+	if( $pod_index ) {
+		my $href    = pod_index_page($pod_index);
+		my $version = html( $pod_index->{perl_version} );
+		my $terms   = @{ $pod_index->{terms} };
+		my $docs    = keys %{ $pod_index->{manifest} };
+		$pod_card = <<"HTML";
+	<div class="$cols">
+		<div class="card h-100">
+			<div class="card-body">
+				<h2 class="card-title h5"><a href="$href">Doc index</a></h2>
+				<p class="card-text">$terms Perl terms from $docs core docs of perl $version.</p>
+			</div>
+		</div>
+	</div>
+HTML
+		}
 
 	return <<"HTML";
 <p class="lead">
@@ -227,7 +269,7 @@ where to read more. The data lives in YAML files in the
 repository</a>; these pages are generated from them.
 </p>
 <div class="row g-4">
-	<div class="col-md-6">
+	<div class="$cols">
 		<div class="card h-100">
 			<div class="card-body">
 				<h2 class="card-title h5"><a href="environment.html">Environment variables</a></h2>
@@ -235,7 +277,7 @@ repository</a>; these pages are generated from them.
 			</div>
 		</div>
 	</div>
-	<div class="col-md-6">
+	<div class="$cols">
 		<div class="card h-100">
 			<div class="card-body">
 				<h2 class="card-title h5"><a href="files.html">Files</a></h2>
@@ -243,7 +285,7 @@ repository</a>; these pages are generated from them.
 			</div>
 		</div>
 	</div>
-</div>
+$pod_card</div>
 HTML
 	}
 
@@ -292,18 +334,31 @@ sub entries_html {
 			qq(</section>);
 		}
 
+	return listing_html( \@sections, \@letters, [ @$fields, 'module' ],
+		'^PERL5 read_by:cpanm,cpan', <<'TIP' );
+<code>^PERL5</code> the name matches a pattern<br>
+<code>read_by:cpanm</code> any value of a field matches<br>
+<code>language:bash,zsh</code> commas separate alternatives<br>
+<code>read_by:</code> the entry has that field<br>
+TIP
+	}
+
+# The filter box, the jump bar, and the sections
+sub listing_html {
+	my( $sections, $letters, $fields, $placeholder, $examples ) = @_;
+
 	my $bar = join "\n", map {
 		my $text = html($_);
 		my $href = html( frag($_) );
 		qq(\t<li class="page-item" data-letter="$text"><a class="page-link" href="#letter-$href">$text</a></li>);
-		} @letters;
+		} @$letters;
 
 	return
-		filter_html($fields) .
+		filter_html( $fields, $placeholder, $examples ) .
 		qq(<nav aria-label="Jump to" class="mb-4">\n) .
 		qq(<ul class="pagination pagination-sm flex-wrap">\n$bar\n</ul>\n) .
 		qq(</nav>\n) .
-		join( "\n", @sections ) . "\n" .
+		join( "\n", @$sections ) . "\n" .
 		filter_script();
 	}
 
@@ -332,16 +387,15 @@ sub field_values_raw {
 	}
 
 sub filter_html {
-	my( $fields ) = @_;
-	my @names = ( 'name', @$fields, 'module' );
+	my( $fields, $placeholder, $examples ) = @_;
+	my @names = ( 'name', @$fields );
 	my $list  = join ', ', map { "<code>$_</code>" } @names;
+	$placeholder = html($placeholder);
+	chomp $examples;
 
-	my $tip = html( <<'TIP' );
+	my $tip = html( <<"TIP" );
 <div class="text-start">
-<code>^PERL5</code> the name matches a pattern<br>
-<code>read_by:cpanm</code> any value of a field matches<br>
-<code>language:bash,zsh</code> commas separate alternatives<br>
-<code>read_by:</code> the entry has that field<br>
+$examples
 Separate terms with spaces; an entry must match all of them.
 Patterns are case-insensitive JavaScript regular expressions;
 one that does not compile matches as plain text.
@@ -352,7 +406,7 @@ TIP
 <div class="mb-3">
 	<label for="filter" class="form-label">Filter</label>
 	<button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" data-bs-toggle="tooltip" data-bs-html="true" data-bs-custom-class="filter-tip" data-bs-placement="right" aria-label="Search syntax" title="$tip"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-question-circle" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="M5.255 5.786a.237.237 0 0 0 .241.247h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.463 1.244-.977 1.244-2.056 0-1.511-1.276-2.241-2.673-2.241-1.267 0-2.655.59-2.75 2.286m1.557 5.763c0 .533.425.927 1.01.927.609 0 1.028-.394 1.028-.927 0-.552-.42-.94-1.029-.94-.584 0-1.009.388-1.009.94"/></svg></button>
-	<input type="search" id="filter" class="form-control" placeholder="^PERL5 read_by:cpanm,cpan" autocomplete="off" aria-describedby="filter-help" data-fields="@names">
+	<input type="search" id="filter" class="form-control" placeholder="$placeholder" autocomplete="off" aria-describedby="filter-help" data-fields="@names">
 	<div id="filter-help" class="form-text">
 		Fields: $list.
 		<span id="filter-count"></span>
@@ -476,6 +530,135 @@ sub filter_script {
 })();
 </script>
 HTML
+	}
+
+sub pod_indexes {
+	my( $dir ) = @_;
+	opendir my $dh, $dir or return;
+	my @indexes = map { $yaml->load_file( File::Spec->catfile( $dir, $_ ) ) }
+		grep { /\A\d+(?:\.\d+)*\.yml\z/ } readdir $dh;
+	return sort {
+		version->parse( $b->{perl_version} ) <=> version->parse( $a->{perl_version} )
+		} @indexes;
+	}
+
+sub pod_index_page {
+	my( $index ) = @_;
+	return "pod-index-$index->{perl_version}.html";
+	}
+
+sub pod_index_body {
+	my( $index ) = @_;
+	my $version  = $index->{perl_version};
+	my $manifest = $index->{manifest};
+	my @fields   = qw(kind page section evidence);
+
+	my( @sections, @letters, %seen );
+	foreach my $t ( @{ $index->{terms} } ) {
+		my $term = $t->{term};
+		my $name = html($term);
+
+		my $letter = uc substr $term, 0, 1;
+		my $anchor = '';
+		unless( $seen{$letter}++ ) {
+			push @letters, $letter;
+			$anchor = ' id="letter-' . html($letter) . '"';
+			}
+
+		my( %values, @files );
+		$values{kind}{ $t->{kind} } = 1;
+		foreach my $f ( @{ $t->{files} } ) {
+			my $doc  = $manifest->{ $f->{file} } || {};
+			my $page = $doc->{page} // $f->{file};
+			my $url  = "$perldoc/$version/$page";
+			$values{page}{$page} = 1;
+
+			my @hits;
+			foreach my $hit ( @{ $f->{hits} } ) {
+				$values{section}{ $hit->{section} } = 1 if length $hit->{section};
+				$values{evidence}{ $hit->{evidence} } = 1;
+				push @hits, hit_html( $term, $hit, $url );
+				}
+			push @hits, qq(\t<li class="text-body-secondary">and $f->{more} more</li>)
+				if $f->{more};
+
+			my $title = defined $doc->{title}
+				? ' <span class="fw-normal text-body-secondary">&mdash; ' . html( $doc->{title} ) . '</span>'
+				: '';
+			push @files,
+				qq(<h3 class="h6 mt-3"><a href=") . html($url) . '">' . html($page) . "</a>$title</h3>\n" .
+				qq(<ul class="list-unstyled ms-3">\n) . join( "\n", @hits ) . "\n</ul>\n";
+			}
+
+		# The values the filter box searches, one per line.
+		my $data = join '', map {
+			' data-' . $_ . '="' . html( join "\n", sort keys %{ $values{$_} || {} } ) . '"'
+			} @fields;
+
+		my $shown = $t->{kind} eq 'concept' ? $name : "<code>$name</code>";
+		push @sections,
+			qq(<section class="mb-4" data-letter=") . html($letter) . qq("$data$anchor>\n) .
+			qq(<h2 class="h4" id="$name">$shown ) .
+			qq(<span class="badge text-bg-secondary fs-6 align-middle">) . html( $t->{kind} ) . qq(</span></h2>\n) .
+			join( '', @files ) .
+			qq(</section>);
+		}
+
+	my $docs = join ', ', map {
+		my $doc = $manifest->{$_};
+		my $page = html( $doc->{page} // $_ );
+		qq(<a href="$perldoc/) . html($version) . qq(/$page">$page</a>)
+		} sort { ( $manifest->{$a}{page} // $a ) cmp ( $manifest->{$b}{page} // $b ) }
+		keys %$manifest;
+
+	my $intro = <<"HTML";
+<p class="lead">
+Perl jargon from the core docs of perl @{[ html($version) ]}, and where
+each term shows up.
+</p>
+<p>
+Each term lists the docs it appears in, and for each doc up to three
+sections, with the sentence it is in. This index covers $docs.
+</p>
+HTML
+
+	return $intro . listing_html( \@sections, \@letters, \@fields,
+		'^each kind:function page:perlfunc', <<'TIP' );
+<code>^each</code> the term matches a pattern<br>
+<code>kind:variable</code> any value of a field matches<br>
+<code>page:perlsyn,perlref</code> commas separate alternatives<br>
+<code>evidence:X</code> an X&lt;&gt; entry names the term<br>
+TIP
+	}
+
+sub hit_html {
+	my( $term, $hit, $url ) = @_;
+	my %evidence_label = (
+		X        => 'X&lt;&gt; entry',
+		item     => '=item entry',
+		glossary => 'glossary entry',
+		C        => 'C&lt;&gt; code',
+		);
+
+	my $section = length $hit->{section}
+		? '<a href="' . html( "$url#" . frag( $hit->{anchor} ) ) . '">' . html( $hit->{section} ) . '</a>'
+		: '<a href="' . html($url) . '">top of the page</a>';
+
+	# Mark the term where the index says it is in the snippet
+	my $snippet = $hit->{snippet} // '';
+	my $at      = $hit->{at};
+	my $text    = defined $at
+			&& lc substr( $snippet, $at, length $term ) eq lc $term
+		? html( substr $snippet, 0, $at ) .
+			'<mark>' . html( substr $snippet, $at, length $term ) . '</mark>' .
+			html( substr $snippet, $at + length $term )
+		: html($snippet);
+
+	my $label = $evidence_label{ $hit->{evidence} } // html( $hit->{evidence} );
+
+	return qq(\t<li class="mb-2">$section ) .
+		qq(<small class="text-body-secondary">line $hit->{line} &middot; $label</small><br>) .
+		qq($text</li>);
 	}
 
 sub field_html {

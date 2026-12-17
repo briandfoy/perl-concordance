@@ -40,11 +40,50 @@ write_file( "$tmp/files.yml", <<'YAML' );
   related: [.#autoinstall.failed]
 YAML
 
+mkdir "$tmp/pod_index" or die "$tmp/pod_index: $!";
+write_file( "$tmp/pod_index/5.42.0.yml", <<'YAML' );
+perl_version: 5.42.0
+perl_path: /perls/perl-5.42.0
+manifest:
+  pods/perlsyn.pod: {page: perlsyn, title: Perl syntax, sha256: abc}
+terms:
+- term: last
+  kind: keyword
+  files:
+  - file: pods/perlsyn.pod
+    hits:
+    - {section: Loop Control, anchor: Loop-Control, line: 9, evidence: C, snippet: Use last., at: 4}
+YAML
+write_file( "$tmp/pod_index/5.44.0.yml", <<'YAML' );
+perl_version: 5.44.0
+perl_path: /perls/perl-5.44.0
+manifest:
+  pods/perlref.pod: {page: perlref, title: Perl references, sha256: abc}
+  pods/perlsyn.pod: {page: perlsyn, title: Perl syntax, sha256: def}
+terms:
+- term: $_
+  kind: variable
+  files:
+  - file: pods/perlsyn.pod
+    hits:
+    - {section: Foreach Loops, anchor: Foreach-Loops, line: 534, evidence: X, snippet: 'If VAR is omitted, $_ is <set>.', at: 19}
+    - {section: '', anchor: '', line: 2, evidence: C, snippet: No mark here., at: 0}
+    more: 10
+- term: autovivification
+  kind: concept
+  files:
+  - file: pods/perlref.pod
+    hits:
+    - {section: Autovivification, anchor: Autovivification, line: 240, evidence: X, snippet: References spring into existence.}
+YAML
+write_file( "$tmp/pod_index/notes.txt", "not an index\n" );
+
 is system( $^X, $script, '--root', $tmp, '--output', $out ), 0,
 	'build-site exits 0';
 
 my %page;
-foreach my $name ( qw(index.html environment.html files.html) ) {
+foreach my $name ( qw(index.html environment.html files.html
+		pod-index-5.42.0.html pod-index-5.44.0.html) ) {
 	my $path = File::Spec->catfile( $out, $name );
 	ok -e $path, "$name written" or next;
 	$page{$name} = read_file($path);
@@ -136,6 +175,46 @@ subtest 'files.html' => sub {
 	like   $p, qr{data-module="Module::AutoInstall"}, 'made_by tool is a module';
 	my @bars = $p =~ /aria-label="Jump to"/g;
 	is scalar @bars, 1, 'one jump bar';
+	};
+
+subtest 'pod-index-5.44.0.html' => sub {
+	my $p = $page{'pod-index-5.44.0.html'} // '';
+	like   $p, qr{<title>Perl 5\.44\.0 doc index</title>}, 'title';
+	like   $p, qr{<a class="nav-link active" aria-current="page" href="pod-index-5\.44\.0\.html">Doc index</a>},
+		'doc index is the active nav link';
+	like   $p, qr{<h2 class="h4" id="\$_"><code>\$_</code> <span class="badge[^"]*">variable</span></h2>},
+		'term heading with its kind';
+	like   $p, qr{<h2 class="h4" id="autovivification">autovivification },
+		'a concept is not shown as code';
+	like   $p, qr{<a href="https://perldoc\.perl\.org/5\.44\.0/perlsyn">perlsyn</a> <span[^>]*>&mdash; Perl syntax</span>},
+		'doc link with its title';
+	like   $p, qr{<a href="https://perldoc\.perl\.org/5\.44\.0/perlsyn#Foreach-Loops">Foreach Loops</a>},
+		'section link';
+	like   $p, qr{line 534 &middot; X&lt;&gt; entry}, 'line and evidence';
+	like   $p, qr{If VAR is omitted, <mark>\$_</mark> is &lt;set&gt;\.},
+		'term marked, snippet escaped';
+	like   $p, qr{<a href="https://perldoc\.perl\.org/5\.44\.0/perlsyn">top of the page</a>[^\n]*No mark here\.</li>},
+		'a hit with no section links the doc, and a wrong offset marks nothing';
+	like   $p, qr{and 10 more}, 'more hits counted';
+	like   $p, qr{data-fields="name kind page section evidence"}, 'filter fields';
+	like   $p, qr{data-page="perlsyn" data-section="Foreach Loops" data-evidence="C\nX"},
+		'filter values';
+	like   $p, qr{href="#letter-%24">\$</a>}, 'jump link for $, encoded';
+	like   $p, qr{href="#letter-A">A</a>}, 'jump link for A';
+	like   $p, qr{This index covers <a href="https://perldoc\.perl\.org/5\.44\.0/perlref">perlref</a>, <a[^>]*>perlsyn</a>\.},
+		'lists the docs';
+	};
+
+subtest 'older pod index' => sub {
+	my $p = $page{'pod-index-5.42.0.html'} // '';
+	like $p, qr{perldoc\.perl\.org/5\.42\.0/perlsyn#Loop-Control}, 'links its own version';
+	like $p, qr{nav-link active" aria-current="page" href="pod-index-5\.44\.0\.html"},
+		'nav still points to the newest';
+	like $page{'environment.html'} // '', qr{href="pod-index-5\.44\.0\.html">Doc index</a>},
+		'other pages link the newest doc index';
+	like $page{'index.html'} // '', qr{<a href="pod-index-5\.44\.0\.html">Doc index</a>.*2 Perl terms from 2 core docs of perl 5\.44\.0}s,
+		'home page card';
+	ok ! -e File::Spec->catfile( $out, 'pod-index-notes.html' ), 'other files skipped';
 	};
 
 subtest 'no jump bar on index.html' => sub {
