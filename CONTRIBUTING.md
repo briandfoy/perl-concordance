@@ -68,16 +68,16 @@ Example:
 
 ### `environment.yml`
 
-| Field      | Required | Meaning                                                                                      |
-|------------|----------|----------------------------------------------------------------------------------------------|
-| `name`     | yes      | exact variable name                                                                          |
-| `language` | yes      | list from `perl`, `bash`, `zsh`, `fish`, `csh`, `tcsh`, `curl`, `wget`, `git`, `gh`, `posix` |
-| `summary`  | yes      | one or two sentences                                                                         |
-| `read_by`  | no       | tools or modules that read it                                                                |
-| `set_by`   | no       | tools or modules that set it for their children                                              |
-| `docs`     | no       | an `https` URL for the main documentation                                                    |
-| `related`  | no       | other names in this file                                                                     |
-| `notes`    | no       | anything else: typical values, gotchas, history                                              |
+| Field      | Required | Meaning                                                                                             |
+|------------|----------|-----------------------------------------------------------------------------------------------------|
+| `name`     | yes      | exact variable name                                                                                 |
+| `language` | yes      | list from `perl`, `bash`, `zsh`, `fish`, `csh`, `tcsh`, `curl`, `wget`, `git`, `gh`, `tar`, `posix` |
+| `summary`  | yes      | one or two sentences                                                                                |
+| `read_by`  | no       | tools or modules that read it                                                                       |
+| `set_by`   | no       | tools or modules that set it for their children                                                     |
+| `docs`     | no       | an `https` URL for the main documentation                                                           |
+| `related`  | no       | other names in this file                                                                            |
+| `notes`    | no       | anything else: typical values, gotchas, history                                                     |
 
 Example:
 

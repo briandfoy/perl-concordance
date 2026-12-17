@@ -19,6 +19,7 @@ required:
         - {type: //str, value: wget}
         - {type: //str, value: git}
         - {type: //str, value: gh}
+        - {type: //str, value: tar}
         - {type: //str, value: posix}
   summary: //str
 optional:
